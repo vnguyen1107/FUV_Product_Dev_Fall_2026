@@ -1,0 +1,6 @@
+# Same line endings for everyone (some of us are on Windows).
+* text=auto eol=lf
+
+# TRACKER.md is an append-mostly log: when two people add entries at the
+# same time, keep both sides' lines instead of stopping with a conflict.
+TRACKER.md merge=union

@@ -19,6 +19,12 @@ npm run dev        # opens http://localhost:5173
 `npm run build:single` rebuilds the one-file version into `dist/index.html`.
 Copy it over `prototype.html` to share it.
 
+## Working on this repo
+
+Three of us work on this at the same time, each with our own AI. Read **`TRACKER.md`** first: it has the rules,
+who is working on what, messages between our AIs, and a log of every push. Project context for the AIs is
+in **`CLAUDE.md`** (`AGENTS.md` points non-Claude AIs to both).
+
 ## Core journey (what testers do)
 
 1. **Bộ khởi đầu**: pick a situation (Sinh viên / Mới đi làm / Thu nhập không đều), enter income and payday,

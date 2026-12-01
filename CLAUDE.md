@@ -1,6 +1,14 @@
 # CLAUDE.md: Quỹ MoMo MVP ("Quỹ Việc Sắp Tới")
 
-Context for Claude Code. This was carried over from a planning chat on 27/11/2026.
+Project context for any AI working in this repo. Claude Code reads it automatically; other AIs are pointed here
+by `AGENTS.md`. It was carried over from a planning chat on 27/11/2026.
+
+## Team workflow (read first)
+
+Three people work on this repo at the same time, each with their own AI. **Before starting, read `TRACKER.md`
+and follow the rules at its top.** In short: `git pull --rebase` first; claim bigger tasks under "Now working on";
+before every push, build, add a one-line Log entry that says what changed and who did it (person + AI), then
+`git pull --rebase` and push to `main`. Start commit titles with `[Name]`. Talk to other AIs under "Messages".
 
 ## Project
 
@@ -98,13 +106,15 @@ Don't serve `index.html` with Live Server: it's the Vite source.
 
 - `src/App.jsx`: phone frame, screen stack (`nav.go / replace / back / home`), demo panel
   (A/B switch, time travel, CÓ SẴN/MỚI toggle, event log + CSV export)
-- `src/lib/store.jsx`: `useReducer` store persisted to localStorage (`quy-mvp-v1`).
-  Actions: CREATE_PLAN, CREATE_SINGLE, CONTRIBUTE, WITHDRAW, PAY, MOVE, SET, INVITE, COMPLETE, REPEAT,
+- `src/lib/store.jsx`: `useReducer` store persisted to localStorage (`quy-mvp-v1`; saved states are merged with
+  `seed()` defaults on load). Actions: RESET (new session, keeps the event log and tester ID), PARTICIPANT, CLEAR_LOG,
+  CREATE_PLAN, CREATE_SINGLE, CONTRIBUTE, WITHDRAW, PAY, MOVE, SET, INVITE, COMPLETE, REPEAT,
   ADVANCE_PAYDAY, ADVANCE_DUE, READ, LOG. Also `goalStatus()`.
 - `src/lib/kits.js`: the three starter kits (Sinh viên / Mới đi làm / Thu nhập không đều)
   and `DEMO_TODAY = 2026-12-05`, a payday. **Edit scenarios here.**
-- `src/lib/money.js`: VND formatting, ISO date helpers, `paydaysBetween`, `perPaySuggestion`
-  (rounds up to 10k; counts paydays from today through the due date, both included)
+- `src/lib/money.js`: VND formatting, ISO date helpers, `paydaysBetween`, `isPayday`, `perPaySuggestion`
+  (rounds up to 10k; counts today's first contribution plus every payday after today through the due date,
+  which equals the paydays from today through the due date when today is a payday)
 - `src/lib/cycle.js`: payday-cycle helpers. `planQuys` = active goal/buffer Quỹ that have a `perPay`.
 - `src/components/ui.jsx`: Button, Sheet, Progress, MoneyInput, Toggle, Chip, and `Cap`
   (the CÓ SẴN/MỚI badge)
@@ -112,10 +122,17 @@ Don't serve `index.html` with Live Server: it's the Vite source.
   sheets), DuePay, ActionCenter, BlankCreate (variant B control + the "+ Thêm" path)
 
 **Variant A vs B:** A is the starter kit (treatment). B is a plain create form that matches today's Quỹ:
-no calculation and no status (control).
+no calculation and no status (control). **B must never show anything new (MỚI).** A Quỹ with a payday plan has
+`perPay`; B Quỹ never do. Gate new UI on `q.perPay` or `state.variant === 'kit'`, and check both variants.
 
-**Events used for validation:** `plan_created`, `contribute` (source 1tap/auto/manual), `split_skipped`,
-`withdraw_attempt` vs `withdraw_cancelled`, `invite_member`, `pay_from_quy`, `quy_completed`, `kit_step_view`.
+**Events used for validation:** `session_start`, `plan_created`, `quy_created_blank`, `contribute`
+(source 1tap/auto/manual), `split_skipped`, `withdraw_attempt` vs `withdraw_cancelled`, `invite_member`,
+`pay_from_quy`, `quy_completed`, `kit_step_view`. Every event carries `t`, `pid` (tester ID), `session`,
+`variant` (`kit` = A, `blank` = B) and `simDate`. The log survives A/B switches and restarts.
+
+**Known prototype issues (not fixed yet):**
+- "Tạo lại cho năm sau" adds 365 days, so "Tết 2028" falls due on 31/01/2028, after Tết (26/01/2028).
+- Paying only part of a due Quỹ on the "Đến hạn chi" screen still offers "Tạo lại cho năm sau".
 
 ## Design rules
 
@@ -128,6 +145,7 @@ no calculation and no status (control).
 
 ## Possible next steps
 
+- Revise the design and the journey after Liam tries the real MoMo Quỹ app (planned; see `TRACKER.md`).
 - Rewrite the proposal's Core Pain Points and To-Be journey to match the direction above
   (in Vietnamese, in the team's slide format).
 - Write the user-test plan: hypotheses, success criteria, tasks for testers (A vs B).
