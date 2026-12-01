@@ -13,7 +13,8 @@ export default function ActionCenter({ nav }) {
     dispatch({ type: 'READ', id: n.id })
     dispatch({ type: 'LOG', name: 'notif_open', props: { kind: n.kind } })
     if (n.kind === 'payday') state.variant === 'kit' ? nav.go('split') : nav.home()
-    else nav.go('due', { id: n.quyId })
+    // A gets the new due-date screen; B (control) opens the Quỹ as today's app would
+    else state.variant === 'kit' ? nav.go('due', { id: n.quyId }) : nav.go('quy', { id: n.quyId })
   }
   return (
     <>
@@ -36,18 +37,18 @@ export default function ActionCenter({ nav }) {
                   <div className="bold small">
                     {n.kind === 'payday'
                       ? state.variant === 'kit' ? `Lương về +${vnd(n.amount)}` : 'Nhắc góp quỹ'
-                      : `${q?.name} đến hạn chi`}
+                      : state.variant === 'kit' ? `${q?.name} đến hạn chi` : `${q?.name} đến hạn`}
                   </div>
                   <div className="tiny muted">
                     {fmtDate(n.date)} · {n.kind === 'payday'
                       ? state.variant === 'kit' ? (pending.length ? `Góp ${vnd(pendingTotal)} vào ${pending.length} Quỹ theo kế hoạch` : 'Đã góp đủ kỳ này') : 'Đến kỳ góp tiền vào Quỹ của bạn'
-                      : `Có ${vnd(q?.saved || 0)} sẵn sàng để chi`}
+                      : state.variant === 'kit' ? `Có ${vnd(q?.saved || 0)} sẵn sàng để chi` : `Đang có ${vnd(q?.saved || 0)} / ${vnd(q?.target || 0)}`}
                   </div>
                 </div>
               </div>
               {!n.read && (
                 <Button block className="mt12" onClick={() => open(n)}>
-                  {n.kind === 'payday' ? (state.variant === 'kit' ? 'Góp 1 chạm' : 'Mở Quỹ') : 'Chi từ Quỹ'}
+                  {state.variant !== 'kit' ? 'Mở Quỹ' : n.kind === 'payday' ? 'Góp 1 chạm' : 'Chi từ Quỹ'}
                 </Button>
               )}
               {n.kind === 'payday' && state.variant === 'kit' && !n.read && <Cap kind="new">Góp 1 chạm từ lời nhắc</Cap>}

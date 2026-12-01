@@ -34,14 +34,25 @@ Copy it over `prototype.html` to share it.
 
 ## Demo panel (right side)
 
+- **Người thử (tester ID)**: type an ID such as `P01` before each session. It is stamped on every event.
 - **A/B switch**: A = Bộ khởi đầu (treatment). B = plain "Tạo Quỹ" form that mirrors today's Quỹ (control).
+  Pressing A or B starts a new session (`session_start` event). B never shows anything labelled MỚI.
 - **Time controls**: jump to the next payday (adds income, runs auto-contributions, sends an Action Center notice)
   or to the nearest due date.
 - **Có sẵn / Mới labels**: tag each part of the UI as an existing Quỹ capability or something this MVP adds.
   The assignment asks you to make this distinction.
-- **Event log + CSV export** for the validation report. Useful events:
-  `plan_created`, `contribute` (source = 1tap / auto / manual), `split_skipped`,
+- **Event log + CSV export** for the validation report. Every event carries `pid` (tester ID), `session`,
+  `variant` (`kit` = A, `blank` = B), `simDate` and a real timestamp `t`. Useful events:
+  `session_start`, `plan_created`, `quy_created_blank`, `contribute` (source = 1tap / auto / manual), `split_skipped`,
   `withdraw_attempt` vs `withdraw_cancelled`, `invite_member`, `pay_from_quy`, `quy_completed`.
+  The log survives A/B switches and "Bắt đầu lại"; only "Xoá event log" empties it.
+
+### Running a test session
+
+1. Type the tester's ID (P01, P02, …) in **Người thử**.
+2. Press **A** or **B**. This resets the phone and starts a new session.
+3. Give the tasks. Use the time controls when a task needs payday or a due date.
+4. After the last tester, press **Tải CSV** and filter by `pid` / `variant` in a spreadsheet.
 
 ## What's real vs simulated
 
@@ -50,7 +61,7 @@ Copy it over `prototype.html` to share it.
 | Plan calculation, progress, on-track status, event log | Works (local logic) |
 | Wallet, contributions, payments, invites, notifications | Simulated: no backend, no real money |
 | Dates | Simulated clock starting on payday 05/12/2026 |
-| State | Saved in this browser (localStorage). "Bắt đầu lại" resets it |
+| State | Saved in this browser (localStorage). "Bắt đầu lại" resets the phone, not the event log |
 
 ## Project structure
 

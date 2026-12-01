@@ -15,6 +15,8 @@ const uid = () => Math.random().toString(36).slice(2, 9)
 function seed(variant = 'kit') {
   return {
     variant, // 'kit' = starter kit (treatment), 'blank' = plain create form (control)
+    participant: '', // tester ID typed by the facilitator (e.g. P01); stamped on every event
+    session: uid(), // new on every reset, so repeat attempts by one tester stay distinguishable
     today: DEMO_TODAY,
     wallet: 10_450_000,
     profile: null, // { kit, income, fixed, payday }
@@ -42,14 +44,17 @@ function seed(variant = 'kit') {
 function load() {
   try {
     const raw = localStorage.getItem(KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) return { ...seed(), ...JSON.parse(raw) } // fill fields added in later versions
   } catch { /* storage unavailable: start fresh */ }
   return seed()
 }
 
 const log = (s, name, props = {}) => ({
   ...s,
-  events: [...s.events, { t: new Date().toISOString(), simDate: s.today, name, ...props }],
+  events: [
+    ...s.events,
+    { t: new Date().toISOString(), pid: s.participant || '', session: s.session, variant: s.variant, simDate: s.today, name, ...props },
+  ],
 })
 
 const milestone = (before, after, target) => {
@@ -87,8 +92,12 @@ function contribute(s, list, source) {
 
 function reducer(s, a) {
   switch (a.type) {
-    case 'RESET':
-      return seed(a.variant ?? s.variant)
+    case 'RESET': // new session; the event log and tester ID survive (clear the log explicitly)
+      return log({ ...seed(a.variant ?? s.variant), participant: s.participant, events: s.events }, 'session_start')
+    case 'PARTICIPANT':
+      return { ...s, participant: a.id }
+    case 'CLEAR_LOG':
+      return { ...s, events: [] }
     case 'BADGES':
       return { ...s, showBadges: !s.showBadges }
     case 'TOAST':
@@ -188,7 +197,8 @@ function reducer(s, a) {
 
     case 'ADVANCE_DUE': {
       const due = s.quys
-        .filter((q) => q.status === 'active' && q.perPay && q.due && q.due > s.today)
+        // planned Quỹ (A) and plain personal goal Quỹ (B); group Quỹ are not part of the test
+        .filter((q) => q.status === 'active' && q.type === 'goal' && (q.perPay || q.kind === 'personal') && q.due && q.due > s.today)
         .sort((a, b) => (a.due < b.due ? -1 : 1))[0]
       if (!due) return { ...s, toast: 'Không còn Quỹ nào sắp đến hạn' }
       return log({

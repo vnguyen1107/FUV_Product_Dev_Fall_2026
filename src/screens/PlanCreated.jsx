@@ -1,7 +1,7 @@
 import React from 'react'
 import { useStore } from '../lib/store.jsx'
 import { Button, Chip } from '../components/ui.jsx'
-import { vnd, fmtDate } from '../lib/money.js'
+import { vnd, fmtDate, isPayday, nextPayday } from '../lib/money.js'
 import { planQuys, dueThisCycle } from '../lib/cycle.js'
 
 export default function PlanCreated({ nav }) {
@@ -26,7 +26,11 @@ export default function PlanCreated({ nav }) {
           </div>
         ))}
       </div>
-      <div className="callout mt16">Hôm nay là ngày lương ({payday} hằng tháng). Góp kỳ đầu luôn để bắt đầu có tiến độ?</div>
+      <div className="callout mt16">
+        {isPayday(state.today, payday)
+          ? `Hôm nay là ngày lương (ngày ${payday} hằng tháng). Góp kỳ đầu luôn để bắt đầu có tiến độ?`
+          : `Kỳ lương tới là ${fmtDate(nextPayday(state.today, payday))}. Góp lần đầu ngay hôm nay để bắt đầu có tiến độ?`}
+      </div>
       <div style={{ flex: 1 }} />
       <Button block className="mt16" onClick={() => nav.replace('split')}>Góp kỳ đầu · {vnd(firstTotal)}</Button>
       <Button block variant="ghost" className="mt8" onClick={() => nav.home()}>Để sau</Button>

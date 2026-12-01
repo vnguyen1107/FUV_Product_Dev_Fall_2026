@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { KITS, EMOJIS } from '../lib/kits.js'
 import { TopBar, Button, Cap, MoneyInput, Chip } from '../components/ui.jsx'
-import { vnd, perPaySuggestion, fmtDate } from '../lib/money.js'
+import { vnd, perPaySuggestion, fmtDate, isPayday } from '../lib/money.js'
 
 // Starter kit flow (treatment "A"): situation → income → editable plan.
 export default function StarterKit({ nav }) {
@@ -111,7 +111,7 @@ export default function StarterKit({ nav }) {
             </div>
             <div className="mt16">
               {computed.map((it) => (
-                <PlanItem key={it.id} it={it} update={update} />
+                <PlanItem key={it.id} it={it} update={update} payday={payday} paydayToday={isPayday(state.today, payday)} />
               ))}
             </div>
             <AddItem onAdd={(it) => setItems((xs) => [...xs, it])} />
@@ -148,7 +148,7 @@ export default function StarterKit({ nav }) {
   )
 }
 
-function PlanItem({ it, update }) {
+function PlanItem({ it, update, payday, paydayToday }) {
   return (
     <div className={`plan-item ${it.on ? '' : 'off'}`}>
       <div className="row" onClick={() => update(it.id, { on: !it.on })} style={{ cursor: 'pointer' }}>
@@ -182,7 +182,7 @@ function PlanItem({ it, update }) {
         </div>
         {it.type === 'goal' && (
           <div className="tiny muted mt8">
-            = <b className="brand">{vnd(it.perPay)}</b> × {it.periods} kỳ lương đến {it.due ? fmtDate(it.due) : '…'}
+            = <b className="brand">{vnd(it.perPay)}</b> × {it.periods} {paydayToday ? 'kỳ lương' : `lần góp (hôm nay + mỗi ngày ${payday})`} đến {it.due ? fmtDate(it.due) : '…'}
           </div>
         )}
       </div>

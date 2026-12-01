@@ -46,18 +46,23 @@ export function paydaysBetween(from, to, payday) {
   return out
 }
 
+export const addDays = (iso, n) => toISO(new Date(toDate(iso).getTime() + n * 86_400_000))
+
+export const isPayday = (iso, payday) => paydaysBetween(iso, iso, payday).length === 1
+
 export function nextPayday(today, payday) {
-  const t = toDate(today)
-  const tomorrow = toISO(new Date(t.getTime() + 86_400_000))
-  const far = toISO(new Date(t.getTime() + 70 * 86_400_000))
-  return paydaysBetween(tomorrow, far, payday)[0]
+  return paydaysBetween(addDays(today, 1), addDays(today, 70), payday)[0]
 }
 
-// How much to put in each payday so the goal is reached by its due date.
+// How much to put in each time so the goal is reached by its due date.
 // This is the core "new" calculation the MVP adds on top of Quỹ's existing goal + deadline.
+// Contributions happen today (the first one, when the plan is made) and on every payday
+// after today up to the due date. When today is a payday this equals the number of
+// paydays from today through the due date.
 export function perPaySuggestion({ target, saved = 0, due, today, payday }) {
   const remaining = Math.max(0, target - saved)
   if (!due) return null
-  const n = Math.max(1, paydaysBetween(today, due, payday).length)
+  const later = due > today ? paydaysBetween(addDays(today, 1), due, payday).length : 0
+  const n = 1 + later
   return { perPay: roundUp10k(remaining / n), periods: n }
 }

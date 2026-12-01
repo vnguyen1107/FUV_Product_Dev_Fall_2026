@@ -123,6 +123,8 @@ function TopupSheet({ q, open, onClose }) {
 
 // Soft friction instead of a hard lock: show the consequence, offer the buffer,
 // make "keep it" the primary action. Measures: withdraw_attempt vs withdraw_cancelled.
+// Only planned goal Quỹ (those with a per-payday amount, i.e. variant A) get the friction.
+// Variant B and group Quỹ get today's plain withdraw, so B stays a clean control.
 function WithdrawSheet({ q, open, onClose }) {
   const { state, dispatch } = useStore()
   const [amt, setAmt] = useState(Math.min(500_000, q.saved))
@@ -133,7 +135,7 @@ function WithdrawSheet({ q, open, onClose }) {
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const payday = state.profile?.payday || 5
   const buffer = state.quys.find((x) => x.type === 'buffer' && x.status === 'active' && x.id !== q.id && x.saved > 0)
-  const isGoal = q.type === 'goal' && q.due && q.status === 'active'
+  const isGoal = q.type === 'goal' && !!q.due && !!q.perPay && q.status === 'active'
   const after = isGoal ? perPaySuggestion({ target: q.target, saved: q.saved - amt, due: q.due, today: state.today, payday }) : null
   const extraPeriods = q.perPay ? Math.ceil(amt / q.perPay) : 0
   const close = (cancelled) => { if (cancelled) dispatch({ type: 'LOG', name: 'withdraw_cancelled', props: { quyId: q.id } }); onClose() }
@@ -161,10 +163,17 @@ function WithdrawSheet({ q, open, onClose }) {
               💡 Nếu đây là khoản phát sinh, dùng <b>{buffer.name}</b> (còn {vnd(buffer.saved)}) để giữ nguyên {q.name}.
             </div>
           )}
-          <div className="btn-row mt16">
-            <Button variant="outline" disabled={!amt} onClick={() => { dispatch({ type: 'WITHDRAW', quyId: q.id, amount: amt }); onClose() }}>Vẫn rút</Button>
-            <Button onClick={() => close(true)}>{isGoal ? 'Giữ lại' : 'Huỷ'}</Button>
-          </div>
+          {isGoal ? (
+            <div className="btn-row mt16">
+              <Button variant="outline" disabled={!amt} onClick={() => { dispatch({ type: 'WITHDRAW', quyId: q.id, amount: amt }); onClose() }}>Vẫn rút</Button>
+              <Button onClick={() => close(true)}>Giữ lại</Button>
+            </div>
+          ) : (
+            <div className="btn-row mt16">
+              <Button variant="ghost" onClick={() => close(true)}>Huỷ</Button>
+              <Button disabled={!amt} onClick={() => { dispatch({ type: 'WITHDRAW', quyId: q.id, amount: amt }); onClose() }}>Rút {vnd(amt)}</Button>
+            </div>
+          )}
         </>
       )}
     </Sheet>
@@ -225,11 +234,12 @@ function SettingsSheet({ q, open, onClose }) {
     <Sheet open={open} onClose={onClose} title="Cài đặt Quỹ">
       <div className="row" style={{ padding: '10px 0' }}>
         <div className="grow">
-          <div className="bold small">Nhắc góp vào ngày lương <Cap kind="existing">Nhắc định kỳ</Cap></div>
+          <div className="bold small">{q.perPay ? 'Nhắc góp vào ngày lương' : 'Nhắc góp định kỳ hằng tháng'} <Cap kind="existing">Nhắc định kỳ</Cap></div>
           <div className="tiny muted">Bạn nhận lời nhắc và bấm xác nhận để góp.</div>
         </div>
         <Toggle on={q.reminder} onChange={(v) => set({ reminder: v })} label="Nhắc góp" />
       </div>
+      {!!q.perPay && (
       <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}>
         <div className="grow">
           <div className="bold small">Tự động góp <Cap kind="new">Tuỳ chọn</Cap></div>
@@ -237,7 +247,8 @@ function SettingsSheet({ q, open, onClose }) {
         </div>
         <Toggle on={q.auto} onChange={(v) => set({ auto: v })} label="Tự động góp" />
       </div>
-      {q.type === 'goal' && (
+      )}
+      {q.type === 'goal' && !!q.perPay && (
         <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}>
           <div className="grow">
             <div className="bold small">Khoá đến ngày đến hạn <Cap kind="new">Rào cản tuỳ chọn</Cap></div>

@@ -67,8 +67,12 @@ function DemoPanel() {
     const blob = new Blob([rows.join('\n')], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `quy-mvp-events-${state.variant}.csv`
+    const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')
+    a.download = `quy-mvp-events-${stamp}.csv`
     a.click()
+  }
+  const clearLog = () => {
+    if (window.confirm('Xoá toàn bộ event log? Hãy tải CSV trước nếu cần giữ dữ liệu.')) dispatch({ type: 'CLEAR_LOG' })
   }
   const reset = (variant) => { dispatch({ type: 'RESET', variant }); resetListener?.() }
   return (
@@ -76,6 +80,16 @@ function DemoPanel() {
       <div className="dim tiny">Fulbright × MoMo · Final Project · MVP prototype</div>
       <h1>Quỹ Việc Sắp Tới</h1>
       <div className="dim">Ngày mô phỏng: <b style={{ color: '#fff' }}>{fmtDate(state.today)}</b></div>
+
+      <h2>Người thử</h2>
+      <input
+        className="pinput"
+        value={state.participant}
+        onChange={(e) => dispatch({ type: 'PARTICIPANT', id: e.target.value.trim() })}
+        placeholder="Mã người thử, VD: P01"
+        aria-label="Mã người thử"
+      />
+      <div className="dim tiny mt8">Nhập mã rồi bấm A hoặc B để bắt đầu một phiên mới. Mã được ghi vào mọi sự kiện.</div>
 
       <h2>Phiên bản thử nghiệm (A/B)</h2>
       <div className="seg">
@@ -105,15 +119,17 @@ function DemoPanel() {
         {state.events.length === 0 && <span className="dim">Chưa có sự kiện</span>}
         {[...state.events].reverse().slice(0, 40).map((e, i) => (
           <div key={i}>
-            <span className="dim">{e.simDate}</span> {e.name}
+            <span className="dim">{e.pid ? e.pid + ' · ' : ''}{e.variant === 'blank' ? 'B' : 'A'} · {e.simDate}</span> {e.name}
             {e.total ? ` · ${e.total.toLocaleString('vi-VN')}đ` : ''}
             {e.source ? ` · ${e.source}` : ''}
           </div>
         ))}
       </div>
       <button className="pbtn" onClick={exportCsv} disabled={!state.events.length}>⬇ Tải CSV cho validation report</button>
+      <button className="pbtn" onClick={clearLog} disabled={!state.events.length}>🗑 Xoá event log</button>
       <p className="dim tiny mt12">
         Dữ liệu là mô phỏng, không có giao dịch thật. Trạng thái được lưu trong trình duyệt này.
+        Đổi A/B hoặc bắt đầu lại không xoá event log.
       </p>
     </div>
   )
