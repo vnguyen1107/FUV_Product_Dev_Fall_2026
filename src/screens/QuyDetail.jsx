@@ -1,21 +1,30 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
+import { BudgetBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
   IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk,
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
 import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
-import { SPEND_SUGGESTIONS } from '../lib/config.js'
+import { SPEND_SUGGESTIONS, TRANSFER_NOTES } from '../lib/config.js'
+
+const DESTS = [
+  { key: 'wallet', label: 'Ví MoMo', title: 'Rút về Ví MoMo', cta: 'Rút về Ví MoMo' },
+  { key: 'bank', label: 'Ngân hàng', title: 'Rút về Ngân hàng (0đ phí)', cta: 'Rút về Ngân hàng' },
+  { key: 'transfer', label: 'Chuyển trả', title: 'Chuyển tiền / Thanh toán', cta: 'Chuyển tiền' },
+]
 
 // Quỹ detail (screenshots: quy_interface_1, quy_interface_2, danh_sach_tien_ich).
 export default function QuyDetail({ nav, params }) {
   const { state, dispatch } = useStore()
   const q = state.quys.find((x) => x.id === params.id)
   const [tab, setTab] = useState(params.tab || 'home')
-  const [sheet, setSheet] = useState(null) // 'tienich' | 'gop' | 'rut'
+  const [sheet, setSheet] = useState(null) // null | { kind: 'tienich' } | { kind: 'money', mode: 'gop' | 'out', dest: 'wallet' | 'bank' | 'transfer' }
   if (!q) return null
+
+  const openMoney = (mode = 'gop', dest = 'wallet') => setSheet({ kind: 'money', mode, dest })
 
   const pickTab = (k) => {
     dispatch({ type: 'LOG', name: 'quy_tab', props: { tab: k } })
@@ -27,6 +36,7 @@ export default function QuyDetail({ nav, params }) {
     dispatch({ type: 'LOG', name: 'utility_tap', props: { utility: u } })
     if (u === 'Đặt mục tiêu') { setSheet(null); return nav.go('goal', { id: q.id }) }
     if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
+    if (u === 'Thanh toán, Chuyển tiền') { return openMoney('out', 'transfer') }
     notYet(dispatch, u)
   }
 
@@ -54,14 +64,14 @@ export default function QuyDetail({ nav, params }) {
                 <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
                 <button className="green-chip" onClick={() => notYet(dispatch, 'Loại quỹ')}>{q.category} <IChevron size={16} sw={2.4} /></button>
                 <div className="act-row">
-                  <button className="act act-pink" onClick={() => setSheet('gop')}><IGopRut size={22} /> Góp/Rút</button>
-                  <button className="act act-pink" onClick={() => notYet(dispatch, 'Chuyển tiền')}><ITransfer size={22} /> Chuyển tiền</button>
-                  <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet('tienich') }}><IGrid size={20} /> Tiện ích</button>
+                  <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp/Rút</button>
+                  <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Chuyển tiền</button>
+                  <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                 </div>
               </div>
 
               {!q.goal && !state.dismissed['pin-' + q.id] && (
-                <div className="card pin-card" onClick={() => setSheet('tienich')}>
+                <div className="card pin-card" onClick={() => setSheet({ kind: 'tienich' })}>
                   <PinArt />
                   <div className="grow">
                     <div className="pin-title">Ghim tiện ích hay dùng</div>
@@ -83,7 +93,7 @@ export default function QuyDetail({ nav, params }) {
                     <div className="pin-more">
                       <IGrid size={44} sw={1.3} color="#c9c9cf" />
                       <div>Thêm tiện ích để xem nhanh ngay tại đây.</div>
-                      <button onClick={() => setSheet('tienich')}>Ghim thêm</button>
+                      <button onClick={() => setSheet({ kind: 'tienich' })}>Ghim thêm</button>
                     </div>
                   </div>
                 </>
@@ -128,7 +138,7 @@ export default function QuyDetail({ nav, params }) {
         onPick={pickTab}
       />
 
-      <Sheet open={sheet === 'tienich'} onClose={() => setSheet(null)} title="Danh sách tiện ích" className="sheet-gray">
+      <Sheet open={sheet?.kind === 'tienich'} onClose={() => setSheet(null)} title="Danh sách tiện ích" className="sheet-gray">
         <div className="util-grid">
           {[
             ['Nhắc\ngóp quỹ', UReminder], ['Yêu cầu\nrút quỹ', UWithdrawReq], ['Đặt\nmục tiêu', UGoal], ['QR\ngóp quỹ', UQR],
@@ -145,7 +155,13 @@ export default function QuyDetail({ nav, params }) {
         </button>
       </Sheet>
 
-      <GopRutSheet q={q} open={sheet === 'gop'} onClose={() => setSheet(null)} />
+      <GopRutSheet
+        q={q}
+        open={sheet?.kind === 'money'}
+        initialMode={sheet?.mode || 'gop'}
+        initialDest={sheet?.dest || 'wallet'}
+        onClose={() => setSheet(null)}
+      />
     </div>
   )
 }
@@ -173,7 +189,7 @@ function ActivityCard({ a, q }) {
     created: 'đã tạo quỹ',
     goal: `đã đặt mục tiêu "${a.text}"`,
     in: `đã góp ${vnd(a.amount)}`,
-    out: `đã rút ${vnd(a.amount)}`,
+    out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
   }[a.kind]
   return (
     <div className="card activity">
@@ -222,39 +238,189 @@ function HistoryTab({ q, nav }) {
   )
 }
 
-// Góp / Rút sheet. NOTE: no screenshot of this screen yet, so this layout is our best guess.
-// Replace it once someone screenshots the real Góp/Rút flow.
-function GopRutSheet({ q, open, onClose }) {
+// Unified Money In / Money Out sheet.
+// In Variant A, Money Out shows the live 3-segment BudgetBar and an in-place <20% LowBalanceConfirm step.
+// In Variant B, Money Out works identically with plain numbers only (faithful MoMo control).
+function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose }) {
   const { state, dispatch } = useStore()
-  const [mode, setMode] = useState('gop')
+  const isA = state.variant === 'A'
+  const [mode, setMode] = useState(initialMode) // 'gop' | 'out'
+  const [dest, setDest] = useState(initialDest) // 'wallet' | 'bank' | 'transfer'
+  const [note, setNote] = useState(TRANSFER_NOTES[0])
   const [amt, setAmt] = useState(0)
-  useEffect(() => { if (open) { setMode('gop'); setAmt(0) } }, [open])
+  const [step, setStep] = useState('edit') // 'edit' | 'confirm'
+  const inlineLogged = useRef(false)
+
+  useEffect(() => {
+    if (open) {
+      setMode(initialMode)
+      setDest(initialDest)
+      setNote(TRANSFER_NOTES[0])
+      setAmt(0)
+      setStep('edit')
+      inlineLogged.current = false
+    }
+  }, [open, initialMode, initialDest])
+
+  const metrics = calcBudgetMetrics(q.balance, q.refBalance, amt)
+
+  useEffect(() => {
+    if (open && isA && mode === 'out' && metrics.isLowAfter && !inlineLogged.current) {
+      inlineLogged.current = true
+      dispatch({
+        type: 'LOG',
+        name: 'low_balance_inline_shown',
+        props: { quyId: q.id, amount: amt, remainPct: metrics.remainPct },
+      })
+    }
+  }, [open, isA, mode, metrics.isLowAfter, metrics.remainPct, q.id, amt, dispatch])
+
   const max = mode === 'gop' ? state.wallet : q.balance
-  const submit = () => {
-    dispatch({ type: mode === 'gop' ? 'GOP' : 'RUT', id: q.id, amount: amt })
+  const destMeta = DESTS.find((d) => d.key === dest) || DESTS[0]
+
+  const executeOut = () => {
+    dispatch({ type: 'MONEY_OUT', id: q.id, amount: amt, dest, note: dest === 'transfer' ? note : '' })
     onClose()
   }
+
+  const submit = () => {
+    if (!amt || amt > max) return
+    if (mode === 'gop') {
+      dispatch({ type: 'GOP', id: q.id, amount: amt })
+      return onClose()
+    }
+    if (isA && metrics.isLowAfter) {
+      dispatch({
+        type: 'LOG',
+        name: 'low_balance_alert_shown',
+        props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct },
+      })
+      setStep('confirm')
+      return
+    }
+    executeOut()
+  }
+
+  const handleEditBack = () => {
+    dispatch({
+      type: 'LOG',
+      name: 'low_balance_alert_cancelled',
+      props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct, action: 'edit' },
+    })
+    setStep('edit')
+  }
+
+  const handleAdjustSafe = (safeAmt) => {
+    dispatch({
+      type: 'LOG',
+      name: 'low_balance_alert_cancelled',
+      props: { quyId: q.id, amount: amt, safeAmt, dest, remainPct: metrics.remainPct, action: 'adjust_safe' },
+    })
+    setAmt(safeAmt)
+    setStep('edit')
+  }
+
+  const handleProceed = () => {
+    dispatch({
+      type: 'LOG',
+      name: 'low_balance_alert_proceeded',
+      props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct },
+    })
+    executeOut()
+  }
+
+  const sheetTitle = step === 'confirm'
+    ? 'Xác nhận giao dịch'
+    : mode === 'gop' ? 'Góp/Rút quỹ' : 'Rút / Chuyển tiền quỹ'
+
   return (
-    <Sheet open={open} onClose={onClose} title="Góp/Rút quỹ" className="sheet-gray">
-      <div className="seg2">
-        <button className={mode === 'gop' ? 'on' : ''} onClick={() => setMode('gop')}>Góp quỹ</button>
-        <button className={mode === 'rut' ? 'on' : ''} onClick={() => setMode('rut')}>Rút quỹ</button>
-      </div>
-      <div className="card amt-card">
-        <div className="muted small">Số tiền {mode === 'gop' ? 'góp' : 'rút'}</div>
-        <div className={`amt-big ${amt ? '' : 'ph'}`}>{amt ? digits(amt) : '0'}<span>đ</span></div>
-        <div className="chip-row">
-          {[100_000, 200_000, 500_000].map((v) => <Chip key={v} on={amt === v} onClick={() => setAmt(v)}>{digits(v)}</Chip>)}
-        </div>
-        <div className="src-row">
-          <MoneyBadge size={20} />
-          <span className="grow">{mode === 'gop' ? 'Từ Ví MoMo' : 'Về Ví MoMo'}</span>
-          <span className="muted small">{mode === 'gop' ? `Số dư ví ${vnd(state.wallet)}` : `Số dư quỹ ${vnd(q.balance)}`}</span>
-        </div>
-        {amt > max && <div className="err small">Số dư không đủ</div>}
-      </div>
-      <Btn className="w100 mt12" disabled={!amt || amt > max} onClick={submit}>{mode === 'gop' ? 'Góp quỹ' : 'Rút quỹ'}</Btn>
-      <Keypad onKey={(k) => setAmt((v) => applyKey(v, k))} />
+    <Sheet open={open} onClose={onClose} title={sheetTitle} className="sheet-gray">
+      {step === 'confirm' ? (
+        <LowBalanceConfirm
+          quyName={q.name}
+          balance={q.balance}
+          refBalance={q.refBalance}
+          amount={amt}
+          destLabel={dest === 'transfer' ? `${destMeta.title} (${note})` : destMeta.title}
+          onEdit={handleEditBack}
+          onAdjustSafe={handleAdjustSafe}
+          onProceed={handleProceed}
+        />
+      ) : (
+        <>
+          <div className="seg2">
+            <button className={mode === 'gop' ? 'on' : ''} onClick={() => { setMode('gop'); setAmt(0) }}>Góp quỹ</button>
+            <button className={mode === 'out' ? 'on' : ''} onClick={() => { setMode('out'); setAmt(0) }}>Rút / Chuyển</button>
+          </div>
+
+          <div className="card amt-card">
+            <div className="amt-top">
+              <span className="muted small">{mode === 'gop' ? 'Số tiền góp' : 'Số tiền rút / chuyển'}</span>
+              <span className="muted small">
+                {mode === 'gop' ? `Ví: ${vnd(state.wallet)}` : `Số dư: ${vnd(q.balance)}`}
+              </span>
+            </div>
+
+            <div className={`amt-big ${amt ? '' : 'ph'} ${amt > max ? 'is-err' : ''}`}>
+              {amt ? digits(amt) : '0'}<span>đ</span>
+            </div>
+
+            {mode === 'out' && isA ? (
+              <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} />
+            ) : (
+              <div className="amt-status">
+                {amt > max ? <span className="err-inline">Số dư không đủ</span> : <span className="muted tiny">&nbsp;</span>}
+              </div>
+            )}
+
+            {mode === 'out' && dest === 'transfer' ? (
+              <div className="hscroll-x note-row">
+                {TRANSFER_NOTES.map((n) => (
+                  <Chip key={n} on={note === n} onClick={() => setNote(n)}>{n}</Chip>
+                ))}
+              </div>
+            ) : (
+              <div className="chip-row">
+                {[100_000, 200_000, 500_000].map((v) => (
+                  <Chip key={v} on={amt === v} onClick={() => setAmt(v)}>{digits(v)}</Chip>
+                ))}
+              </div>
+            )}
+
+            {mode === 'gop' ? (
+              <div className="src-row">
+                <MoneyBadge size={20} />
+                <span className="grow">Từ Ví MoMo</span>
+                <span className="muted small">Miễn phí</span>
+              </div>
+            ) : (
+              <div className="dest-row" role="radiogroup" aria-label="Nơi nhận">
+                {DESTS.map((d) => (
+                  <button
+                    key={d.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={dest === d.key}
+                    className={`dest-pill ${dest === d.key ? 'on' : ''}`}
+                    onClick={() => setDest(d.key)}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Btn
+            className="w100 mt10"
+            disabled={!amt || amt > max}
+            onClick={submit}
+          >
+            {mode === 'gop' ? 'Góp quỹ' : destMeta.cta}
+          </Btn>
+          <Keypad onKey={(k) => setAmt((v) => applyKey(v, k))} />
+        </>
+      )}
     </Sheet>
   )
 }

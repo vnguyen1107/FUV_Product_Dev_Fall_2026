@@ -53,7 +53,7 @@ function StatusBar() {
   )
 }
 
-function DemoPanel({ onReset }) {
+function DemoPanel({ onReset, onSwitchVariant }) {
   const { state, dispatch } = useStore()
   const exportCsv = () => {
     const keys = Array.from(new Set(state.events.flatMap((e) => Object.keys(e))))
@@ -69,6 +69,21 @@ function DemoPanel({ onReset }) {
       <h1>Bản mẫu Quỹ (giao diện MoMo)</h1>
       <p className="dim tiny">Bản mẫu cho lớp học, không phải ứng dụng MoMo thật. Không có tài khoản hay tiền thật; đừng nhập thông tin cá nhân thật.</p>
 
+      <h2>Phiên bản thử nghiệm (A/B)</h2>
+      <div className="pseg">
+        <button className={state.variant === 'A' ? 'on' : ''} onClick={() => onSwitchVariant('A')}>
+          Bản A · MVP mới
+        </button>
+        <button className={state.variant === 'B' ? 'on' : ''} onClick={() => onSwitchVariant('B')}>
+          Bản B · MoMo gốc
+        </button>
+      </div>
+      <div className="dim tiny mt8">
+        {state.variant === 'A'
+          ? 'Có thanh trực quan ngân sách + cảnh báo khi quỹ còn dưới 20%.'
+          : 'Bản đối chứng giống MoMo Quỹ hiện tại (chỉ hiển thị số dư).'}
+      </div>
+
       <h2>Người thử</h2>
       <input className="pinput" value={state.participant} placeholder="Mã người thử, VD: P01" aria-label="Mã người thử"
         onChange={(e) => dispatch({ type: 'PARTICIPANT', id: e.target.value.trim() })} />
@@ -79,14 +94,20 @@ function DemoPanel({ onReset }) {
       <div className="log">
         {state.events.length === 0 && <span className="dim">Chưa có sự kiện</span>}
         {[...state.events].reverse().slice(0, 40).map((e, i) => (
-          <div key={i}><span className="dim">{e.pid ? e.pid + ' · ' : ''}{e.t.slice(11, 19)}</span> {e.name}
-            {e.screen ? ` · ${e.screen}` : ''}{e.feature ? ` · ${e.feature}` : ''}{e.amount ? ` · ${e.amount.toLocaleString('vi-VN')}đ` : ''}</div>
+          <div key={i}>
+            <span className="dim">[{e.variant}] {e.pid ? e.pid + ' · ' : ''}{e.t.slice(11, 19)}</span> {e.name}
+            {e.screen ? ` · ${e.screen}` : ''}
+            {e.feature ? ` · ${e.feature}` : ''}
+            {e.dest ? ` · ${e.dest}` : ''}
+            {e.amount ? ` · ${e.amount.toLocaleString('vi-VN')}đ` : ''}
+            {typeof e.remainPct === 'number' ? ` (${e.remainPct}%)` : ''}
+          </div>
         ))}
       </div>
       <button className="pbtn" onClick={exportCsv} disabled={!state.events.length}>⬇ Tải CSV</button>
       <button className="pbtn" disabled={!state.events.length}
         onClick={() => window.confirm('Xoá toàn bộ event log? Hãy tải CSV trước nếu cần giữ dữ liệu.') && dispatch({ type: 'CLEAR_LOG' })}>🗑 Xoá event log</button>
-      <p className="dim tiny mt12">Trên điện thoại thật, bản mẫu hiện toàn màn hình, không có bảng này. Thêm <code>?reset</code> vào cuối đường dẫn để bắt đầu lại.</p>
+      <p className="dim tiny mt12">Trên điện thoại thật, bản mẫu hiện toàn màn hình. Dùng <code>?variant=A&amp;pid=P01&amp;reset=1</code> để cấu hình nhanh cho người thử.</p>
     </div>
   )
 }
@@ -102,11 +123,12 @@ function Stage() {
     return () => m.removeEventListener('change', f)
   }, [])
   const reset = () => { dispatch({ type: 'RESET' }); setResetKey((k) => k + 1) }
+  const switchVariant = (v) => { dispatch({ type: 'SET_VARIANT', variant: v }); setResetKey((k) => k + 1) }
   if (phone) return <Phone framed={false} resetKey={resetKey} />
   return (
     <div className="stage">
       <Phone framed resetKey={resetKey} />
-      <DemoPanel onReset={reset} />
+      <DemoPanel onReset={reset} onSwitchVariant={switchVariant} />
     </div>
   )
 }

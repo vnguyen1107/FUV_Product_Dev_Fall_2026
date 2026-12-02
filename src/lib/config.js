@@ -13,6 +13,15 @@ export const START_WALLET = 5_000_000
 //   goal: null or { name, emoji, amount, due: 'yyyy-mm-dd' }
 export const SEED_QUYS = [
   {
+    name: 'Chi tiêu & Dự phòng',
+    type: 'mot',
+    art: 'pink',
+    balance: 500_000,
+    goal: null,
+    members: [USER],
+    daysAgo: 5,
+  },
+  {
     name: 'Đi chơi Đà Lạt',
     type: 'nhieu',
     art: 'blue',
@@ -26,6 +35,8 @@ export const SEED_QUYS = [
     daysAgo: 12,
   },
 ]
+
+export const TRANSFER_NOTES = ['Ăn uống', 'Mua sắm', 'Đi lại', 'Khác']
 
 // Suggestions shown in the real app (from screenshots taken 02/12/2026).
 export const NAME_SUGGESTIONS = ['Chữa lành', 'Tự thưởng', 'Để dành', 'Nâng cấp bản thân']
