@@ -102,46 +102,49 @@ On Windows PowerShell, if npm scripts are blocked: `Set-ExecutionPolicy -Scope C
 `prototype.html` is a prebuilt standalone copy. Open it with Live Server or double-click it.
 Don't serve `index.html` with Live Server: it's the Vite source.
 
-## Code map
+## Code map (current app: MoMo-look shell, since 02/12/2026)
 
-- `src/App.jsx`: phone frame, screen stack (`nav.go / replace / back / home`), demo panel
-  (A/B switch, time travel, CÓ SẴN/MỚI toggle, event log + CSV export)
-- `src/lib/store.jsx`: `useReducer` store persisted to localStorage (`quy-mvp-v1`; saved states are merged with
-  `seed()` defaults on load). Actions: RESET (new session, keeps the event log and tester ID), PARTICIPANT, CLEAR_LOG,
-  CREATE_PLAN, CREATE_SINGLE, CONTRIBUTE, WITHDRAW, PAY, MOVE, SET, INVITE, COMPLETE, REPEAT,
-  ADVANCE_PAYDAY, ADVANCE_DUE, READ, LOG. Also `goalStatus()`.
-- `src/lib/kits.js`: the three starter kits (Sinh viên / Mới đi làm / Thu nhập không đều)
-  and `DEMO_TODAY = 2026-12-05`, a payday. **Edit scenarios here.**
-- `src/lib/money.js`: VND formatting, ISO date helpers, `paydaysBetween`, `isPayday`, `perPaySuggestion`
-  (rounds up to 10k; counts today's first contribution plus every payday after today through the due date,
-  which equals the paydays from today through the due date when today is a payday)
-- `src/lib/cycle.js`: payday-cycle helpers. `planQuys` = active goal/buffer Quỹ that have a `perPay`.
-- `src/components/ui.jsx`: Button, Sheet, Progress, MoneyInput, Toggle, Chip, and `Cap`
-  (the CÓ SẴN/MỚI badge)
-- `src/screens/`: Home, StarterKit, PlanCreated, PaydaySplit, QuyDetail (topup/withdraw/pay/invite/settings
-  sheets), DuePay, ActionCenter, BlankCreate (variant B control + the "+ Thêm" path)
+The app in `src/` copies the **real MoMo Quỹ UI** from Liam's screenshots (02/12/2026), so testers can use the real
+app and the prototype side by side. It is today's Quỹ (the control); new features get added on top.
 
-**Variant A vs B:** A is the starter kit (treatment). B is a plain create form that matches today's Quỹ:
-no calculation and no status (control). **B must never show anything new (MỚI).** A Quỹ with a payday plan has
-`perPay`; B Quỹ never do. Gate new UI on `q.perPay` or `state.variant === 'kit'`, and check both variants.
+- `src/App.jsx`: phone frame on desktop, full screen on phones (≤520px, no demo panel), screen stack
+  (`nav.go / replace / back / home`), demo panel (tester ID, new session, event log + CSV).
+- `src/lib/config.js`: demo user, starting wallet, seed Quỹ, suggestion chips. **Edit scenarios here.**
+- `src/lib/store.jsx`: `useReducer` store in localStorage (`quy-momo-ui-v1`). Actions: RESET, PARTICIPANT, CLEAR_LOG,
+  LOG, TOAST, DISMISS, STAR, CREATE_QUY, SET_GOAL, GOP, RUT, LIKE. `notYet(dispatch, feature)` = toast + log for
+  things the prototype doesn't simulate.
+- `src/lib/format.js`: `vnd`, `shortVN` ("100 triệu"), dates, `ago` ("vài giây trước").
+- `src/components/ui.jsx`: Header (back circle + "hỗ trợ | home" pill), Sheet, Field (label on the border + counter),
+  Chip, Btn, Keypad (iOS number pad), BottomNav (with the raised scan button), Toast.
+- `src/components/art.jsx`: **original** placeholder art (fund backgrounds, figures, jar), MoneyBadge, Avatar.
+- `src/screens/`: QuyHome, CreateQuy (3 steps), QuyDetail (balance, Tiện ích sheet, Góp/Rút sheet, Theo dõi quỹ gauge,
+  activity feed, Lịch sử GD tab), SetGoal (Đặt mục tiêu).
+- `archive/v1/`: the first prototype. Its starter kit, per-payday calculation (`perPaySuggestion`), 1-tap payday split,
+  soft-friction withdraw and due-date screen are the features to port back. See `archive/v1/README.md`.
 
-**Events used for validation:** `session_start`, `plan_created`, `quy_created_blank`, `contribute`
-(source 1tap/auto/manual), `split_skipped`, `withdraw_attempt` vs `withdraw_cancelled`, `invite_member`,
-`pay_from_quy`, `quy_completed`, `kit_step_view`. Every event carries `t`, `pid` (tester ID), `session`,
-`variant` (`kit` = A, `blank` = B) and `simDate`. The log survives A/B switches and restarts.
+**Screens copied vs guessed:** the Góp/Rút sheet has no screenshot yet, so its layout is a guess (marked in the code).
+Replace it, and add Cài đặt / Chuyển tiền / QR, once someone screenshots them. Keep new screenshots' file names
+descriptive (e.g. `gop_rut_sheet.jpg`).
 
-**Known prototype issues (not fixed yet):**
-- "Tạo lại cho năm sau" adds 365 days, so "Tết 2028" falls due on 31/01/2028, after Tết (26/01/2028).
-- Paying only part of a due Quỹ on the "Đến hạn chi" screen still offers "Tạo lại cho năm sau".
+**Variants:** the shell is variant `'B'` (today's Quỹ). When adding a new feature, add variant `'A'` and show the
+feature only when `state.variant === 'A'`, so B stays a faithful copy of the real app. Check both.
+
+**Events used for validation:** `session_start`, `screen_view` (screen), `create_step_view` (step), `quy_created`,
+`utility_tap`, `open_utilities`, `goal_set`, `contribute`, `withdraw`, `quy_tab`, `dismiss`, `tap_not_simulated` (feature).
+Every event carries `t`, `pid` (tester ID), `session` and `variant`. The log survives "Bắt đầu phiên mới".
 
 ## Design rules
 
-- Palette sampled from MoMo's own brief: brand `#A50064`, accent `#FF438C`, text `#333333`.
-  The font is Be Vietnam Pro, standing in for the proprietary MomoTrust Sans.
-- No MoMo logo and no copies of real MoMo screens. This is a class prototype.
+- Match the real app: colours sampled from the screenshots (primary `#EC2F95`, page `#F2F1F6`, selected chip
+  `#FFF4FA` with `#F5AEDA` border, Góp/Rút button `#FEE9F2`), system font (SF Pro on iPhone; Inter elsewhere),
+  Dancing Script for the handwritten words ("Quỹ", "Một / Hai / Nhiều").
+- Copy layouts, sizes and UI text. **Do not copy MoMo's logo, mascot, photos or illustrations**: use original art
+  in the same style (`art.jsx`). If MoMo provides official assets, swap them in there.
+- It must never pass for the real app outside a test: no real login, PIN, card or bank details; the demo panel and
+  page title say it's a class prototype.
 - Nothing moves money without the user confirming, unless they explicitly turned on auto-contribute.
-  Every movement is logged with a reason.
-- Don't put unsourced claims in UI copy (fees, speeds, interest rates).
+- Don't add claims that aren't in the real app or sourced (fees, speeds, rates). The "Lãi suất đến 4%/năm" bubble
+  copies the real app's "Bạn có biết" screen.
 
 ## Possible next steps
 

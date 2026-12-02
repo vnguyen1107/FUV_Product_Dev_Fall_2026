@@ -1,263 +1,260 @@
 import React, { useEffect, useState } from 'react'
-import { useStore, goalStatus } from '../lib/store.jsx'
-import { TopBar, Button, Cap, Sheet, Progress, Chip, MoneyInput, Toggle } from '../components/ui.jsx'
-import { vnd, fmtDate, daysBetween, perPaySuggestion } from '../lib/money.js'
+import { useStore, notYet } from '../lib/store.jsx'
+import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
+import {
+  IEdit, IImage, IChevron, IGopRut, ITransfer, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
+  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk,
+} from '../components/icons.jsx'
+import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
+import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
+import { SPEND_SUGGESTIONS } from '../lib/config.js'
 
+// Quỹ detail (screenshots: quy_interface_1, quy_interface_2, danh_sach_tien_ich).
 export default function QuyDetail({ nav, params }) {
   const { state, dispatch } = useStore()
   const q = state.quys.find((x) => x.id === params.id)
-  const [sheet, setSheet] = useState(null)
+  const [tab, setTab] = useState(params.tab || 'home')
+  const [sheet, setSheet] = useState(null) // 'tienich' | 'gop' | 'rut'
   if (!q) return null
-  const payday = state.profile?.payday || 5
-  const st = goalStatus(q, state.today, payday)
-  const days = q.due ? daysBetween(state.today, q.due) : null
-  const isPlan = q.type === 'goal' || q.type === 'buffer'
+
+  const pickTab = (k) => {
+    dispatch({ type: 'LOG', name: 'quy_tab', props: { tab: k } })
+    if (k === 'perk') return notYet(dispatch, 'Đặc quyền')
+    if (k === 'settings') return notYet(dispatch, 'Cài đặt quỹ')
+    setTab(k)
+  }
+  const openUtil = (u) => {
+    dispatch({ type: 'LOG', name: 'utility_tap', props: { utility: u } })
+    if (u === 'Đặt mục tiêu') { setSheet(null); return nav.go('goal', { id: q.id }) }
+    if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
+    notYet(dispatch, u)
+  }
 
   return (
-    <>
-      <TopBar
-        title={q.kind === 'group' ? 'Quỹ nhóm' : 'Chi tiết Quỹ'}
-        onBack={nav.back}
-        right={isPlan && q.kind === 'personal' ? (
-          <button className="icon-btn" onClick={() => setSheet('settings')} aria-label="Cài đặt">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" /><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" strokeWidth="1.6" /></svg>
-          </button>
-        ) : null}
-      />
-      <div className="screen-pad">
-        <div className="card">
-          <div className="row">
-            <div className="emoji-tile lg">{q.emoji}</div>
-            <div className="grow">
-              <div className="bold" style={{ fontSize: 17 }}>{q.name}</div>
-              <div className="small muted">
-                {q.kind === 'group' ? `👥 ${q.members.join(', ')}` : q.type === 'buffer' ? 'Quỹ đệm cho khoản phát sinh' : q.type === 'spend' ? 'Quỹ chi tiêu' : 'Việc riêng sắp tới'}
+    <div className="page page-detail">
+      <div className="page-scroll">
+        {tab === 'home' ? (
+          <>
+            <div className="detail-hero">
+              <QuyArt art={q.art} className="detail-hero-art" />
+              <div className="detail-hero-fade" />
+              <Header title={q.name} onBack={nav.back} nav={nav} dark titleClass="hero-title" />
+              <div className="hero-row">
+                <Avatar initials={q.members[0].initials} size={34} />
+                {q.members.length > 1 && <span className="hero-members">+{q.members.length - 1}</span>}
+                <div className="grow" />
+                <button className="hero-btn" onClick={() => notYet(dispatch, 'Sửa thông tin quỹ')} aria-label="Sửa"><IEdit size={22} /></button>
+                <button className="hero-btn" onClick={() => notYet(dispatch, 'Đổi hình nền')} aria-label="Hình nền"><IImage size={22} /></button>
               </div>
             </div>
-            {q.locked && <Chip tone="brand">🔒 Khoá</Chip>}
-          </div>
-          <div className="mt16" style={{ fontSize: 28, fontWeight: 800 }}>
-            {vnd(q.saved)}
-            {q.target > 0 && <span className="muted" style={{ fontSize: 15, fontWeight: 600 }}> / {vnd(q.target)}</span>}
-          </div>
-          {q.target > 0 && (
-            <>
-              <div className="mt12"><Progress value={q.saved} max={q.target} tone={q.status === 'done' ? 'good' : undefined} /></div>
-              <div className="row between mt8 small">
-                <span className="muted">
-                  {q.due ? (days >= 0 ? `Còn ${days} ngày · hạn ${fmtDate(q.due)}` : `Hạn ${fmtDate(q.due)}`) : 'Không có hạn'}
-                  <Cap kind="existing">Mục tiêu & thời hạn</Cap>
-                </span>
-                {q.status !== 'done' && st && <Chip tone={st.tone}>{st.label}</Chip>}
+
+            <div className="detail-body">
+              <div className="card balance-card">
+                <div className="muted">Số dư quỹ</div>
+                <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
+                <button className="green-chip" onClick={() => notYet(dispatch, 'Loại quỹ')}>{q.category} <IChevron size={16} sw={2.4} /></button>
+                <div className="act-row">
+                  <button className="act act-pink" onClick={() => setSheet('gop')}><IGopRut size={22} /> Góp/Rút</button>
+                  <button className="act act-pink" onClick={() => notYet(dispatch, 'Chuyển tiền')}><ITransfer size={22} /> Chuyển tiền</button>
+                  <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet('tienich') }}><IGrid size={20} /> Tiện ích</button>
+                </div>
               </div>
-            </>
-          )}
-          {q.perPay && q.status === 'active' && (
-            <div className="callout mt12">
-              Kế hoạch: góp <b>{vnd(q.perPay)}</b> mỗi kỳ lương (ngày {payday}) · {q.auto ? 'tự động góp' : 'nhắc góp, bạn bấm xác nhận'}
-              <Cap kind="new">Tự tính</Cap>
+
+              {!q.goal && !state.dismissed['pin-' + q.id] && (
+                <div className="card pin-card" onClick={() => setSheet('tienich')}>
+                  <PinArt />
+                  <div className="grow">
+                    <div className="pin-title">Ghim tiện ích hay dùng</div>
+                    <div className="muted">Chọn và ghim các tính năng hay dùng để theo dõi nhanh chóng hơn</div>
+                  </div>
+                  <button className="pin-x" onClick={(e) => { e.stopPropagation(); dispatch({ type: 'DISMISS', key: 'pin-' + q.id }) }} aria-label="Đóng"><IClose size={22} /></button>
+                </div>
+              )}
+
+              {q.goal && (
+                <>
+                  <div className="sec-head"><h3>Theo dõi quỹ</h3><button onClick={() => notYet(dispatch, 'Tuỳ chỉnh theo dõi')} aria-label="Thêm"><IDots size={22} /></button></div>
+                  <div className="track-row">
+                    <button className="card goal-widget" onClick={() => nav.go('goal', { id: q.id })}>
+                      <div className="gw-head"><span className="gw-emoji">{q.goal.emoji}</span> <b>{q.goal.name}</b></div>
+                      <Gauge pct={Math.min(100, Math.round((q.balance / q.goal.amount) * 100))} />
+                      <div className="gw-target">Mục tiêu: <b>{shortVN(q.goal.amount)}</b></div>
+                    </button>
+                    <div className="pin-more">
+                      <IGrid size={44} sw={1.3} color="#c9c9cf" />
+                      <div>Thêm tiện ích để xem nhanh ngay tại đây.</div>
+                      <button onClick={() => setSheet('tienich')}>Ghim thêm</button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <div className="sec-head"><h3>Hoạt động gần đây</h3></div>
+              {q.activity.slice(0, 5).map((a) => <ActivityCard key={a.id} a={a} q={q} />)}
+
+              <div className="card spend-card">
+                <div className="row" onClick={() => notYet(dispatch, 'Tạo Quỹ chi tiêu')}>
+                  <IFunds size={30} color="#EC2F95" />
+                  <div className="grow">
+                    <div className="bold big">Tạo Quỹ chi tiêu</div>
+                    <div>Cho những sinh hoạt phí định kỳ!</div>
+                  </div>
+                  <span className="chev-pink"><IChevron size={18} sw={2.4} /></span>
+                </div>
+                <div className="hscroll-x spend-list">
+                  {SPEND_SUGGESTIONS.map((s) => (
+                    <button key={s.title} className="spend-item" onClick={() => notYet(dispatch, 'Tạo Quỹ chi tiêu')}>
+                      <div className="small">{s.label}</div><div className="spend-title">{s.title}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ height: 16 }} />
             </div>
-          )}
-
-          <div className="action-grid">
-            {q.status === 'active' && (
-              <button onClick={() => setSheet('topup')}><span className="ico">➕</span>Góp thêm</button>
-            )}
-            <button onClick={() => setSheet('withdraw')}><span className="ico">↩️</span>Rút về ví</button>
-            <button onClick={() => setSheet('pay')}><span className="ico">🧾</span>Chi từ Quỹ</button>
-            {q.status === 'active' && q.type !== 'spend' && (
-              <button onClick={() => setSheet('invite')}><span className="ico">👥</span>Mời cùng góp</button>
-            )}
-          </div>
-        </div>
-
-        {q.status === 'done' && (
-          <div className="card mt12 center">
-            <div className="bold">Quỹ này đã hoàn thành 🎉</div>
-            <Button block variant="soft" className="mt12" onClick={() => dispatch({ type: 'REPEAT', quyId: q.id })}>Tạo lại cho năm sau</Button>
-          </div>
+          </>
+        ) : (
+          <HistoryTab q={q} nav={nav} />
         )}
-
-        <div className="section-title">
-          <span>Lịch sử di chuyển tiền <Cap kind="existing">Lịch sử</Cap><Cap kind="new">Lý do</Cap></span>
-        </div>
-        <div className="card" style={{ paddingTop: 4, paddingBottom: 4 }}>
-          {q.history.length === 0 && <div className="small muted" style={{ padding: 12 }}>Chưa có giao dịch</div>}
-          {q.history.map((h, i) => (
-            <div className="hist" key={i}>
-              <div style={{ width: 22 }}>{h.type === 'in' ? '⬇️' : h.type === 'out' ? '⬆️' : h.type === 'pay' ? '🧾' : 'ℹ️'}</div>
-              <div className="grow">
-                <div>{h.note}</div>
-                <div className="tiny muted">{fmtDate(h.date)}</div>
-              </div>
-              {h.amount > 0 && <div className={h.type === 'in' ? 'amt-in' : 'amt-out'}>{h.type === 'in' ? '+' : '−'}{vnd(h.amount)}</div>}
-            </div>
-          ))}
-        </div>
-        <div style={{ height: 24 }} />
       </div>
 
-      <TopupSheet q={q} open={sheet === 'topup'} onClose={() => setSheet(null)} />
-      <WithdrawSheet q={q} open={sheet === 'withdraw'} onClose={() => setSheet(null)} />
-      <PaySheet q={q} open={sheet === 'pay'} onClose={() => setSheet(null)} />
-      <InviteSheet q={q} open={sheet === 'invite'} onClose={() => setSheet(null)} />
-      <SettingsSheet q={q} open={sheet === 'settings'} onClose={() => setSheet(null)} />
+      <BottomNav
+        active={tab}
+        items={[
+          { key: 'home', label: 'Trang chủ', icon: <IFunds size={28} /> },
+          { key: 'history', label: 'Lịch sử GD', icon: <IHistory size={28} /> },
+          { key: 'perk', label: 'Đặc quyền', icon: <IGift size={28} /> },
+          { key: 'settings', label: 'Cài đặt', icon: <ISettings size={28} /> },
+        ]}
+        onPick={pickTab}
+      />
+
+      <Sheet open={sheet === 'tienich'} onClose={() => setSheet(null)} title="Danh sách tiện ích" className="sheet-gray">
+        <div className="util-grid">
+          {[
+            ['Nhắc\ngóp quỹ', UReminder], ['Yêu cầu\nrút quỹ', UWithdrawReq], ['Đặt\nmục tiêu', UGoal], ['QR\ngóp quỹ', UQR],
+            ['Danh sách\ngóp quỹ', UList], ['Thanh toán,\nChuyển tiền', UPay], ['Đặc\nquyền', UPerk],
+          ].map(([label, Icon]) => (
+            <button key={label} className="util" onClick={() => openUtil(label.replace('\n', ' '))}>
+              <Icon size={44} sw={1.5} color="#EA379B" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+        <button className="pin-banner" onClick={() => notYet(dispatch, 'Ghim tiện ích')}>
+          <PinArt /><span className="grow">Chọn và ghim các tính năng hay dùng để theo dõi nhanh chóng hơn</span><IChevron size={22} />
+        </button>
+      </Sheet>
+
+      <GopRutSheet q={q} open={sheet === 'gop'} onClose={() => setSheet(null)} />
+    </div>
+  )
+}
+
+// Goal progress gauge (270° arc, emoji in the middle), like "Theo dõi quỹ".
+function Gauge({ pct }) {
+  const r = 46, c = 2 * Math.PI * r, arc = c * 0.75
+  const face = pct >= 100 ? '🤩' : pct >= 50 ? '😄' : pct > 0 ? '🙂' : '😏'
+  return (
+    <div className="gauge">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#F2F2F4" strokeWidth="9" strokeDasharray={`${arc} ${c}`} transform="rotate(135 60 60)" strokeLinecap="round" />
+        {pct > 0 && <circle cx="60" cy="60" r={r} fill="none" stroke="#1F7BF2" strokeWidth="9" strokeDasharray={`${(arc * pct) / 100} ${c}`} transform="rotate(135 60 60)" strokeLinecap="round" />}
+        <circle cx={60 + r * Math.cos((135 * Math.PI) / 180)} cy={60 + r * Math.sin((135 * Math.PI) / 180)} r="5.5" fill="#1F7BF2" />
+      </svg>
+      <span className="gauge-face">{face}</span>
+      <div className="gauge-pct">{pct}%</div>
+    </div>
+  )
+}
+
+function ActivityCard({ a, q }) {
+  const { dispatch } = useStore()
+  const text = {
+    created: 'đã tạo quỹ',
+    goal: `đã đặt mục tiêu "${a.text}"`,
+    in: `đã góp ${vnd(a.amount)}`,
+    out: `đã rút ${vnd(a.amount)}`,
+  }[a.kind]
+  return (
+    <div className="card activity">
+      <div className="activity-top">
+        <QuyArt art="pink" className="activity-bg" />
+        <Avatar initials={q.members[0].initials} size={46} ring />
+        <div className="grow">
+          <div><b className="big">{a.by}</b> {text}</div>
+          <div className="muted small">{ago(a.at)}</div>
+        </div>
+      </div>
+      <div className="activity-bottom">
+        <IHeartChat size={20} color="#4a4a4f" />
+        <span className="grow muted">{a.likes ? `${a.likes} lượt thích` : 'Trở thành người đầu tiên tương tác'}</span>
+        <button className="sq-btn" onClick={() => notYet(dispatch, 'Bình luận')} aria-label="Bình luận"><IChat size={20} /></button>
+        <button className={`sq-btn ${a.liked ? 'liked' : ''}`} onClick={() => dispatch({ type: 'LIKE', id: q.id, actId: a.id })} aria-label="Thích"><ILike size={20} filled={a.liked} /></button>
+      </div>
+    </div>
+  )
+}
+
+function HistoryTab({ q, nav }) {
+  return (
+    <>
+      <div className="plain-top">
+        <Header title="Lịch sử giao dịch" onBack={nav.back} nav={nav} />
+      </div>
+      <div className="pad">
+        {q.tx.length === 0 && <div className="empty-funds">Chưa có giao dịch nào trong quỹ này.</div>}
+        {q.tx.length > 0 && (
+          <div className="card tx-card">
+            {q.tx.map((t) => (
+              <div key={t.id} className="tx">
+                <span className={`tx-ico ${t.kind}`}>{t.kind === 'in' ? '↓' : '↑'}</span>
+                <div className="grow">
+                  <div className="bold">{t.note}</div>
+                  <div className="muted small">{t.by} · {fmtDate(t.at.slice(0, 10))} {new Date(t.at).toTimeString().slice(0, 5)}</div>
+                </div>
+                <div className={t.kind === 'in' ? 'amt-in' : 'amt-out'}>{t.kind === 'in' ? '+' : '−'}{vnd(t.amount)}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </>
   )
 }
 
-function TopupSheet({ q, open, onClose }) {
+// Góp / Rút sheet. NOTE: no screenshot of this screen yet, so this layout is our best guess.
+// Replace it once someone screenshots the real Góp/Rút flow.
+function GopRutSheet({ q, open, onClose }) {
   const { state, dispatch } = useStore()
-  const [amt, setAmt] = useState(q.perPay || 100_000)
-  useEffect(() => { if (open) setAmt(Math.min(q.perPay || 100_000, Math.max(0, q.target - q.saved) || 100_000)) }, [open]) // eslint-disable-line
+  const [mode, setMode] = useState('gop')
+  const [amt, setAmt] = useState(0)
+  useEffect(() => { if (open) { setMode('gop'); setAmt(0) } }, [open])
+  const max = mode === 'gop' ? state.wallet : q.balance
+  const submit = () => {
+    dispatch({ type: mode === 'gop' ? 'GOP' : 'RUT', id: q.id, amount: amt })
+    onClose()
+  }
   return (
-    <Sheet open={open} onClose={onClose} title={`Góp thêm vào ${q.name}`}>
-      <MoneyInput value={amt} onChange={setAmt} aria-label="Số tiền góp" />
-      <div className="tiny muted mt8">Từ Ví MoMo · số dư {vnd(state.wallet)}</div>
-      <Button block className="mt16" disabled={!amt || amt > state.wallet} onClick={() => { dispatch({ type: 'CONTRIBUTE', list: [{ quyId: q.id, amount: amt }], source: 'manual' }); onClose() }}>
-        Góp {vnd(amt)}
-      </Button>
-    </Sheet>
-  )
-}
-
-// Soft friction instead of a hard lock: show the consequence, offer the buffer,
-// make "keep it" the primary action. Measures: withdraw_attempt vs withdraw_cancelled.
-// Only planned goal Quỹ (those with a per-payday amount, i.e. variant A) get the friction.
-// Variant B and group Quỹ get today's plain withdraw, so B stays a clean control.
-function WithdrawSheet({ q, open, onClose }) {
-  const { state, dispatch } = useStore()
-  const [amt, setAmt] = useState(Math.min(500_000, q.saved))
-  useEffect(() => {
-    if (!open) return
-    setAmt(Math.min(500_000, q.saved))
-    dispatch({ type: 'LOG', name: 'withdraw_attempt', props: { quyId: q.id } })
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
-  const payday = state.profile?.payday || 5
-  const buffer = state.quys.find((x) => x.type === 'buffer' && x.status === 'active' && x.id !== q.id && x.saved > 0)
-  const isGoal = q.type === 'goal' && !!q.due && !!q.perPay && q.status === 'active'
-  const after = isGoal ? perPaySuggestion({ target: q.target, saved: q.saved - amt, due: q.due, today: state.today, payday }) : null
-  const extraPeriods = q.perPay ? Math.ceil(amt / q.perPay) : 0
-  const close = (cancelled) => { if (cancelled) dispatch({ type: 'LOG', name: 'withdraw_cancelled', props: { quyId: q.id } }); onClose() }
-
-  return (
-    <Sheet open={open} onClose={() => close(true)} title={`Rút từ ${q.name}`}>
-      {q.locked ? (
-        <>
-          <div className="callout">🔒 Bạn đã khoá Quỹ này đến {q.due ? fmtDate(q.due) : 'ngày đến hạn'} để không tiêu quá tay.</div>
-          <Button block variant="soft" className="mt16" onClick={() => dispatch({ type: 'SET', quyId: q.id, patch: { locked: false } })}>Mở khoá Quỹ</Button>
-          <Button block variant="ghost" className="mt8" onClick={() => close(true)}>Giữ khoá</Button>
-        </>
-      ) : (
-        <>
-          <MoneyInput value={amt} onChange={(v) => setAmt(Math.min(v, q.saved))} aria-label="Số tiền rút" />
-          <div className="tiny muted mt8">Có trong Quỹ: {vnd(q.saved)} · tiền về Ví MoMo <Cap kind="existing">Rút</Cap></div>
-          {isGoal && amt > 0 && (
-            <div className="callout warn mt16">
-              Rút {vnd(amt)} sẽ làm <b>{q.name}</b> chậm khoảng <b>{extraPeriods} kỳ lương</b>. Để vẫn kịp hạn {fmtDate(q.due)}, mỗi kỳ cần góp <b>{vnd(after.perPay)}</b> thay vì {vnd(q.perPay)}.
-              <Cap kind="new">Cho thấy hệ quả</Cap>
-            </div>
-          )}
-          {isGoal && buffer && amt > 0 && (
-            <div className="callout mt12">
-              💡 Nếu đây là khoản phát sinh, dùng <b>{buffer.name}</b> (còn {vnd(buffer.saved)}) để giữ nguyên {q.name}.
-            </div>
-          )}
-          {isGoal ? (
-            <div className="btn-row mt16">
-              <Button variant="outline" disabled={!amt} onClick={() => { dispatch({ type: 'WITHDRAW', quyId: q.id, amount: amt }); onClose() }}>Vẫn rút</Button>
-              <Button onClick={() => close(true)}>Giữ lại</Button>
-            </div>
-          ) : (
-            <div className="btn-row mt16">
-              <Button variant="ghost" onClick={() => close(true)}>Huỷ</Button>
-              <Button disabled={!amt} onClick={() => { dispatch({ type: 'WITHDRAW', quyId: q.id, amount: amt }); onClose() }}>Rút {vnd(amt)}</Button>
-            </div>
-          )}
-        </>
-      )}
-    </Sheet>
-  )
-}
-
-function PaySheet({ q, open, onClose }) {
-  const { dispatch } = useStore()
-  const [method, setMethod] = useState('qr')
-  const [amt, setAmt] = useState(Math.min(q.saved, 300_000))
-  useEffect(() => { if (open) setAmt(q.type === 'goal' ? q.saved : Math.min(q.saved, 300_000)) }, [open]) // eslint-disable-line
-  const methods = [
-    { id: 'qr', icon: '📷', label: 'Quét mã QR', note: 'Cửa hàng, nhà xe, chợ Tết' },
-    { id: 'bill', icon: '🧾', label: 'Thanh toán hoá đơn', note: 'Học phí, điện nước, dịch vụ hỗ trợ' },
-    { id: 'transfer', icon: '💸', label: 'Chuyển tiền', note: 'Mừng cưới, gửi bố mẹ' },
-  ]
-  const m = methods.find((x) => x.id === method)
-  return (
-    <Sheet open={open} onClose={onClose} title={`Chi trực tiếp từ ${q.name}`}>
-      <div className="tiny muted" style={{ marginTop: -6, marginBottom: 10 }}>
-        Không cần rút về ví trước <Cap kind="existing">Nguồn tiền thanh toán</Cap>
+    <Sheet open={open} onClose={onClose} title="Góp/Rút quỹ" className="sheet-gray">
+      <div className="seg2">
+        <button className={mode === 'gop' ? 'on' : ''} onClick={() => setMode('gop')}>Góp quỹ</button>
+        <button className={mode === 'rut' ? 'on' : ''} onClick={() => setMode('rut')}>Rút quỹ</button>
       </div>
-      {methods.map((x) => (
-        <button key={x.id} className={`kit-card ${method === x.id ? 'sel' : ''}`} style={{ padding: 12 }} onClick={() => setMethod(x.id)}>
-          <div style={{ fontSize: 22 }}>{x.icon}</div>
-          <div className="grow"><div className="bold small">{x.label}</div><div className="tiny muted">{x.note}</div></div>
-        </button>
-      ))}
-      <div className="field"><label>Số tiền (mô phỏng)</label><MoneyInput value={amt} onChange={(v) => setAmt(Math.min(v, q.saved))} /></div>
-      <Button block className="mt16" disabled={!amt} onClick={() => { dispatch({ type: 'PAY', quyId: q.id, amount: amt, label: `${m.label} · từ ${q.name}` }); onClose() }}>
-        Thanh toán {vnd(amt)}
-      </Button>
-    </Sheet>
-  )
-}
-
-function InviteSheet({ q, open, onClose }) {
-  const { dispatch } = useStore()
-  const [name, setName] = useState('')
-  return (
-    <Sheet open={open} onClose={onClose} title="Mời người cùng góp">
-      <div className="callout">
-        Nhiều khoản lớn không phải lo một mình: cùng người yêu để dành cho đám cưới, cùng anh chị em góp Tết biếu bố mẹ. Mời họ vào, Quỹ này trở thành Quỹ nhóm.
-        <Cap kind="existing">Mời thành viên</Cap>
-      </div>
-      <div className="field"><label>Tên hoặc số điện thoại</label>
-        <div className="text-input"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="VD: Linh · 09xx xxx xxx" /></div>
-      </div>
-      <Button block className="mt16" disabled={!name.trim()} onClick={() => { dispatch({ type: 'INVITE', quyId: q.id, name: name.trim() }); onClose() }}>Gửi lời mời</Button>
-    </Sheet>
-  )
-}
-
-function SettingsSheet({ q, open, onClose }) {
-  const { dispatch } = useStore()
-  const set = (patch) => dispatch({ type: 'SET', quyId: q.id, patch })
-  return (
-    <Sheet open={open} onClose={onClose} title="Cài đặt Quỹ">
-      <div className="row" style={{ padding: '10px 0' }}>
-        <div className="grow">
-          <div className="bold small">{q.perPay ? 'Nhắc góp vào ngày lương' : 'Nhắc góp định kỳ hằng tháng'} <Cap kind="existing">Nhắc định kỳ</Cap></div>
-          <div className="tiny muted">Bạn nhận lời nhắc và bấm xác nhận để góp.</div>
+      <div className="card amt-card">
+        <div className="muted small">Số tiền {mode === 'gop' ? 'góp' : 'rút'}</div>
+        <div className={`amt-big ${amt ? '' : 'ph'}`}>{amt ? digits(amt) : '0'}<span>đ</span></div>
+        <div className="chip-row">
+          {[100_000, 200_000, 500_000].map((v) => <Chip key={v} on={amt === v} onClick={() => setAmt(v)}>{digits(v)}</Chip>)}
         </div>
-        <Toggle on={q.reminder} onChange={(v) => set({ reminder: v })} label="Nhắc góp" />
-      </div>
-      {!!q.perPay && (
-      <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}>
-        <div className="grow">
-          <div className="bold small">Tự động góp <Cap kind="new">Tuỳ chọn</Cap></div>
-          <div className="tiny muted">Mỗi kỳ lương tự chuyển {vnd(q.perPay || 0)} từ Ví MoMo vào Quỹ này. Báo trước 1 ngày, bỏ qua hoặc tắt bất cứ lúc nào.</div>
+        <div className="src-row">
+          <MoneyBadge size={20} />
+          <span className="grow">{mode === 'gop' ? 'Từ Ví MoMo' : 'Về Ví MoMo'}</span>
+          <span className="muted small">{mode === 'gop' ? `Số dư ví ${vnd(state.wallet)}` : `Số dư quỹ ${vnd(q.balance)}`}</span>
         </div>
-        <Toggle on={q.auto} onChange={(v) => set({ auto: v })} label="Tự động góp" />
+        {amt > max && <div className="err small">Số dư không đủ</div>}
       </div>
-      )}
-      {q.type === 'goal' && !!q.perPay && (
-        <div className="row" style={{ padding: '10px 0', borderTop: '1px solid var(--line)' }}>
-          <div className="grow">
-            <div className="bold small">Khoá đến ngày đến hạn <Cap kind="new">Rào cản tuỳ chọn</Cap></div>
-            <div className="tiny muted">Như để tiền ở ngân hàng cho khỏi tiêu, nhưng vẫn chi thẳng được khi đến hạn.</div>
-          </div>
-          <Toggle on={!!q.locked} onChange={(v) => set({ locked: v })} label="Khoá Quỹ" />
-        </div>
-      )}
-      <Button block variant="soft" className="mt16" onClick={onClose}>Xong</Button>
+      <Btn className="w100 mt12" disabled={!amt || amt > max} onClick={submit}>{mode === 'gop' ? 'Góp quỹ' : 'Rút quỹ'}</Btn>
+      <Keypad onKey={(k) => setAmt((v) => applyKey(v, k))} />
     </Sheet>
   )
 }

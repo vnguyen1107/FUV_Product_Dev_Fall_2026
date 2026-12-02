@@ -1,0 +1,124 @@
+import React from 'react'
+import { useStore, notYet } from '../lib/store.jsx'
+import { Header, BottomNav } from '../components/ui.jsx'
+import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity } from '../components/icons.jsx'
+import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
+import { vnd } from '../lib/format.js'
+
+// "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
+export default function QuyHome({ nav }) {
+  const { state, dispatch } = useStore()
+  return (
+    <div className="page page-home">
+      <div className="page-scroll">
+        <div className="home-top">
+          <Header
+            title="Quỹ" nav={nav}
+            onBack={() => notYet(dispatch, 'Về trang chủ MoMo')}
+            right={
+              <button className="hdr-circle" onClick={() => dispatch({ type: 'STAR' })} aria-label="Yêu thích">
+                <IStar size={22} filled={state.starred} />
+              </button>
+            }
+          />
+          <div className="hello"><span className="script pink">Quỹ</span> chào bạn</div>
+
+          {!state.dismissed.payOrder && (
+            <div className="info-banner">
+              <div className="grow">
+                <b>Đặt quỹ lên Thứ tự thanh toán số 1</b>
+                <div>Thanh toán nhanh chóng mà <b>không cần chọn lại nguồn tiền</b> khi quỹ ở vị trí #1.{' '}
+                  <button className="link-blue" onClick={() => notYet(dispatch, 'Thứ tự thanh toán')}>Khám phá ngay</button>
+                </div>
+              </div>
+              <div className="info-art" aria-hidden="true">
+                <svg viewBox="0 0 60 70"><rect x="14" y="6" width="34" height="58" rx="6" fill="#F4F9FF" stroke="#2F6FD6" strokeWidth="1.8" />
+                  <rect x="4" y="18" width="40" height="11" rx="3" fill="#fff" stroke="#EC2F95" strokeWidth="1.6" /><text x="8" y="27" fontSize="8" fill="#EC2F95" fontWeight="700">1</text>
+                  <rect x="20" y="36" width="22" height="6" rx="2" fill="#B9D7F7" /><rect x="20" y="46" width="22" height="6" rx="2" fill="#B9D7F7" /></svg>
+              </div>
+              <button className="info-x" onClick={() => dispatch({ type: 'DISMISS', key: 'payOrder' })} aria-label="Đóng"><IClose size={20} /></button>
+            </div>
+          )}
+        </div>
+
+        <div className="pad">
+          <div className="list-head">
+            <h2>Danh sách quỹ</h2>
+            <div className="seg-pill">
+              <button onClick={() => notYet(dispatch, 'Quản lý quỹ')}><IManage size={20} /> Quản lý</button>
+              <span className="seg-sep" />
+              <button onClick={() => nav.go('create')}><IPlusCircle size={20} /> Tạo quỹ</button>
+            </div>
+          </div>
+
+          {state.quys.length === 0 && (
+            <div className="empty-funds">Bạn chưa có quỹ nào. Bấm <b>Tạo quỹ</b> để bắt đầu.</div>
+          )}
+          {state.quys.map((q) => (
+            <button key={q.id} className="fund-card" onClick={() => nav.go('quy', { id: q.id })}>
+              <QuyArt art={q.art} className="fund-card-art" />
+              <div className="fund-card-name">{q.name}</div>
+              {q.role && <span className="role-badge">★ {q.role}</span>}
+              <div className="fund-card-amt">
+                <MoneyBadge size={20} />
+                <span>{vnd(q.balance)}{q.goal ? ` / ${vnd(q.goal.amount)}` : ''}</span>
+              </div>
+            </button>
+          ))}
+
+          <button className="promo" onClick={() => nav.go('create')}>
+            <div className="promo-art" aria-hidden="true">
+              <svg viewBox="0 0 90 70"><circle cx="30" cy="30" r="14" fill="#FFD7E7" stroke="#C2185B" strokeWidth="2" /><circle cx="58" cy="28" r="13" fill="#FFE9F1" stroke="#C2185B" strokeWidth="2" />
+                <path d="M10 70c2-18 12-26 20-26s18 8 20 26M40 70c2-18 12-26 18-26s16 8 18 26" fill="#fff" stroke="#C2185B" strokeWidth="2" /></svg>
+            </div>
+            <div className="promo-text">
+              <div><span className="script pink" style={{ fontSize: 22 }}>Về chung</span> <b>một nhà</b></div>
+              <b>Góp Quỹ chung nha!</b>
+            </div>
+            <span className="promo-cta">TẠO QUỸ NGAY</span>
+          </button>
+        </div>
+
+        <div className="news">
+          <div className="pad list-head">
+            <h2>Bảng tin</h2>
+            <button className="link-pink" onClick={() => notYet(dispatch, 'Bảng tin')}>Xem thêm</button>
+          </div>
+          <div className="hscroll pad">
+            {POSTS.map((p, i) => (
+              <div key={i} className="post" onClick={() => notYet(dispatch, 'Bài viết Bảng tin')}>
+                <div className="post-head">
+                  <Avatar initials="Q" size={38} />
+                  <div>
+                    <div className="bold">Chị Chi Thủ Quỹ <span className="verified">✔</span></div>
+                    <div className="muted small">{p.time} • 🌐</div>
+                  </div>
+                </div>
+                <div className="post-text">{p.text}</div>
+                <div className="post-img" style={{ background: p.bg }} />
+              </div>
+            ))}
+          </div>
+          <div style={{ height: 24 }} />
+        </div>
+      </div>
+
+      <BottomNav
+        active="home"
+        items={[
+          { key: 'home', label: 'Trang chủ', icon: <IFunds size={28} /> },
+          { key: 'community', label: 'Cộng đồng', icon: <ICommunity size={28} /> },
+        ]}
+        onPick={(k) => k === 'community' && notYet(dispatch, 'Cộng đồng')}
+        center={{ label: 'Quét là hoàn', icon: <IScan size={30} sw={2.2} />, onClick: () => notYet(dispatch, 'Quét mã QR') }}
+      />
+    </div>
+  )
+}
+
+// Placeholder posts (original text; the real feed is MoMo's content).
+const POSTS = [
+  { time: '24m', text: 'Tết sắp về, bạn đã có một ngăn riêng cho tiền lì xì và vé xe chưa?', bg: 'linear-gradient(135deg,#FCE3EE,#FFF3E0)' },
+  { time: '2h', text: 'Ở trọ chung? Lập một quỹ nhỏ cho tiền điện nước, ai góp bao nhiêu cũng rõ ràng.', bg: 'linear-gradient(135deg,#E3F2FD,#FCE4EC)' },
+  { time: '1d', text: 'Mẹo nhỏ: đặt mục tiêu và ngày hoàn thành để theo dõi quỹ dễ hơn.', bg: 'linear-gradient(135deg,#F1F8E9,#FFFDE7)' },
+]
