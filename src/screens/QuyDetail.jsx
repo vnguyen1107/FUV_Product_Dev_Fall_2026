@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
-import { BudgetBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
+import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import {
-  IEdit, IImage, IChevron, IGopRut, ITransfer, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
+  IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
   IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk,
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
@@ -55,6 +55,9 @@ export default function QuyDetail({ nav, params }) {
                 <div className="grow" />
                 <button className="hero-btn" onClick={() => notYet(dispatch, 'Sửa thông tin quỹ')} aria-label="Sửa"><IEdit size={22} /></button>
                 <button className="hero-btn" onClick={() => notYet(dispatch, 'Đổi hình nền')} aria-label="Hình nền"><IImage size={22} /></button>
+                {state.variant === 'A' && (
+                  <button className="hero-btn" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }} aria-label="Tiện ích"><IGrid size={20} /></button>
+                )}
               </div>
             </div>
 
@@ -62,20 +65,29 @@ export default function QuyDetail({ nav, params }) {
               <div className="card balance-card">
                 <div className="muted">Số dư quỹ</div>
                 <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
-                <button className="green-chip" onClick={() => notYet(dispatch, 'Loại quỹ')}>{q.category} <IChevron size={16} sw={2.4} /></button>
+                <button
+                  className={`green-chip ${state.variant === 'A' && q.goal ? 'saving-chip' : ''}`}
+                  onClick={() => notYet(dispatch, 'Loại quỹ')}
+                >
+                  {state.variant === 'A' ? (q.goal ? '🎯 Quỹ tiết kiệm' : '💳 Quỹ chi tiêu') : q.category}{' '}
+                  <IChevron size={16} sw={2.4} />
+                </button>
+                {state.variant === 'A' && !q.goal && (
+                  <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} />
+                )}
                 <div className="act-row">
                   {state.variant === 'A' ? (
                     <>
-                      <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp quỹ</button>
-                      <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Rút / Chuyển</button>
+                      <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IMoneyIn size={20} /> Góp quỹ</button>
+                      <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><IMoneyOut size={20} /> Rút / Chuyển</button>
                     </>
                   ) : (
                     <>
                       <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp/Rút</button>
                       <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Chuyển tiền</button>
+                      <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                     </>
                   )}
-                  <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                 </div>
               </div>
 

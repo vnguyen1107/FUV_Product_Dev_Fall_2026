@@ -20,7 +20,8 @@ function seedQuy(q) {
   const bal = q.balance || 0
   return {
     id, name: q.name, desc: q.desc || '', type: q.type, art: q.art,
-    balance: bal, refBalance: bal, goal: q.goal || null, category: 'Quỹ chi tiêu',
+    balance: bal, refBalance: bal, goal: q.goal || null,
+    category: q.category || (q.goal ? 'Quỹ tiết kiệm' : 'Quỹ chi tiêu'),
     members: q.members || [USER], role: 'Chủ quỹ', createdAt: created,
     tx: bal ? [{ id: uid(), at: created, kind: 'in', amount: bal, note: 'Góp quỹ', by: USER.name }] : [],
     activity: [{ id: uid(), at: created, kind: 'created', by: USER.name, likes: 0, liked: false }],
@@ -49,6 +50,7 @@ function load() {
       const quys = (parsed.quys || []).map((q) => ({
         ...q,
         refBalance: typeof q.refBalance === 'number' ? q.refBalance : q.balance,
+        category: q.goal ? 'Quỹ tiết kiệm' : (q.category || 'Quỹ chi tiêu'),
       }))
       return { ...seed(parsed.variant || 'A'), ...parsed, quys, toast: null }
     }
@@ -102,7 +104,12 @@ function reducer(s, a) {
     }
 
     case 'SET_GOAL': {
-      const next = mapQuy(s, a.id, (q) => ({ ...q, goal: a.goal, activity: [act('goal', { text: a.goal.name }), ...q.activity] }))
+      const next = mapQuy(s, a.id, (q) => ({
+        ...q,
+        goal: a.goal,
+        category: 'Quỹ tiết kiệm',
+        activity: [act('goal', { text: a.goal.name }), ...q.activity],
+      }))
       return log({ ...next, toast: 'Đặt mục tiêu thành công' }, 'goal_set', { quyId: a.id, amount: a.goal.amount, due: a.goal.due })
     }
 

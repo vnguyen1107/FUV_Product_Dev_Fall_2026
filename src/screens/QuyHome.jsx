@@ -3,11 +3,13 @@ import { useStore, notYet } from '../lib/store.jsx'
 import { Header, BottomNav } from '../components/ui.jsx'
 import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
+import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
 import { vnd } from '../lib/format.js'
 
 // "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
 export default function QuyHome({ nav }) {
   const { state, dispatch } = useStore()
+  const isA = state.variant === 'A'
   return (
     <div className="page page-home">
       <div className="page-scroll">
@@ -54,17 +56,55 @@ export default function QuyHome({ nav }) {
           {state.quys.length === 0 && (
             <div className="empty-funds">Bạn chưa có quỹ nào. Bấm <b>Tạo quỹ</b> để bắt đầu.</div>
           )}
-          {state.quys.map((q) => (
-            <button key={q.id} className="fund-card" onClick={() => nav.go('quy', { id: q.id })}>
-              <QuyArt art={q.art} className="fund-card-art" />
-              <div className="fund-card-name">{q.name}</div>
-              {q.role && <span className="role-badge">★ {q.role}</span>}
-              <div className="fund-card-amt">
-                <MoneyBadge size={20} />
-                <span>{vnd(q.balance)}{q.goal ? ` / ${vnd(q.goal.amount)}` : ''}</span>
-              </div>
-            </button>
-          ))}
+          {state.quys.map((q) => {
+            if (!isA) {
+              return (
+                <button key={q.id} className="fund-card" onClick={() => nav.go('quy', { id: q.id })}>
+                  <QuyArt art={q.art} className="fund-card-art" />
+                  <div className="fund-card-name">{q.name}</div>
+                  {q.role && <span className="role-badge">★ {q.role}</span>}
+                  <div className="fund-card-amt">
+                    <MoneyBadge size={20} />
+                    <span>{vnd(q.balance)}{q.goal ? ` / ${vnd(q.goal.amount)}` : ''}</span>
+                  </div>
+                </button>
+              )
+            }
+            const isSaving = !!q.goal
+            const goalPct = isSaving ? Math.min(100, Math.round((q.balance / q.goal.amount) * 100)) : 0
+            return (
+              <button
+                key={q.id}
+                className={`fund-card fc-v2 ${isSaving ? 'fc-saving' : 'fc-spend'}`}
+                onClick={() => nav.go('quy', { id: q.id })}
+              >
+                <QuyArt art={q.art} className="fund-card-art" />
+                <div className="fc-veil" />
+                <div className="fc-content">
+                  <div className="fc-top">
+                    <span className={`fc-kind ${isSaving ? 'saving' : 'spend'}`}>
+                      {isSaving ? '🎯 Tiết kiệm' : '💳 Chi tiêu'}
+                    </span>
+                    {q.role && <span className="fc-role">★ {q.role}</span>}
+                  </div>
+                  <div className="fc-main">
+                    <div className="fc-left">
+                      <div className="fc-name">{q.name}</div>
+                      <div className="fc-amt">
+                        <MoneyBadge size={19} />
+                        <span className="fc-bal">{vnd(q.balance)}</span>
+                        {isSaving && <span className="fc-goal-of">/ {vnd(q.goal.amount)}</span>}
+                      </div>
+                    </div>
+                    {isSaving && <MiniGoalRing pct={goalPct} />}
+                  </div>
+                  {!isSaving && (
+                    <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />
+                  )}
+                </div>
+              </button>
+            )
+          })}
 
           <button className="promo" onClick={() => nav.go('create')}>
             <div className="promo-art" aria-hidden="true">
@@ -112,6 +152,22 @@ export default function QuyHome({ nav }) {
         onPick={(k) => k === 'community' && notYet(dispatch, 'Cộng đồng')}
         center={{ label: 'Quét là hoàn', icon: <IScan size={30} sw={2.2} />, onClick: () => notYet(dispatch, 'Quét mã QR') }}
       />
+    </div>
+  )
+}
+
+// Compact circular goal ring with happy emoji for savings funds on Home (Variant A).
+function MiniGoalRing({ pct }) {
+  const r = 20, c = 2 * Math.PI * r, arc = c * 0.75
+  const face = pct >= 100 ? '🤩' : pct >= 50 ? '😄' : pct > 0 ? '🙂' : '😏'
+  return (
+    <div className="mini-ring" aria-label={`Đạt ${pct}% mục tiêu`}>
+      <svg viewBox="0 0 52 52" width="52" height="52">
+        <circle cx="26" cy="26" r={r} fill="none" stroke="#E2E8F0" strokeWidth="5" strokeDasharray={`${arc} ${c}`} transform="rotate(135 26 26)" strokeLinecap="round" />
+        {pct > 0 && <circle cx="26" cy="26" r={r} fill="none" stroke="#1F7BF2" strokeWidth="5" strokeDasharray={`${(arc * pct) / 100} ${c}`} transform="rotate(135 26 26)" strokeLinecap="round" />}
+      </svg>
+      <span className="mini-ring-face">{face}</span>
+      <span className="mini-ring-pct">{pct}%</span>
     </div>
   )
 }

@@ -26,6 +26,8 @@ export const IDots = (p) => <S {...p} fill="currentColor" stroke="none"><circle 
 export const IGrid = (p) => <S {...p}><rect x="4" y="4" width="6.5" height="6.5" rx="3" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="3" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="3" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="3" /></S>
 export const IGopRut = (p) => <S {...p}><path d="M10 4.5H5.5a1 1 0 00-1 1v13a1 1 0 001 1H10" /><path d="M9 12h10.5M16 8.5l3.5 3.5-3.5 3.5" /><path d="M19.5 4.5v15" /></S>
 export const ITransfer = (p) => <S {...p}><path d="M4.5 12a7.5 7.5 0 1013 -5.1" /><path d="M17.5 3.5v3.5H14" /><path d="M13.6 9.6c-.4-.6-1-.9-1.8-.9-1 0-1.8.6-1.8 1.4 0 1.9 3.8 1 3.8 2.9 0 .8-.8 1.5-2 1.5-.8 0-1.5-.4-1.9-1M11.8 7.5v1.2M11.8 14.5v1.2" /></S>
+export const IMoneyIn = (p) => <S {...p}><path d="M4 14v3.5a2 2 0 002 2h12a2 2 0 002-2V14" /><path d="M12 4v10.5M8.2 10.8L12 14.6l3.8-3.8" /></S>
+export const IMoneyOut = (p) => <S {...p}><path d="M4 14v3.5a2 2 0 002 2h12a2 2 0 002-2V14" /><path d="M12 14.5V4M8.2 7.8L12 4l3.8 3.8" /></S>
 export const IChat = (p) => <S {...p}><path d="M5 5.5h14a1 1 0 011 1v9a1 1 0 01-1 1h-8l-4 3v-3H5a1 1 0 01-1-1v-9a1 1 0 011-1z" /></S>
 export const IHeartChat = (p) => <S {...p} fill="currentColor" stroke="none"><path d="M5 4h14a2 2 0 012 2v9a2 2 0 01-2 2h-6.5L8 20.5V17H5a2 2 0 01-2-2V6a2 2 0 012-2zm7 10.2l3-2.9a1.8 1.8 0 00-2.6-2.5l-.4.4-.4-.4a1.8 1.8 0 00-2.6 2.5z" /></S>
 export const ILike = ({ filled, ...p }) => <S {...p} fill={filled ? 'currentColor' : 'none'}><path d="M7.5 10.5v9H4.5v-9zM7.5 10.5l3.8-6.2c1.4 0 2.2 1 2 2.3l-.6 3.4h5.2c1.1 0 1.9 1 1.7 2.1l-1.2 6.2c-.2.9-.9 1.5-1.8 1.5H7.5" /></S>

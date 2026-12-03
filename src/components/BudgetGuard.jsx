@@ -29,6 +29,45 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
   }
 }
 
+// Passive remaining-budget bar for spending funds on Home & Detail cards (Variant A only).
+export function BudgetStatusBar({ balance, refBalance, compact = false }) {
+  const ref = Math.max(refBalance || 0, balance || 0)
+  if (ref <= 0) return null
+  const pct = Math.max(0, Math.min(100, Math.round((balance / ref) * 100)))
+  const low = pct < LOW_THRESHOLD_PCT
+
+  if (compact) {
+    return (
+      <div className={`bstat-compact ${low ? 'is-low' : ''}`}>
+        <div className="bstat-track bstat-track-sm">
+          {pct > 0 && <div className={`bstat-fill ${low ? 'low' : ''}`} style={{ width: `${pct}%` }} />}
+          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+        </div>
+        <span className="bstat-pct">{pct}%</span>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`bstat ${low ? 'is-low' : ''}`}>
+      <div className="bstat-meta">
+        <span className="bstat-lbl">
+          {low && <span className="bg-dot" aria-hidden="true" />}
+          {low ? 'Sắp hết ngân sách' : 'Ngân sách còn lại'}
+        </span>
+        <span className="bstat-val">{pct}%</span>
+      </div>
+      <div className="bg-track-wrap">
+        <div className="bstat-track">
+          {pct > 0 && <div className={`bstat-fill ${low ? 'low' : ''}`} style={{ width: `${pct}%` }} />}
+          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+        </div>
+        <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
+      </div>
+    </div>
+  )
+}
+
 // Live horizontal budget visualization bar (Variant A only).
 // High-contrast, glanceable, zero layout shift while typing on the keypad.
 export function BudgetBar({ balance, refBalance, amount }) {
