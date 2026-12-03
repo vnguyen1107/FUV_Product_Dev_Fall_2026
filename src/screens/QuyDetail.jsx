@@ -64,8 +64,17 @@ export default function QuyDetail({ nav, params }) {
                 <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
                 <button className="green-chip" onClick={() => notYet(dispatch, 'Loại quỹ')}>{q.category} <IChevron size={16} sw={2.4} /></button>
                 <div className="act-row">
-                  <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp/Rút</button>
-                  <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Chuyển tiền</button>
+                  {state.variant === 'A' ? (
+                    <>
+                      <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp quỹ</button>
+                      <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Rút / Chuyển</button>
+                    </>
+                  ) : (
+                    <>
+                      <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp/Rút</button>
+                      <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Chuyển tiền</button>
+                    </>
+                  )}
                   <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                 </div>
               </div>
@@ -310,16 +319,6 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     setStep('edit')
   }
 
-  const handleAdjustSafe = (safeAmt) => {
-    dispatch({
-      type: 'LOG',
-      name: 'low_balance_alert_cancelled',
-      props: { quyId: q.id, amount: amt, safeAmt, dest, remainPct: metrics.remainPct, action: 'adjust_safe' },
-    })
-    setAmt(safeAmt)
-    setStep('edit')
-  }
-
   const handleProceed = () => {
     dispatch({
       type: 'LOG',
@@ -330,34 +329,38 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   }
 
   const sheetTitle = step === 'confirm'
-    ? 'Xác nhận giao dịch'
-    : mode === 'gop' ? 'Góp/Rút quỹ' : 'Rút / Chuyển tiền quỹ'
+    ? 'Cảnh báo số dư thấp'
+    : mode === 'gop'
+      ? (isA ? 'Góp quỹ' : 'Góp/Rút quỹ')
+      : 'Rút / Chuyển tiền'
+
+  const proceedVerb = dest === 'transfer' ? 'Vẫn chuyển' : 'Vẫn rút'
 
   return (
     <Sheet open={open} onClose={onClose} title={sheetTitle} className="sheet-gray">
       {step === 'confirm' ? (
         <LowBalanceConfirm
-          quyName={q.name}
           balance={q.balance}
           refBalance={q.refBalance}
           amount={amt}
-          destLabel={dest === 'transfer' ? `${destMeta.title} (${note})` : destMeta.title}
+          proceedVerb={proceedVerb}
           onEdit={handleEditBack}
-          onAdjustSafe={handleAdjustSafe}
           onProceed={handleProceed}
         />
       ) : (
         <>
-          <div className="seg2">
-            <button className={mode === 'gop' ? 'on' : ''} onClick={() => { setMode('gop'); setAmt(0) }}>Góp quỹ</button>
-            <button className={mode === 'out' ? 'on' : ''} onClick={() => { setMode('out'); setAmt(0) }}>Rút / Chuyển</button>
-          </div>
+          {!isA && (
+            <div className="seg2">
+              <button className={mode === 'gop' ? 'on' : ''} onClick={() => { setMode('gop'); setAmt(0) }}>Góp quỹ</button>
+              <button className={mode === 'out' ? 'on' : ''} onClick={() => { setMode('out'); setAmt(0) }}>Rút quỹ</button>
+            </div>
+          )}
 
           <div className="card amt-card">
             <div className="amt-top">
-              <span className="muted small">{mode === 'gop' ? 'Số tiền góp' : 'Số tiền rút / chuyển'}</span>
+              <span className="muted small">{mode === 'gop' ? 'Số tiền góp' : 'Số tiền'}</span>
               <span className="muted small">
-                {mode === 'gop' ? `Ví: ${vnd(state.wallet)}` : `Số dư: ${vnd(q.balance)}`}
+                {mode === 'gop' ? `Ví: ${vnd(state.wallet)}` : `Số dư ${vnd(q.balance)}`}
               </span>
             </div>
 

@@ -29,8 +29,8 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
   }
 }
 
-// Live horizontal 3-segment budget visualization bar (Variant A only).
-// Fixed height, zero layout shift while typing on the keypad.
+// Live horizontal budget visualization bar (Variant A only).
+// High-contrast, glanceable, zero layout shift while typing on the keypad.
 export function BudgetBar({ balance, refBalance, amount }) {
   const m = calcBudgetMetrics(balance, refBalance, amount)
   if (m.ref <= 0) return null
@@ -39,20 +39,17 @@ export function BudgetBar({ balance, refBalance, amount }) {
   const txWidth = (m.clampedAmt / m.ref) * 100
   const danger = m.over || m.isLowAfter || (amount === 0 && m.isAlreadyLow)
 
-  let leftText = `Khả dụng ${vnd(balance)} · Đệm 20%: ${vnd(m.floorAmt)}`
+  let leftText = `Còn ${vnd(balance)}`
   let rightText = `${Math.round((balance / m.ref) * 100)}%`
 
   if (m.over) {
-    leftText = `Vượt số dư quỹ (${vnd(balance)})`
-    rightText = 'Không đủ'
+    leftText = 'Vượt số dư'
+    rightText = ''
   } else if (amount > 0) {
     leftText = m.isLowAfter
-      ? `Còn ${vnd(m.after)} (${m.remainPct}% · dưới 20%)`
-      : `Còn ${vnd(m.after)} (${m.remainPct}%)`
-    rightText = `GD này −${m.txPct}%`
-  } else if (m.isAlreadyLow) {
-    leftText = `Số dư đang dưới 20% (${vnd(balance)})`
-    rightText = `${m.remainPct}%`
+      ? `Còn ${vnd(m.after)} (${m.remainPct}%)`
+      : `Còn ${vnd(m.after)}`
+    rightText = `−${m.txPct}%`
   }
 
   return (
@@ -62,36 +59,41 @@ export function BudgetBar({ balance, refBalance, amount }) {
           {danger && <span className="bg-dot" aria-hidden="true" />}
           {leftText}
         </span>
-        <span className="bg-right">{rightText}</span>
+        {rightText && <span className="bg-right">{rightText}</span>}
       </div>
-      <div className="bg-track" role="img" aria-label={`Còn lại ${m.remainPct} phần trăm, giao dịch này chiếm ${m.txPct} phần trăm`}>
-        {remWidth > 0 && (
-          <div
-            className={`bg-rem ${danger ? 'low' : ''}`}
-            style={{ width: `${remWidth}%` }}
-          />
-        )}
-        {txWidth > 0 && (
-          <div
-            className={`bg-tx ${danger ? 'low' : ''}`}
-            style={{ width: `${txWidth}%` }}
-          />
-        )}
-        <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} title="Ngưỡng đệm 20%" />
+      <div className="bg-track-wrap">
+        <div
+          className="bg-track"
+          role="img"
+          aria-label={`Còn lại ${m.remainPct} phần trăm, giao dịch này chiếm ${m.txPct} phần trăm`}
+        >
+          {remWidth > 0 && (
+            <div
+              className={`bg-rem ${danger ? 'low' : ''}`}
+              style={{ width: `${remWidth}%` }}
+            />
+          )}
+          {txWidth > 0 && (
+            <div
+              className={`bg-tx ${danger ? 'low' : ''} ${remWidth > 0 ? 'has-sep' : ''}`}
+              style={{ width: `${txWidth}%` }}
+            />
+          )}
+          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+        </div>
+        <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
       </div>
     </div>
   )
 }
 
-// In-place bottom sheet confirmation when remaining balance drops below 20% (Variant A only).
+// Concise, 2-option in-place confirmation when remaining balance drops below 20% (Variant A only).
 export function LowBalanceConfirm({
-  quyName,
   balance,
   refBalance,
   amount,
-  destLabel,
+  proceedVerb = 'Vẫn chuyển',
   onEdit,
-  onAdjustSafe,
   onProceed,
 }) {
   const m = calcBudgetMetrics(balance, refBalance, amount)
@@ -100,54 +102,31 @@ export function LowBalanceConfirm({
 
   return (
     <div className="lba-box">
-      <div className="lba-head">
+      <div className="lba-hero">
         <span className="lba-ico" aria-hidden="true">!</span>
-        <div className="grow">
-          <div className="lba-title">Số dư quỹ sẽ còn dưới 20%</div>
-          <div className="muted small">
-            {quyName} · {destLabel}
-          </div>
-        </div>
+        <div className="lba-title">Quỹ chỉ còn {vnd(m.after)} ({m.remainPct}%)</div>
+        <div className="muted small">Dưới mức an toàn {LOW_THRESHOLD_PCT}%</div>
       </div>
 
-      <p className="lba-copy">
-        Sau giao dịch <b>{vnd(amount)}</b>, quỹ còn{' '}
-        <b className="lba-red">{vnd(m.after)} ({m.remainPct}%)</b> — thấp hơn ngưỡng đệm 20% ({vnd(m.floorAmt)}).
-      </p>
-
       <div className="lba-bar-card">
-        <div className="lba-nums">
-          <div>
-            <div className="tiny muted">Hiện tại</div>
-            <div className="bold">{vnd(balance)}</div>
-          </div>
-          <span className="lba-arrow" aria-hidden="true">→</span>
-          <div className="lba-num-right">
-            <div className="tiny muted">Sau giao dịch</div>
-            <div className="bold lba-red">{vnd(m.after)} ({m.remainPct}%)</div>
-          </div>
+        <div className="bg-meta">
+          <span className="bg-left lba-red">Còn {m.remainPct}%</span>
+          <span className="bg-right lba-red">−{m.txPct}%</span>
         </div>
-        <div className="bg-track bg-track-lg">
-          {remWidth > 0 && <div className="bg-rem low" style={{ width: `${remWidth}%` }} />}
-          {txWidth > 0 && <div className="bg-tx low" style={{ width: `${txWidth}%` }} />}
-          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
-        </div>
-        <div className="lba-legend tiny muted">
-          <span><i className="lg-swatch lg-rem" /> Còn lại</span>
-          <span><i className="lg-swatch lg-tx" /> Giao dịch này (−{m.txPct}%)</span>
-          <span><i className="lg-swatch lg-tick" /> Mức 20%</span>
+        <div className="bg-track-wrap">
+          <div className="bg-track bg-track-lg">
+            {remWidth > 0 && <div className="bg-rem low" style={{ width: `${remWidth}%` }} />}
+            {txWidth > 0 && <div className={`bg-tx low ${remWidth > 0 ? 'has-sep' : ''}`} style={{ width: `${txWidth}%` }} />}
+            <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+          </div>
+          <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
         </div>
       </div>
 
       <div className="lba-actions">
-        <Btn className="w100" onClick={onEdit}>Quay lại chỉnh số tiền</Btn>
-        {m.maxSafeAmt >= 10_000 && (
-          <button className="lba-safe-link" onClick={() => onAdjustSafe(m.maxSafeAmt)}>
-            Giữ lại 20% — đổi thành <b>{vnd(m.maxSafeAmt)}</b>
-          </button>
-        )}
+        <Btn className="w100" onClick={onEdit}>Chỉnh lại số tiền</Btn>
         <Btn kind="outline" className="w100" onClick={onProceed}>
-          Vẫn tiếp tục ({vnd(amount)})
+          {proceedVerb} {vnd(amount)}
         </Btn>
       </div>
     </div>
