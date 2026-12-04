@@ -95,8 +95,12 @@ due-date screen, "tạo lại cho năm sau".
 ```
 npm install
 npm run dev            # http://localhost:5173
-npm run build:single   # one-file build → dist/index.html; copy it over prototype.html to share
+npm run build:all      # rebuilds prototype.html (A/B switch), prototype-momo-goc.html (B only), prototype-mvp.html (A only)
 ```
+
+The locked builds set `__LOCK_VARIANT__` (see `vite.config.js`); `LOCKED_VARIANT` in `store.jsx` then fixes the variant,
+ignores `?variant=`, hides the A/B switch and uses its own localStorage key. **Run `npm run build:all` before every push
+that changes `src/`**, so all three files stay current.
 
 On Windows PowerShell, if npm scripts are blocked: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 `prototype.html` is a prebuilt standalone copy. Open it with Live Server or double-click it.
@@ -126,6 +130,10 @@ app and the prototype side by side. It is today's Quỹ (the control); new featu
 Replace it, and add Cài đặt / Chuyển tiền / QR, once someone screenshots them. Keep new screenshots' file names
 descriptive (e.g. `gop_rut_sheet.jpg`).
 
+**Version B must match the 2 Dec shell / the real app.** In B, "Góp/Rút" opens `GopRutSheetB` (wallet only), "Chuyển tiền"
+shows the "chưa có" toast, and the fund chip says "Quỹ chi tiêu" even with a goal (like the real app). Alex's money-out
+flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A only.
+
 **Variants:** the shell is variant `'B'` (today's Quỹ). When adding a new feature, add variant `'A'` and show the
 feature only when `state.variant === 'A'`, so B stays a faithful copy of the real app. Check both.
 
@@ -138,8 +146,8 @@ Every event carries `t`, `pid` (tester ID), `session` and `variant`. The log sur
 - Match the real app: colours sampled from the screenshots (primary `#EC2F95`, page `#F2F1F6`, selected chip
   `#FFF4FA` with `#F5AEDA` border, Góp/Rút button `#FEE9F2`), system font (SF Pro on iPhone; Inter elsewhere),
   Dancing Script for the handwritten words ("Quỹ", "Một / Hai / Nhiều").
-- Copy layouts, sizes and UI text. **Do not copy MoMo's logo, mascot, photos or illustrations**: use original art
-  in the same style (`art.jsx`). If MoMo provides official assets, swap them in there.
+- Copy layouts, sizes and UI text. **MoMo's logo and mascot may be used** (team decision 04/12/2026: the prototype
+  is shown to MoMo's own product team). Official assets live in `src/assets/`; `art.jsx` holds the original placeholder art.
 - It must never pass for the real app outside a test: no real login, PIN, card or bank details; the demo panel and
   page title say it's a class prototype.
 - Nothing moves money without the user confirming, unless they explicitly turned on auto-contribute.

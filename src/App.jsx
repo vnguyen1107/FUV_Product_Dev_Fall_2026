@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { StoreProvider, useStore } from './lib/store.jsx'
+import { StoreProvider, useStore, LOCKED_VARIANT } from './lib/store.jsx'
 import { Toast } from './components/ui.jsx'
 import { nowTime } from './lib/format.js'
 import QuyHome from './screens/QuyHome.jsx'
@@ -77,6 +77,13 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
       <h1>Bản mẫu Quỹ (giao diện MoMo)</h1>
       <p className="dim tiny">Bản mẫu cho lớp học, không phải ứng dụng MoMo thật. Không có tài khoản hay tiền thật; đừng nhập thông tin cá nhân thật.</p>
 
+      {LOCKED_VARIANT ? (
+        <>
+          <h2>Phiên bản</h2>
+          <div className="plock">{LOCKED_VARIANT === 'A' ? 'Bản MVP · có tính năng mới' : 'Bản MoMo gốc · chưa có tính năng mới'}</div>
+        </>
+      ) : (
+      <>
       <h2>Phiên bản thử nghiệm (A/B)</h2>
       <div className="pseg">
         <button className={state.variant === 'A' ? 'on' : ''} onClick={() => onSwitchVariant('A')}>
@@ -91,6 +98,8 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
           ? 'Có thanh ngân sách + cảnh báo <20%, Chuỗi kỳ giữ nhịp & Xem trước Widget iOS (4×2, 2×2).'
           : 'Bản đối chứng giống MoMo Quỹ hiện tại (chỉ hiển thị số dư).'}
       </div>
+      </>
+      )}
       {state.variant === 'A' && (
         <button className="pbtn pbtn-accent" onClick={onOpenWidgets}>
           📱 Mở xem trước Widget iOS

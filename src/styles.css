@@ -747,3 +747,5 @@ h1, h2, h3 { margin: 0; }
   .sdt-btn:hover { border-color: #D82D8B; }
   .ios-close-btn:hover { background: rgba(255,255,255,.28); }
 }
+
+.panel .plock { padding: 10px 12px; border-radius: 10px; background: rgba(236,47,149,.25); border: 1px solid rgba(255,156,196,.5); color: #fff; font-weight: 600; }

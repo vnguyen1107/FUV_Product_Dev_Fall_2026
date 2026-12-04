@@ -38,7 +38,7 @@ export default function QuyDetail({ nav, params }) {
     dispatch({ type: 'LOG', name: 'utility_tap', props: { utility: u } })
     if (u === 'Đặt mục tiêu') { setSheet(null); return nav.go('goal', { id: q.id }) }
     if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
-    if (u === 'Thanh toán, Chuyển tiền') { return openMoney('out', 'transfer') }
+    if (u === 'Thanh toán, Chuyển tiền' && state.variant === 'A') { return openMoney('out', 'transfer') }
     notYet(dispatch, u)
   }
 
@@ -85,8 +85,8 @@ export default function QuyDetail({ nav, params }) {
                     </>
                   ) : (
                     <>
-                      <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IGopRut size={22} /> Góp/Rút</button>
-                      <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><ITransfer size={22} /> Chuyển tiền</button>
+                      <button className="act act-pink" onClick={() => setSheet({ kind: 'gopB' })}><IGopRut size={22} /> Góp/Rút</button>
+                      <button className="act act-pink" onClick={() => notYet(dispatch, 'Chuyển tiền')}><ITransfer size={22} /> Chuyển tiền</button>
                       <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                     </>
                   )}
@@ -227,6 +227,7 @@ export default function QuyDetail({ nav, params }) {
         </button>
       </Sheet>
 
+      <GopRutSheetB q={q} open={sheet?.kind === 'gopB'} onClose={() => setSheet(null)} />
       <GopRutSheet
         q={q}
         open={sheet?.kind === 'money'}
@@ -488,6 +489,43 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
           <Keypad onKey={(k) => setAmt((v) => applyKey(v, k))} />
         </>
       )}
+    </Sheet>
+  )
+}
+// Version B (MoMo gốc): the Góp/Rút sheet exactly as in the 2 Dec shell (Góp quỹ / Rút quỹ to the wallet only).
+// NOTE: no screenshot of the real Góp/Rút screen yet, so this layout is still a guess. Replace it once someone
+// screenshots the real flow. Version A uses GopRutSheet above (Alex's money-out flow).
+function GopRutSheetB({ q, open, onClose }) {
+  const { state, dispatch } = useStore()
+  const [mode, setMode] = useState('gop')
+  const [amt, setAmt] = useState(0)
+  useEffect(() => { if (open) { setMode('gop'); setAmt(0) } }, [open])
+  const max = mode === 'gop' ? state.wallet : q.balance
+  const submit = () => {
+    dispatch(mode === 'gop' ? { type: 'GOP', id: q.id, amount: amt } : { type: 'RUT', id: q.id, amount: amt, dest: 'wallet' })
+    onClose()
+  }
+  return (
+    <Sheet open={open} onClose={onClose} title="Góp/Rút quỹ" className="sheet-gray">
+      <div className="seg2">
+        <button className={mode === 'gop' ? 'on' : ''} onClick={() => { setMode('gop'); setAmt(0) }}>Góp quỹ</button>
+        <button className={mode === 'rut' ? 'on' : ''} onClick={() => { setMode('rut'); setAmt(0) }}>Rút quỹ</button>
+      </div>
+      <div className="card amt-card">
+        <div className="muted small">Số tiền {mode === 'gop' ? 'góp' : 'rút'}</div>
+        <div className={`amt-big ${amt ? '' : 'ph'}`}>{amt ? digits(amt) : '0'}<span>đ</span></div>
+        <div className="chip-row">
+          {[100_000, 200_000, 500_000].map((v) => <Chip key={v} on={amt === v} onClick={() => setAmt(v)}>{digits(v)}</Chip>)}
+        </div>
+        <div className="src-row">
+          <MoneyBadge size={20} />
+          <span className="grow">{mode === 'gop' ? 'Từ Ví MoMo' : 'Về Ví MoMo'}</span>
+          <span className="muted small">{mode === 'gop' ? `Số dư ví ${vnd(state.wallet)}` : `Số dư quỹ ${vnd(q.balance)}`}</span>
+        </div>
+        {amt > max && <div className="err small">Số dư không đủ</div>}
+      </div>
+      <Btn className="w100 mt12" disabled={!amt || amt > max} onClick={submit}>{mode === 'gop' ? 'Góp quỹ' : 'Rút quỹ'}</Btn>
+      <Keypad onKey={(k) => setAmt((v) => applyKey(v, k))} />
     </Sheet>
   )
 }

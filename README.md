@@ -15,15 +15,23 @@ in **`CLAUDE.md`** (`AGENTS.md` points non-Claude AIs to both).
 
 ## Run it
 
-**No install:** open `prototype.html` in Chrome, Edge or Safari. On a computer it shows a phone frame and a demo panel.
-On a phone (screen narrower than 520px) it fills the screen like an app, with no panel.
+**No install:** open one of these in Chrome, Edge or Safari. On a computer they show a phone frame and a demo panel;
+on a phone (screen narrower than 520px) they fill the screen like an app, with no panel.
+
+| File | What it is |
+|---|---|
+| `prototype-momo-goc.html` | **Version 1 · MoMo gốc:** today's Quỹ, no new features. Locked, can't be switched. |
+| `prototype-mvp.html` | **Version 2 · MVP:** today's Quỹ plus our new features (budget bar, <20% alert, money-out flow, cycle streak, iOS widget). Locked. |
+| `prototype.html` | Both versions with an A/B switch in the demo panel, for running A/B user tests. |
+
+The two locked files keep separate data, so both can be open in the same browser.
 
 **Dev server (to edit the code):** needs Node.js 18+.
 
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm run build:single   # one-file build → dist/index.html; copy it over prototype.html to share
+npm run build:all      # rebuilds all three files above (do this before every push that changes src/)
 ```
 
 ## What's in it

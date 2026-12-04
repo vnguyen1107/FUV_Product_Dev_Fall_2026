@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "build:single": "vite build --mode single",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:momo": "vite build --mode single-b --outDir dist-momo",
+    "build:mvp": "vite build --mode single-a --outDir dist-mvp",
+    "build:all": "vite build --mode single && vite build --mode single-b --outDir dist-momo && vite build --mode single-a --outDir dist-mvp && node scripts/copy-builds.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

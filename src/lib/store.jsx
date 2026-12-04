@@ -10,7 +10,14 @@ import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
 // `events`: analytics log for user tests (CSV export in the demo panel).
 // ---------------------------------------------------------------------------
 
-const KEY = 'quy-momo-ui-v2'
+// Set at build time (vite.config.js): '' = switchable build, 'A' = MVP build, 'B' = MoMo gốc build.
+// Locked builds keep their own storage so both files can be open in one browser without mixing data.
+export const LOCKED_VARIANT = typeof __LOCK_VARIANT__ !== 'undefined' ? __LOCK_VARIANT__ : ''
+const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '')
+const pickVariant = (v) => LOCKED_VARIANT || (v === 'B' ? 'B' : 'A')
+// Fund-type chip. The real app shows "Quỹ chi tiêu" even when a goal is set (screenshot quy_interface_2),
+// so "Quỹ tiết kiệm" is a version A label only.
+const categoryFor = (variant, goal, current) => (variant === 'A' && goal ? 'Quỹ tiết kiệm' : (current && current !== 'Quỹ tiết kiệm' ? current : 'Quỹ chi tiêu'))
 export const uid = () => Math.random().toString(36).slice(2, 9)
 const nowISO = () => new Date().toISOString()
 
@@ -51,7 +58,7 @@ function seedQuy(q, variant) {
   const base = {
     id, name: q.name, desc: q.desc || '', type: q.type, art: q.art,
     balance: bal, refBalance: bal, goal: q.goal || null,
-    category: q.category || (q.goal ? 'Quỹ tiết kiệm' : 'Quỹ chi tiêu'),
+    category: categoryFor(variant, q.goal, q.category),
     members: q.members || [USER], role: 'Chủ quỹ', createdAt: created,
     tx: bal ? [{ id: uid(), at: created, kind: 'in', amount: bal, note: 'Góp quỹ', by: USER.name }] : [],
     activity: [{ id: uid(), at: created, kind: 'created', by: USER.name, likes: 0, liked: false }],
@@ -62,7 +69,8 @@ function seedQuy(q, variant) {
   return base
 }
 
-export function seed(variant = 'A') {
+export function seed(v = 'A') {
+  const variant = pickVariant(v)
   const src = variant === 'A' ? SEED_QUYS_A : SEED_QUYS
   return {
     variant,
@@ -82,12 +90,12 @@ function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      const variant = parsed.variant === 'B' ? 'B' : 'A'
+      const variant = pickVariant(parsed.variant)
       const quys = (parsed.quys || []).map((q) => {
         const next = {
           ...q,
           refBalance: typeof q.refBalance === 'number' ? q.refBalance : q.balance,
-          category: q.goal ? 'Quỹ tiết kiệm' : (q.category || 'Quỹ chi tiêu'),
+          category: categoryFor(variant, q.goal, q.category),
         }
         if (variant === 'A' && next.goal) {
           next.streak = hydrateStreak(next, 'A')
@@ -97,7 +105,7 @@ function load() {
       return { ...seed(variant), ...parsed, variant, quys, toast: null }
     }
   } catch { /* storage unavailable */ }
-  return seed('A')
+  return seed(LOCKED_VARIANT || 'A')
 }
 
 const log = (s, name, props = {}) => ({
@@ -119,7 +127,7 @@ function reducer(s, a) {
     case 'RESET': // new session; tester ID, variant, and event log survive
       return log({ ...seed(s.variant), participant: s.participant, events: s.events }, 'session_start')
     case 'SET_VARIANT': {
-      const v = a.variant === 'B' ? 'B' : 'A'
+      const v = pickVariant(a.variant)
       if (v === s.variant) return s
       return log({ ...seed(v), participant: s.participant, events: s.events }, 'variant_switch', { to: v })
     }
@@ -149,7 +157,7 @@ function reducer(s, a) {
       const next = mapQuy(s, a.id, (q) => ({
         ...q,
         goal: a.goal,
-        category: 'Quỹ tiết kiệm',
+        category: categoryFor(s.variant, a.goal, q.category),
         ...(s.variant === 'A' ? { streak: q.streak || defaultStreakForGoal(a.goal, q.balance) } : {}),
         activity: [act('goal', { text: a.goal.name }), ...q.activity],
       }))
@@ -341,7 +349,7 @@ function initState() {
   const shouldReset = qs.has('reset')
 
   let st = shouldReset ? seed(vParam === 'B' ? 'B' : 'A') : load()
-  if ((vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
+  if (!LOCKED_VARIANT && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
     st = { ...seed(vParam), participant: st.participant, events: st.events }
   }
   if (pidParam) st = { ...st, participant: pidParam }
