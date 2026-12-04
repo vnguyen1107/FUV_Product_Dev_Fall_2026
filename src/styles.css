@@ -432,13 +432,11 @@ h1, h2, h3 { margin: 0; }
 .streak-detail-wrap { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px; }
 
 .stage-pills {
-  display: flex; gap: 6px; overflow-x: auto; padding: 2px 1px 4px;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 2px 1px 4px;
 }
-.stage-pills::-webkit-scrollbar { display: none; }
 .stage-pill-btn {
-  flex: none; padding: 6px 10px; border-radius: 999px;
-  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  flex: none; padding: 5px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
   background: #fff; color: #4A4656; border: 1px solid #E4E2EA;
   touch-action: manipulation; user-select: none;
   transition: background-color .14s ease, color .14s ease, border-color .14s ease, transform .1s ease;
@@ -447,7 +445,7 @@ h1, h2, h3 { margin: 0; }
 .stage-pill-btn.on { background: var(--pink); color: #fff; border-color: var(--pink); box-shadow: 0 2px 8px rgba(236,47,149,.28); }
 .stage-pills.is-compact .stage-pill-btn {
   background: rgba(255,255,255,.12); color: rgba(255,255,255,.88); border-color: rgba(255,255,255,.18);
-  font-size: 11px; padding: 5px 9px;
+  font-size: 10.5px; padding: 4.5px 8px;
 }
 .stage-pills.is-compact .stage-pill-btn.on {
   background: #fff; color: #A50064; border-color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.22);
@@ -524,7 +522,7 @@ h1, h2, h3 { margin: 0; }
   display: flex; flex-direction: column; gap: 6px;
   position: relative; z-index: 4;
 }
-.sw-main.is-win { width: calc(100% - 118px); }
+.sw-main.is-win { width: calc(100% - 108px); }
 .sw-numbers { display: flex; align-items: baseline; gap: 4px; line-height: 1.1; flex-wrap: nowrap; }
 .sw-amt-cur { font-size: 19px; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; }
 .sw-amt-goal { font-size: 11.2px; font-weight: 600; color: #3F3B48; opacity: 0.8; white-space: nowrap; }
@@ -562,7 +560,7 @@ h1, h2, h3 { margin: 0; }
   height: 28px; position: relative; z-index: 4;
 }
 .sw-footer.is-urgent { width: calc(100% - 108px); }
-.sw-footer.is-win { width: calc(100% - 118px); }
+.sw-footer.is-win { width: calc(100% - 108px); }
 .sw-status-text {
   font-size: 11px; font-weight: 600; color: #3F3B48;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
@@ -605,21 +603,6 @@ h1, h2, h3 { margin: 0; }
 .sw-mascot-stage.stage-urgent img { max-height: 94px; max-width: 88px; }
 .sw-mascot-stage.stage-freeze { width: 94px; height: 100px; right: 7px; }
 .sw-mascot-stage.stage-freeze img { max-height: 98px; max-width: 90px; }
-
-/* Step 4A Glass Cabin Window Stage (Zero Clipping & Zero Glare Over Face) */
-.sw-window-stage {
-  position: absolute; right: 7px; top: 38px; bottom: 4px; width: 106px;
-  pointer-events: none; z-index: 3; overflow: hidden;
-}
-.sw-mascot-behind {
-  position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%);
-  width: 82px; height: 84px; object-fit: contain; z-index: 2;
-  filter: drop-shadow(0 5px 10px rgba(48, 0, 32, 0.35));
-}
-.sw-glass-fg {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: fill; z-index: 4;
-}
 
 /* ---------- 2x2 Small Square Widget (Tết về quê 2027) ---------- */
 .sw-2x2 {

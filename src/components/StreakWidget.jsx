@@ -82,12 +82,12 @@ export function StreakCard4x2({
 
   if (surface === 'inapp' && stage === 'start') {
     sceneUrl = SCENES.vault
-    mascotSrc = MASCOTS.coin
-    mascotAlt = 'Trợ thủ MoMo ôm đồng xu vàng'
+    mascotSrc = MASCOTS.poseWave
+    mascotAlt = 'Trợ thủ MoMo vẫy tay giữ nhịp'
     badgeIcon = MARKS.freeze
     badgeClass = 'ice'
     badgeText = `${st.freezeAvailable} lượt Freeze`
-    statusText = `Còn ${remainingCycles} kỳ × ${shortK(st.cycleTarget)} đến hạn`
+    statusText = `Còn ${remainingCycles} kỳ × ${shortK(st.cycleTarget)}`
   } else if (stage === 'start') {
     sceneUrl = st.theme === 'tet' ? SCENES.tet : SCENES.sunrise
     mascotSrc = st.theme === 'tet' ? MASCOTS.cheer : MASCOTS.wave
@@ -97,10 +97,10 @@ export function StreakCard4x2({
     sceneUrl = SCENES.meadow
     fillClass = 'emerald'
     badgeClass = 'meadow'
-    mascotSrc = MASCOTS.coin
-    mascotAlt = 'Trợ thủ MoMo ôm đồng xu tích lũy'
+    mascotSrc = MASCOTS.joy
+    mascotAlt = 'Trợ thủ MoMo vui mừng tích lũy'
     badgeText = `${st.streakCount} kỳ · Góp 1/2 kỳ ${st.cycleNumber}`
-    statusText = `Thêm ${shortK(remaining)} nữa là tròn kỳ ${st.cycleNumber}`
+    statusText = `Còn ${shortK(remaining)} tròn kỳ ${st.cycleNumber}`
   } else if (stage === 'urgent') {
     sceneUrl = SCENES.sunset
     fillClass = 'gold'
@@ -114,10 +114,10 @@ export function StreakCard4x2({
     sceneUrl = SCENES.galaxy
     fillClass = 'gold'
     badgeClass = 'win'
-    mascotSrc = MASCOTS.fly
-    mascotAlt = 'Trợ thủ MoMo bay ăn mừng sau ô cửa kính'
+    mascotSrc = MASCOTS.jump
+    mascotAlt = 'Trợ thủ MoMo nhảy ăn mừng cán mốc'
     badgeText = `${st.streakCount} kỳ liên tiếp!`
-    statusText = `Tròn Kỳ ${st.cycleNumber} · Cán mốc ${pct}%!`
+    statusText = `Tròn Kỳ ${st.cycleNumber} · Mốc ${pct}%!`
   } else if (stage === 'freeze') {
     sceneUrl = SCENES.arctic
     fillClass = 'ice'
@@ -239,16 +239,9 @@ export function StreakCard4x2({
       </div>
 
       {/* Right Mascot Stage (Safe Non-Overlapping Bounds) */}
-      {stage === 'win' ? (
-        <div className="sw-window-stage" aria-hidden="true">
-          <img className="sw-mascot-behind" src={MASCOTS.fly} alt={mascotAlt} />
-          <img className="sw-glass-fg" src={MARKS.window4a} alt="" />
-        </div>
-      ) : (
-        <div className={`sw-mascot-stage stage-${stage}`} aria-hidden="true">
-          <img src={mascotSrc} alt={mascotAlt} />
-        </div>
-      )}
+      <div className={`sw-mascot-stage stage-${stage}`} aria-hidden="true">
+        <img src={mascotSrc} alt={mascotAlt} />
+      </div>
     </div>
   )
 }

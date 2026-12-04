@@ -150,7 +150,7 @@ export default function QuyDetail({ nav, params }) {
                             nav.go('widgets')
                           }}
                         >
-                          📱 Xem Widget iOS
+                          📱 Widget iOS
                         </button>
                       </div>
                     </div>

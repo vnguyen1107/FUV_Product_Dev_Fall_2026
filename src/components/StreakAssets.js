@@ -8,16 +8,16 @@ import sceneGalaxy from '../assets/scenes/scene-04-galaxy-win.svg'
 import sceneArctic from '../assets/scenes/scene-05-arctic-freeze.svg'
 import sceneTetGold from '../assets/scenes/scene-06-tet-gold.svg'
 import sceneInAppVault from '../assets/scenes/scene-07-inapp-vault.svg'
-import fgWindow4a from '../assets/scenes/fg-window-4a.svg'
 
 import streakFlame from '../assets/marks/streak-flame.svg'
 import freezeCrystal from '../assets/marks/freeze-crystal.svg'
 
 import momoLogo from '../assets/momo-logo-clean.png'
 import mascotWave from '../assets/momo-grain-wave.png'
-import mascotCoin from '../assets/momo-grain-coin.png'
+import mascotPoseWave from '../assets/momo-pose-wave.png'
+import mascotJoy from '../assets/momo-grain-spread-joy.png'
 import mascotRun from '../assets/momo-grain-run.png'
-import mascotFly from '../assets/momo-grain-fly.png'
+import mascotJump from '../assets/momo-pose-jump.png'
 import mascotCurious from '../assets/momo-pose-curious.png'
 import mascotCheer from '../assets/momo-pose-cheer.png'
 
@@ -35,14 +35,14 @@ export const MARKS = {
   flame: streakFlame,
   freeze: freezeCrystal,
   logo: momoLogo,
-  window4a: fgWindow4a,
 }
 
 export const MASCOTS = {
   wave: mascotWave,
-  coin: mascotCoin,
+  poseWave: mascotPoseWave,
+  joy: mascotJoy,
   run: mascotRun,
-  fly: mascotFly,
+  jump: mascotJump,
   curious: mascotCurious,
   cheer: mascotCheer,
 }
