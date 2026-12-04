@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Cosmic Celebration MoMo Widget Scene</title>
+  <defs>
+    <linearGradient id="bg4" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6E0040"/>
+      <stop offset="0.52" stop-color="#B3006B"/>
+      <stop offset="1" stop-color="#EC2F95"/>
+    </linearGradient>
+    <radialGradient id="halo4" cx="562" cy="156" r="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE885" stop-opacity="0.62"/>
+      <stop offset="0.52" stop-color="#FF7EB6" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#B3006B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="scrim4" x1="0" y1="0" x2="420" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#64003B" stop-opacity="0.65"/>
+      <stop offset="0.75" stop-color="#85004E" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#85004E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#bg4)"/>
+  <circle cx="562" cy="156" r="142" fill="url(#halo4)"/>
+  <polygon points="562,156 490,0 525,0" fill="#FFE885" opacity="0.16"/>
+  <polygon points="562,156 605,0 642,0" fill="#FFE885" opacity="0.16"/>
+  <polygon points="562,156 680,82 680,118" fill="#FFE885" opacity="0.16"/>
+  <path d="M0 278 Q195 242 395 272 T680 238 V320 H0 Z" fill="#520030" opacity="0.48"/>
+  <path d="M456 92 L462 74 L468 92 L486 98 L468 104 L462 122 L456 104 L438 98 Z" fill="#FFE57F" opacity="0.92"/>
+  <path d="M642 74 L646 62 L650 74 L662 78 L650 82 L646 94 L642 82 L630 78 Z" fill="#FFFFFF" opacity="0.85"/>
+  <rect x="432" y="178" width="14" height="6" rx="3" transform="rotate(-28 432 178)" fill="#7CE7FF" opacity="0.85"/>
+  <rect x="640" y="182" width="14" height="6" rx="3" transform="rotate(24 640 182)" fill="#FFE57F" opacity="0.88"/>
+  <circle cx="502" cy="52" r="5" fill="#FFE57F" opacity="0.78"/>
+  <rect width="420" height="320" fill="url(#scrim4)"/>
+</svg>

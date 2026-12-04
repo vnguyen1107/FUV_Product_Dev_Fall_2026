@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Arctic Crystal Freeze Scene</title>
+  <defs>
+    <linearGradient id="g5" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B3B5B"/>
+      <stop offset="0.52" stop-color="#0369A1"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="leftRead5" x1="0" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#082F49" stop-opacity="0.68"/>
+      <stop offset="0.7" stop-color="#0C4A6E" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#0C4A6E" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#g5)"/>
+  <path d="M380 68 Q510 16 668 72 Q530 48 380 96 Z" fill="#BAE6FD" opacity="0.38"/>
+  <polygon points="395,320 476,184 556,320" fill="#7DD3FC" opacity="0.38"/>
+  <polygon points="476,184 518,320 556,320" fill="#E0F2FE" opacity="0.42"/>
+  <polygon points="512,320 602,154 680,278 680,320" fill="#BAE6FD" opacity="0.45"/>
+  <polygon points="602,154 646,320 680,320 680,278" fill="#38BDF8" opacity="0.42"/>
+  <polygon points="456,84 473.3,94 473.3,114 456,124 438.7,114 438.7,94" fill="#E0F7FF" opacity="0.78"/>
+  <polygon points="638,62 651.9,70 651.9,86 638,94 624.1,86 624.1,70" fill="#FFFFFF" opacity="0.85"/>
+  <circle cx="526" cy="62" r="5" fill="#E0F7FF" opacity="0.78"/>
+  <rect width="430" height="320" fill="url(#leftRead5)"/>
+</svg>

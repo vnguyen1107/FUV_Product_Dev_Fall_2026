@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quỹ MoMo — Visual & Feature Draft v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --momo-deep: #A50064;
+    --momo-pink: #D82D8B;
+    --momo-ui-pink: #EC2F95;
+    --momo-soft: #FEE9F2;
+    --app-bg: #F2F1F6;
+    --ink: #1C1A21;
+    --ink-2: #3F3B48;
+    --muted: #6E6A78;
+    --line: rgba(28, 26, 33, 0.08);
+    --shadow-sm: 0px 2px 4px rgba(20, 16, 28, 0.05), 0px 0px 0px 1px rgba(28, 26, 33, 0.06);
+    --shadow-md: 0px 1px 2px rgba(20, 16, 28, 0.04), 0px 10px 28px -4px rgba(20, 16, 28, 0.08), 0px 0px 0px 1px rgba(28, 26, 33, 0.06);
+    --shadow-phone: 0 24px 48px -12px rgba(22, 12, 28, 0.28), 0 0 0 2px #36323C;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-variant-numeric: tabular-nums;
+    background: #F5F3F7;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    padding: 32px;
+  }
+
+  .board {
+    width: 1440px;
+    margin: 0 auto 44px auto;
+    background: #FFFFFF;
+    border-radius: 28px;
+    padding: 38px 42px 42px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .board-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 28px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--momo-deep);
+    background: var(--momo-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .board-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .board-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    max-width: 500px;
+    line-height: 1.55;
+    text-align: right;
+  }
+
+  /* =====================================================================
+     V3 WIDGET ARCHITECTURE:
+     - Full-bleed Duolingo-style illustrated SVG scene backgrounds
+     - Diverse full-body grainy MoMo Trợ Thủ 2.0 poses (from v1)
+     - Razor-sharp strict typography grid & official MoMo logo
+     ===================================================================== */
+  .momo-brand-ico {
+    width: 20px;
+    height: 20px;
+    border-radius: 5.5px;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+  }
+  .mark-ico {
+    width: 14px;
+    height: 14px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .w4x2 {
+    width: 100%;
+    height: 162px;
+    border-radius: 24px;
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 12px 26px rgba(18, 10, 24, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: var(--ink);
+  }
+
+  /* 6 Distinct Duolingo-Style Illustrated Scene Themes */
+  .scene-sunrise { background-image: url('assets/scenes/scene-01-sunrise.svg'); border-color: rgba(236, 47, 149, 0.2); }
+  .scene-meadow  { background-image: url('assets/scenes/scene-02-meadow.svg');  border-color: rgba(16, 185, 129, 0.25); }
+  .scene-vault   { background-image: url('assets/scenes/scene-07-inapp-vault.svg'); border-color: rgba(165, 0, 100, 0.16); }
+
+  .scene-sunset-dark {
+    background-image: url('assets/scenes/scene-03-sunset-fire.svg');
+    border-color: rgba(255, 180, 120, 0.35);
+    box-shadow: 0 12px 26px rgba(90, 20, 10, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+  }
+  .scene-galaxy-dark {
+    background-image: url('assets/scenes/scene-04-galaxy-win.svg');
+    border-color: rgba(255, 210, 235, 0.34);
+    box-shadow: 0 12px 26px rgba(80, 0, 50, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    color: #FFFFFF;
+  }
+  .scene-arctic-dark {
+    background-image: url('assets/scenes/scene-05-arctic-freeze.svg');
+    border-color: rgba(186, 230, 253, 0.4);
+    box-shadow: 0 12px 26px rgba(8, 47, 73, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    color: #FFFFFF;
+  }
+
+  /* Subtle MoMo Brandbook grain overlay */
+  .w4x2::after, .w2x2::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.035;
+    pointer-events: none;
+    background-image: radial-gradient(#1C1A21 0.8px, transparent 0.8px);
+    background-size: 5px 5px;
+    z-index: 1;
+  }
+
+  /* Row 1: Fund Identity + Streak Pill */
+  .w-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 24px;
+    position: relative;
+    z-index: 4;
+  }
+  .w-fund {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .w-fund-name {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .w-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.9);
+    color: #C2410C;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+  }
+  .w-badge.meadow { color: #0F766E; }
+  .w-badge.urgent {
+    background: #FFE57F;
+    color: #7C1600;
+  }
+  .w-badge.win {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    backdrop-filter: blur(8px);
+  }
+  .w-badge.ice {
+    background: rgba(224, 247, 255, 0.94);
+    color: #0369A1;
+  }
+
+  /* Row 2: Strict Left Column for Amount + Smooth Traditional Progress Bar */
+  .w-main {
+    width: calc(100% - 118px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    z-index: 4;
+  }
+  .w-numbers {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    line-height: 1.1;
+  }
+  .w-amt-cur {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  .w-amt-goal {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--ink-2);
+    opacity: 0.78;
+  }
+  .scene-sunset-dark .w-amt-goal,
+  .scene-galaxy-dark .w-amt-goal,
+  .scene-arctic-dark .w-amt-goal {
+    color: rgba(255, 255, 255, 0.84);
+    opacity: 1;
+  }
+
+  .w-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .w-track {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(28, 26, 33, 0.11);
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .scene-sunset-dark .w-track,
+  .scene-galaxy-dark .w-track,
+  .scene-arctic-dark .w-track {
+    background: rgba(255, 255, 255, 0.26);
+    box-shadow: none;
+  }
+  .w-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #D82D8B 0%, #F95396 65%, #FF8A65 100%);
+    position: relative;
+  }
+  .w-fill::after {
+    content: '';
+    position: absolute;
+    top: 1.5px;
+    left: 5px;
+    right: 5px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.48);
+  }
+  .w-fill.emerald {
+    background: linear-gradient(90deg, #0D9488 0%, #10B981 65%, #34D399 100%);
+  }
+  .w-fill.gold {
+    background: linear-gradient(90deg, #FFD15C 0%, #FFF3B0 100%);
+  }
+  .w-fill.ice {
+    background: linear-gradient(90deg, #7CE7FF 0%, #FFFFFF 100%);
+  }
+
+  .w-pct {
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 31px;
+    text-align: right;
+    color: var(--momo-deep);
+  }
+  .scene-meadow .w-pct { color: #0F766E; }
+  .scene-sunset-dark .w-pct,
+  .scene-galaxy-dark .w-pct { color: #FFE57F; }
+  .scene-arctic-dark .w-pct { color: #E0F7FF; }
+
+  /* Row 3: Clean Single-Line Status + Pill Actions */
+  .w-footer {
+    width: calc(100% - 118px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 28px;
+    position: relative;
+    z-index: 4;
+  }
+  .w-status-text {
+    font-size: 11.3px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scene-sunset-dark .w-status-text,
+  .scene-galaxy-dark .w-status-text,
+  .scene-arctic-dark .w-status-text {
+    color: rgba(255, 255, 255, 0.94);
+  }
+  .w-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .w-pill-btn {
+    height: 26px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--momo-ui-pink);
+    color: #FFFFFF;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(236, 47, 149, 0.28);
+  }
+  .w-pill-btn.emerald {
+    background: #0D9488;
+    box-shadow: 0 3px 8px rgba(13, 148, 136, 0.28);
+  }
+  .w-pill-btn.gold {
+    background: #FFE57F;
+    color: #6B1400;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  }
+  .w-pill-btn.white {
+    background: #FFFFFF;
+    color: var(--momo-deep);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  }
+  .w-pill-btn.frost {
+    background: rgba(224, 247, 255, 0.24);
+    color: #FFFFFF;
+    border: 1px solid rgba(224, 247, 255, 0.55);
+    box-shadow: none;
+  }
+
+  /* Full-Body Expressive MoMo Mascot Stage (Safe Right Zone) */
+  .w-mascot-stage {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    width: 102px;
+    height: 108px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .w-mascot-stage img {
+    max-height: 104px;
+    max-width: 98px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 6px 12px rgba(24, 8, 22, 0.22));
+  }
+
+  /* Foreground Glass Window / Cabin Frame in front of 4A Flying Mascot */
+  .w-window-stage {
+    position: absolute;
+    right: 8px;
+    top: 38px;
+    bottom: 4px;
+    width: 110px;
+    pointer-events: none;
+    z-index: 3;
+    overflow: hidden;
+  }
+  .w-window-stage .mascot-behind {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    width: 86px;
+    height: 88px;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 6px 12px rgba(48, 0, 32, 0.35));
+  }
+  .w-window-stage .glass-foreground {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: 4;
+  }
+
+  /* Small 2x2 Square Widget (160 x 160 px) with Festive Illustrated Scene */
+  .w2x2 {
+    width: 160px;
+    height: 160px;
+    border-radius: 24px;
+    padding: 13px 14px;
+    background-image: url('assets/scenes/scene-06-tet-gold.svg');
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    box-shadow: 0 10px 24px rgba(18, 10, 24, 0.16), inset 0 1px 0 rgba(255,255,255,0.85);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+  }
+  .w2x2-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 20px;
+    position: relative;
+    z-index: 3;
+  }
+  .w2x2-streak {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #B45309;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .w2x2-name {
+    font-size: 12.5px;
+    font-weight: 800;
+    margin-top: 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+    z-index: 3;
+  }
+  .w2x2-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 2px;
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 3;
+  }
+  .w2x2-amt { font-size: 11.2px; font-weight: 700; color: #5C4018; }
+  .w2x2-pct { font-size: 11.5px; font-weight: 800; color: #B45309; }
+  .w2x2-chip {
+    margin-top: auto;
+    align-self: flex-start;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #9A3412;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 3px 9px;
+    border-radius: 999px;
+    position: relative;
+    z-index: 3;
+  }
+  .w2x2-mascot {
+    position: absolute;
+    right: 6px;
+    bottom: 4px;
+    width: 56px;
+    height: 62px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .w2x2-mascot img {
+    max-height: 60px;
+    max-width: 54px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(120, 50, 0, 0.2));
+  }
+
+  /* =====================================================================
+     PHONE FRAMES & IOS HOME SCREEN
+     ===================================================================== */
+  .phones-grid {
+    display: grid;
+    grid-template-columns: 382px 382px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .phone-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .col-tag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 4px;
+  }
+  .col-pill {
+    font-size: 11px;
+    font-weight: 700;
+    background: #1C1A21;
+    color: #FFFFFF;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .iphone {
+    width: 382px;
+    height: 788px;
+    border-radius: 50px;
+    border: 10px solid #16141A;
+    box-shadow: var(--shadow-phone);
+    overflow: hidden;
+    position: relative;
+    background: #fff;
+  }
+
+  .ios-home {
+    height: 100%;
+    padding: 12px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255, 180, 218, 0.42) 0%, transparent 45%),
+      radial-gradient(circle at 85% 22%, rgba(164, 202, 254, 0.35) 0%, transparent 48%),
+      linear-gradient(168deg, #1E152A 0%, #2C1B38 52%, #171224 100%);
+    color: #fff;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 10px 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .dynamic-island {
+    width: 94px;
+    height: 24px;
+    border-radius: 999px;
+    background: #0B0A0E;
+  }
+
+  .ios-row-2 {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 14px;
+    margin-top: 16px;
+    height: 160px;
+  }
+  .ios-icon-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10px 12px;
+    align-items: center;
+    justify-items: center;
+  }
+  .app-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .app-squircle {
+    width: 56px;
+    height: 56px;
+    border-radius: 13.5px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  }
+  .app-squircle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .app-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    line-height: 1.1;
+  }
+  .ios-row-3 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+    justify-items: center;
+  }
+  .page-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .page-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.35); }
+  .page-dots span.on { background: #FFFFFF; }
+  .ios-dock {
+    background: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 26px;
+    padding: 11px 16px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .ios-dock .app-squircle { width: 54px; height: 54px; }
+
+  /* =====================================================================
+     IN-APP MOMO SHELL
+     ===================================================================== */
+  .momo-shell {
+    height: 100%;
+    background: var(--app-bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .momo-top {
+    background: linear-gradient(160deg, #DCEBFA 0%, #F3F8FE 100%);
+    padding: 12px 16px 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  }
+  .momo-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0 8px;
+  }
+  .hdr-btn {
+    width: 32px; height: 32px; border-radius: 99px;
+    background: rgba(255, 255, 255, 0.88);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .momo-content {
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .white-card {
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 12px 15px;
+    box-shadow: var(--shadow-sm);
+  }
+  .bal-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 9px;
+  }
+  .bal-val { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .act-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .act-chip {
+    background: var(--momo-soft); color: var(--momo-ui-pink);
+    font-size: 12px; font-weight: 700; height: 34px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .act-chip.neutral { background: #F2F2F6; color: var(--ink); }
+  .sec-row { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 0; }
+  .sec-row h4 { font-size: 13.5px; font-weight: 800; }
+  .tag-variant {
+    font-size: 10.5px; font-weight: 700; color: var(--momo-deep);
+    background: var(--momo-soft); padding: 3px 9px; border-radius: 999px;
+  }
+
+  .selector-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid rgba(216, 45, 139, 0.15);
+    margin-top: auto;
+  }
+  .sel-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 10px; border-radius: 12px; background: #F9F8FB; border: 1px solid #ECEAF2;
+    margin-top: 6px;
+  }
+  .sel-item.pinned { background: #FFF6FA; border-color: #F5B8DA; }
+  .sel-title { font-size: 12.2px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .sel-sub { font-size: 10.8px; color: var(--muted); margin-top: 2px; }
+  .pin-pill { font-size: 10.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .pin-pill.on { background: var(--momo-ui-pink); color: #fff; }
+  .pin-pill.off { background: #EAE8F0; color: var(--ink-2); }
+
+  /* Spec Summary Column */
+  .spec-col { display: flex; flex-direction: column; gap: 15px; }
+  .spec-card {
+    background: #FAF9FC; border: 1px solid #EAE6F0;
+    border-radius: 20px; padding: 17px 20px;
+  }
+  .spec-card h3 { font-size: 15px; font-weight: 800; margin-bottom: 10px; color: var(--ink); }
+  .spec-rows { display: flex; flex-direction: column; gap: 9px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .spec-row { display: grid; grid-template-columns: 22px 1fr; gap: 9px; align-items: start; }
+  .spec-idx {
+    width: 22px; height: 22px; border-radius: 7px;
+    background: var(--momo-soft); color: var(--momo-deep);
+    font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+  }
+
+  /* Scene Swatch Strip */
+  .scene-swatches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .swatch {
+    height: 44px;
+    border-radius: 10px;
+    background-size: cover;
+    background-position: right center;
+    padding: 6px 9px;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: flex-end;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* =====================================================================
+     BOARD 2: COHESIVE LIFECYCLE + DIVERSE FULL-BODY MASCOTS + RICH SCENES
+     ===================================================================== */
+  .timeline-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #FAF7FA;
+    border: 1px solid #EFE6EE;
+    border-radius: 16px;
+    padding: 12px 18px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .timeline-steps { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 12px; }
+  .t-chip { padding: 4px 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--line); }
+
+  .lifecycle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .stage-card {
+    background: #FAF9FC; border: 1px solid #EAE6F0;
+    border-radius: 22px; padding: 20px 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .stage-card.branch-row {
+    grid-column: 1 / -1;
+    background: linear-gradient(180deg, #FAF9FC 0%, #F4F2F8 100%);
+  }
+  .branch-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .stage-pill { font-size: 11.5px; font-weight: 800; padding: 4px 11px; border-radius: 999px; }
+  .stage-time { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .widget-backdrop {
+    padding: 18px 24px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #1E162B 0%, #2E1D3A 100%);
+  }
+  .stage-caption {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    font-size: 12.2px; line-height: 1.45; color: var(--ink-2);
+  }
+  .cap-box {
+    background: #FFFFFF; border: 1px solid var(--line);
+    border-radius: 12px; padding: 9px 12px;
+  }
+  .cap-box b { display: block; color: var(--ink); margin-bottom: 2px; }
+</style>
+</head>
+<body>
+
+<!-- =====================================================================
+     BOARD 1: FULL-BODY EXPRESSIVE MASCOTS + DUOLINGO-STYLE SCENE BACKGROUNDS
+     ===================================================================== -->
+<section class="board" id="board-1">
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">● Draft v3 · Diverse Full-Body MoMo Poses × Duolingo-Style Illustrated Scenes</div>
+      <h1 class="board-title">Hệ sinh thái Widget Quỹ MoMo: Đa Dạng Bối Cảnh &amp; Nhân Vật Sống Động</h1>
+    </div>
+    <p class="board-sub">
+      Giữ trọn bộ tư thế toàn thân giàu năng lượng của <b>Trợ thủ MoMo 2.0</b> (vẫy tay, ôm xu, nghiêng đầu, chạy vội, bay lượn) trên nền phong cảnh vector minh họa kiểu Duolingo + lưới chữ thẳng tắp.
+    </p>
+  </div>
+
+  <div class="phones-grid">
+    <!-- PHONE 1: iOS HOME SCREEN -->
+    <div class="phone-col">
+      <div class="col-tag">
+        <span>1 · Màn hình chính iOS (Nhiều Quỹ · Nhiều Bối cảnh)</span>
+        <span class="col-pill">Option 1A · Draft A</span>
+      </div>
+      <div class="iphone">
+        <div class="ios-home">
+          <div>
+            <div class="status-bar">
+              <span>09:41</span>
+              <div class="dynamic-island"></div>
+              <span>5G · 94%</span>
+            </div>
+
+            <!-- Widget 1: Medium 4x2 (Da Lat Pine Sunrise Scene + Full-body MoMo Waving) -->
+            <div class="w4x2 scene-sunrise" style="margin-top: 6px;">
+              <div class="w-header">
+                <div class="w-fund">
+                  <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+                  <span class="w-fund-name">Đi chơi Đà Lạt</span>
+                </div>
+                <span class="w-badge">
+                  <img class="mark-ico" src="assets/marks/streak-flame.svg" alt="" />
+                  4 kỳ liên tiếp
+                </span>
+              </div>
+
+              <div class="w-main">
+                <div class="w-numbers">
+                  <span class="w-amt-cur">2.000.000đ</span>
+                  <span class="w-amt-goal">/ 5.000.000đ</span>
+                </div>
+                <div class="w-progress-row">
+                  <div class="w-track"><div class="w-fill" style="width: 40%;"></div></div>
+                  <span class="w-pct">40%</span>
+                </div>
+              </div>
+
+              <div class="w-footer">
+                <span class="w-status-text">Kỳ 5 · Định mức 500k</span>
+                <div class="w-btn-group">
+                  <span class="w-pill-btn">+ Góp 500k</span>
+                </div>
+              </div>
+
+              <div class="w-mascot-stage">
+                <img src="assets/momo-grain-wave.png" alt="MoMo vẫy tay đón bình minh Đà Lạt" />
+              </div>
+            </div>
+
+            <!-- Row 2: Small 2x2 Widget (Festive Tet Gold Blossom Scene + Curious MoMo) + 2x2 Icons -->
+            <div class="ios-row-2">
+              <div class="w2x2">
+                <div class="w2x2-top">
+                  <img class="momo-brand-ico" style="width:18px;height:18px;border-radius:5px;" src="assets/momo-logo-clean.png" alt="MoMo" />
+                  <span class="w2x2-streak">
+                    <img class="mark-ico" style="width:12px;height:12px;" src="assets/marks/streak-flame.svg" alt="" />
+                    3 kỳ
+                  </span>
+                </div>
+                <div class="w2x2-name">Tết về quê 2027</div>
+                <div class="w2x2-meta">
+                  <span class="w2x2-amt">1,5tr / 5tr</span>
+                  <span class="w2x2-pct">30%</span>
+                </div>
+                <div class="w-track" style="height: 7.5px; flex: none; position: relative; z-index: 3;">
+                  <div class="w-fill" style="width: 30%;"></div>
+                </div>
+                <span class="w2x2-chip">Đúng nhịp</span>
+                <div class="w2x2-mascot">
+                  <img src="assets/momo-pose-cheer.png" alt="MoMo giơ hai tay reo vui đón Tết" />
+                </div>
+              </div>
+
+              <div class="ios-icon-grid">
+                <div class="app-tile">
+                  <div class="app-squircle">
+                    <img src="assets/momo-logo-clean.png" alt="MoMo App" />
+                  </div>
+                  <span class="app-label">MoMo</span>
+                </div>
+                <div class="app-tile">
+                  <div class="app-squircle" style="background:linear-gradient(180deg,#5BF675,#24C33D);">
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 3C6.48 3 2 6.69 2 11.25c0 2.44 1.28 4.63 3.32 6.14-.14.98-.58 2.27-1.26 3.05-.18.2-.01.51.25.47 1.66-.24 3.33-.89 4.46-1.57.99.27 2.08.41 3.23.41 5.52 0 10-3.69 10-8.25S17.52 3 12 3z"/></svg>
+                  </div>
+                  <span class="app-label">Tin nhắn</span>
+                </div>
+                <div class="app-tile">
+                  <div class="app-squircle" style="background:#FFFFFF; color:#1C1A21; flex-direction:column; line-height:1;">
+                    <span style="font-size:9px;font-weight:800;color:#E53935;letter-spacing:0.04em;">THỨ 4</span>
+                    <span style="font-size:22px;font-weight:700;margin-top:2px;">02</span>
+                  </div>
+                  <span class="app-label">Lịch</span>
+                </div>
+                <div class="app-tile">
+                  <div class="app-squircle" style="background:#FFFFFF; flex-direction:column; justify-content:flex-start;">
+                    <div style="width:100%;height:15px;background:linear-gradient(180deg,#FFD54F,#F5B400);"></div>
+                    <svg width="26" height="24" viewBox="0 0 24 24" fill="none" stroke="#C8C6CE" stroke-width="1.8" style="margin-top:6px;"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="14" y2="18"/></svg>
+                  </div>
+                  <span class="app-label">Ghi chú</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 3: Clean iOS Icon Row -->
+            <div class="ios-row-3">
+              <div class="app-tile">
+                <div class="app-squircle" style="background:linear-gradient(180deg,#38A9FF,#0A7AFF);">
+                  <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="12" cy="12" r="5.5" fill="#FFD43B"/><path d="M11 23h11.5a4.5 4.5 0 0 0 .6-8.96A6.5 6.5 0 0 0 10.4 13a4.5 4.5 0 0 0 .6 10z" fill="#fff"/></svg>
+                </div>
+                <span class="app-label">Thời tiết</span>
+              </div>
+              <div class="app-tile">
+                <div class="app-squircle" style="background:linear-gradient(180deg,#E9E9EE,#C7C7CE);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#3A3A3F"><path d="M9 4l1.5 2H13.5L15 4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h2zm3 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>
+                </div>
+                <span class="app-label">Máy ảnh</span>
+              </div>
+              <div class="app-tile">
+                <div class="app-squircle" style="background:linear-gradient(145deg,#B8F1CC 0%,#BCE3FF 55%,#FFE7A3 100%);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#007AFF" stroke="#fff" stroke-width="2"/><path d="M12 7l3.5 9.5L12 14.5 8.5 16.5 12 7z" fill="#fff"/></svg>
+                </div>
+                <span class="app-label">Bản đồ</span>
+              </div>
+              <div class="app-tile">
+                <div class="app-squircle" style="background:linear-gradient(180deg,#8E8E93,#545458);">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <span class="app-label">Cài đặt</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dock -->
+          <div>
+            <div class="page-dots"><span class="on"></span><span></span></div>
+            <div class="ios-dock">
+              <div class="app-squircle" style="background:linear-gradient(180deg,#5BF675,#24C33D);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+              </div>
+              <div class="app-squircle" style="background:linear-gradient(180deg,#4CC2FF,#007AFF);">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" stroke="#fff" stroke-width="1.8"/><polygon points="16.2,7.8 13.5,13.5 7.8,16.2 10.5,10.5" fill="#fff"/><polygon points="16.2,7.8 13.5,13.5 10.5,10.5" fill="#FF3B30"/></svg>
+              </div>
+              <div class="app-squircle"><img src="assets/momo-logo-clean.png" alt="MoMo" /></div>
+              <div class="app-squircle" style="background:linear-gradient(180deg,#FF5E7E,#FA244C);">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHONE 2: IN-APP QUY DETAIL + PIN SELECTOR -->
+    <div class="phone-col">
+      <div class="col-tag">
+        <span>2 · Trong Quỹ MoMo (Bối cảnh Kho Quỹ Lavender &amp; Ôm Xu)</span>
+        <span class="col-pill">Variant A</span>
+      </div>
+      <div class="iphone">
+        <div class="momo-shell">
+          <div class="momo-top">
+            <div class="status-bar" style="color:#1C1A21;">
+              <span>09:41</span>
+              <div class="dynamic-island"></div>
+              <span>5G · 94%</span>
+            </div>
+            <div class="momo-hdr">
+              <span class="hdr-btn">‹</span>
+              <span style="font-size:16.5px; font-weight:800;">Đi chơi Đà Lạt</span>
+              <span class="hdr-btn">⋯</span>
+            </div>
+            <div style="font-size:12px; color:#525866; font-weight:500;">
+              Quỹ nhiều mình (3 TV) · Lịch góp: 500.000đ / tháng
+            </div>
+          </div>
+
+          <div class="momo-content">
+            <div class="white-card">
+              <div style="font-size:12px; color:var(--muted); font-weight:500;">Số dư quỹ hiện tại</div>
+              <div class="bal-row">
+                <img class="momo-brand-ico" style="width:22px;height:22px;border-radius:6px;" src="assets/momo-logo-clean.png" alt="MoMo" />
+                <span class="bal-val">2.000.000đ</span>
+              </div>
+              <div class="act-grid">
+                <div class="act-chip">⇄ Góp/Rút</div>
+                <div class="act-chip">↗ Chuyển tiền</div>
+                <div class="act-chip neutral">⊞ Tiện ích</div>
+              </div>
+            </div>
+
+            <div class="sec-row">
+              <h4>Theo dõi quỹ</h4>
+              <span class="tag-variant">Chuỗi kỳ &amp; Tiến độ</span>
+            </div>
+
+            <!-- In-app synced widget card with Cozy Lavender Vault Scene + MoMo hugging golden coin -->
+            <div class="w4x2 scene-vault" style="height: 152px; border-radius: 20px; box-shadow: var(--shadow-sm);">
+              <div class="w-header">
+                <div class="w-fund">
+                  <img class="mark-ico" style="width:16px;height:16px;" src="assets/marks/streak-flame.svg" alt="" />
+                  <span class="w-fund-name" style="color:var(--momo-deep);">Chuỗi 4 kỳ đúng hẹn</span>
+                </div>
+                <span class="w-badge ice">
+                  <img class="mark-ico" src="assets/marks/freeze-crystal.svg" alt="" />
+                  1 lượt Freeze
+                </span>
+              </div>
+              <div class="w-main">
+                <div class="w-numbers">
+                  <span class="w-amt-cur" style="font-size:19px;">2.000.000đ</span>
+                  <span class="w-amt-goal">/ 5.000.000đ</span>
+                </div>
+                <div class="w-progress-row">
+                  <div class="w-track"><div class="w-fill" style="width: 40%;"></div></div>
+                  <span class="w-pct">40%</span>
+                </div>
+              </div>
+              <div class="w-footer">
+                <span class="w-status-text">Còn 6 kỳ × 500k đến hạn</span>
+                <span class="w-pill-btn">Góp kỳ 5</span>
+              </div>
+              <div class="w-mascot-stage" style="width:106px; height:114px; right:4px;">
+                <img src="assets/momo-grain-coin.png" style="max-height:106px; max-width:104px;" alt="MoMo ôm đồng xu vàng" />
+              </div>
+            </div>
+
+            <!-- Multi-widget selector -->
+            <div class="selector-card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                  <div style="font-size:13.5px; font-weight:800;">Quỹ hiển thị ngoài Widget</div>
+                  <div style="font-size:11.2px; color:var(--muted);">Mỗi Quỹ mang bối cảnh minh họa riêng theo chủ đề &amp; thời điểm</div>
+                </div>
+              </div>
+
+              <div class="sel-item pinned">
+                <div>
+                  <div class="sel-title">🏖️ Đi chơi Đà Lạt · <span style="color:#C2410C;">4 kỳ</span></div>
+                  <div class="sel-sub">Cỡ 4×2 · Nền Bình minh Đồi thông · 40%</div>
+                </div>
+                <span class="pin-pill on">✓ Đang ghim</span>
+              </div>
+
+              <div class="sel-item pinned">
+                <div>
+                  <div class="sel-title">🧧 Tết về quê 2027 · <span style="color:#B45309;">3 kỳ</span></div>
+                  <div class="sel-sub">Cỡ 2×2 · Nền Hoa Mai Vàng · 30%</div>
+                </div>
+                <span class="pin-pill on">✓ Đang ghim</span>
+              </div>
+
+              <div class="sel-item">
+                <div>
+                  <div class="sel-title">🎓 Học phí HK2 · <span style="color:#0D9488;">2 kỳ</span></div>
+                  <div class="sel-sub">Chưa ghim · Nền Thảo nguyên Xanh · 30%</div>
+                </div>
+                <span class="pin-pill off">+ Đưa ra Widget</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMN 3: DESIGN CRAFT & SCENE SYSTEM -->
+    <div class="spec-col">
+      <div class="spec-card">
+        <h3>🎨 Kết hợp trọn vẹn cái đẹp của Bản v1 + Độ chuẩn của Bản v2</h3>
+        <div class="spec-rows">
+          <div class="spec-row">
+            <span class="spec-idx">1</span>
+            <div><b>Giữ trọn dàn tư thế toàn thân sống động của v1:</b> Trợ thủ MoMo 2.0 bản minh họa hạt mịn xuất hiện đa dạng dáng điệu (vẫy tay chào, ôm xu vàng, nghiêng đầu tò mò, chạy vội cuối kỳ, tung bay ăn mừng) thay vì chỉ cắt cận mặt tĩnh.</div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-idx">2</span>
+            <div><b>Hệ nền phong cảnh minh họa kiểu Duolingo (6 Scene Vector):</b> Mỗi trạng thái trong kỳ và mỗi chủ đề Quỹ (Du lịch, Tết, Học tập, Sát hạn, Cán mốc, Đóng băng) có một bức tranh phong cảnh riêng ở hậu cảnh kèm lớp chuyển sáng bảo vệ độ nét của chữ bên trái.</div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-idx">3</span>
+            <div><b>Huy hiệu Vector thiết kế bằng <code>logo-design-skill</code>:</b> Tự dựng mới biểu tượng <i>Ngọn lửa Chuỗi</i> (<code>91/100</code> điểm SVG audit) và <i>Khiên tinh thể Băng Freeze</i> đối xứng 30° chuẩn hình học (<code>92/100</code> điểm SVG audit) thay cho emoji mặc định.</div>
+          </div>
+          <div class="spec-row">
+            <span class="spec-idx">4</span>
+            <div><b>Giữ nguyên 3 sửa lỗi cốt lõi:</b> Logo App MoMo chính thức <code>#A50064</code>, chữ căn lưới thẳng tắp <code>tabular-nums</code>, và mạch số liệu Kỳ 5 xuyên suốt hợp lý 100%.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spec-card">
+        <h3>🌄 Bộ 6 Bối cảnh Background Widget Đa dạng (Duolingo-inspired)</h3>
+        <div class="spec-rows">
+          <div>Background tự động đổi theo <b>chủ đề Quỹ</b> và <b>thời điểm trong kỳ</b> để màn hình chính luôn mới mẻ, nhìn lướt màu nền là biết ngay tình trạng Quỹ:</div>
+        </div>
+        <div class="scene-swatches">
+          <div class="swatch" style="background-image:url('assets/scenes/scene-01-sunrise.svg'); color:#8E0054;">1. Bình minh Đồi thông</div>
+          <div class="swatch" style="background-image:url('assets/scenes/scene-02-meadow.svg'); color:#065F46;">2. Thảo nguyên Nắng sớm</div>
+          <div class="swatch" style="background-image:url('assets/scenes/scene-06-tet-gold.svg'); color:#92400E;">3. Nắng Xuân Mai Vàng</div>
+          <div class="swatch" style="background-image:url('assets/scenes/scene-03-sunset-fire.svg'); color:#FFF;">4. Hoàng hôn Sát hạn</div>
+          <div class="swatch" style="background-image:url('assets/scenes/scene-04-galaxy-win.svg'); color:#FFF;">5. Vũ trụ Sao Ăn mừng</div>
+          <div class="swatch" style="background-image:url('assets/scenes/scene-05-arctic-freeze.svg'); color:#FFF;">6. Núi Băng Freeze</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- =====================================================================
+     BOARD 2: 5-SCENE CHRONOLOGICAL STORY + DIVERSE FULL-BODY POSES
+     ===================================================================== -->
+<section class="board" id="board-2">
+  <div class="board-head">
+    <div>
+      <div class="eyebrow">● Cohesive Storyline × Dynamic Backgrounds &amp; Full-Body Poses</div>
+      <h2 class="board-title">Biến chuyển Bối cảnh &amp; Tư thế Nhân vật Xuyên Suốt Kỳ Thứ 5 (Quỹ Đà Lạt)</h2>
+    </div>
+    <p class="board-sub">
+      Cùng 1 Quỹ <b>Đi chơi Đà Lạt</b> (mục tiêu <code>5.000.000đ</code>, định mức <code>500k/kỳ</code>, đang giữ <code>4 kỳ = 40%</code>): từ sáng đầu kỳ → giữa kỳ → chiều muộn sát hạn → bùng nổ hoàn thành hoặc đóng băng bảo lưu.
+    </p>
+  </div>
+
+  <div class="timeline-banner">
+    <div><b>Mạch logic Kỳ 5:</b> Xuất phát <code>4 kỳ (2,0tr · 40%)</code></div>
+    <div class="timeline-steps">
+      <span class="t-chip">1. Bình minh đầu kỳ (40%)</span>
+      <span>→</span>
+      <span class="t-chip">2. Thảo nguyên giữa kỳ (+250k = 45%)</span>
+      <span>→</span>
+      <span class="t-chip">3. Hoàng hôn sát hạn 6h (45%)</span>
+      <span>→</span>
+      <span class="t-chip" style="background:#FEE9F2;color:#A50064;border-color:#F5B8DA;">4A. Vũ trụ Sao: Tròn 5 kỳ (50%)</span>
+      <span>/</span>
+      <span class="t-chip" style="background:#E0F2FE;color:#0369A1;border-color:#BAE6FD;">4B. Núi Băng: Bảo lưu 4 kỳ</span>
+    </div>
+  </div>
+
+  <div class="lifecycle-grid">
+    <!-- STEP 1: ROSY SUNRISE + WAVING MOMO -->
+    <div class="stage-card">
+      <div class="stage-head">
+        <span class="stage-pill" style="background:#FEE9F2; color:#A50064;">Bước 1 · Sáng đầu Kỳ 5 (Lương vừa về)</span>
+        <span class="stage-time">Bối cảnh Bình minh · MoMo vẫy tay chào</span>
+      </div>
+      <div class="widget-backdrop">
+        <div class="w4x2 scene-sunrise">
+          <div class="w-header">
+            <div class="w-fund">
+              <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+              <span class="w-fund-name">Đi chơi Đà Lạt</span>
+            </div>
+            <span class="w-badge">
+              <img class="mark-ico" src="assets/marks/streak-flame.svg" alt="" />
+              4 kỳ liên tiếp
+            </span>
+          </div>
+          <div class="w-main">
+            <div class="w-numbers">
+              <span class="w-amt-cur">2.000.000đ</span>
+              <span class="w-amt-goal">/ 5.000.000đ</span>
+            </div>
+            <div class="w-progress-row">
+              <div class="w-track"><div class="w-fill" style="width: 40%;"></div></div>
+              <span class="w-pct">40%</span>
+            </div>
+          </div>
+          <div class="w-footer">
+            <span class="w-status-text">Lương về! Mở hàng kỳ 5 nhé</span>
+            <div class="w-btn-group">
+              <span class="w-pill-btn">+ Góp 500k</span>
+            </div>
+          </div>
+          <div class="w-mascot-stage">
+            <img src="assets/momo-grain-wave.png" alt="MoMo vẫy tay" />
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">
+        <div class="cap-box"><b>Background &amp; Nhân vật</b>Mặt trời mọc sau rặng thông Đà Lạt hồng ấm; MoMo đứng vẫy tay tươi tắn gọi người dùng mở hàng kỳ mới.</div>
+        <div class="cap-box"><b>Số liệu chuẩn xác</b>Đang có <code>2.000.000đ (40%)</code> từ 4 kỳ trước, CTA mời góp đúng <code>500k</code> của Kỳ 5.</div>
+      </div>
+    </div>
+
+    <!-- STEP 2: MINT-TEAL MEADOW + CURIOUS TILT MOMO -->
+    <div class="stage-card">
+      <div class="stage-head">
+        <span class="stage-pill" style="background:#D1FAE5; color:#065F46;">Bước 2 · Giữa Kỳ 5 (Đã góp trước 250.000đ)</span>
+        <span class="stage-time">Bối cảnh Thảo nguyên nắng · MoMo ôm xu tích lũy</span>
+      </div>
+      <div class="widget-backdrop">
+        <div class="w4x2 scene-meadow">
+          <div class="w-header">
+            <div class="w-fund">
+              <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+              <span class="w-fund-name">Đi chơi Đà Lạt</span>
+            </div>
+            <span class="w-badge meadow">
+              <img class="mark-ico" src="assets/marks/streak-flame.svg" alt="" />
+              4 kỳ · Góp 1/2 kỳ 5
+            </span>
+          </div>
+          <div class="w-main">
+            <div class="w-numbers">
+              <span class="w-amt-cur">2.250.000đ</span>
+              <span class="w-amt-goal">/ 5.000.000đ</span>
+            </div>
+            <div class="w-progress-row">
+              <div class="w-track"><div class="w-fill emerald" style="width: 45%;"></div></div>
+              <span class="w-pct">45%</span>
+            </div>
+          </div>
+          <div class="w-footer">
+            <span class="w-status-text">Thêm 250k nữa là tròn kỳ 5</span>
+            <div class="w-btn-group">
+              <span class="w-pill-btn emerald">+ Góp nốt 250k</span>
+            </div>
+          </div>
+          <div class="w-mascot-stage" style="width:112px; right:4px;">
+            <img src="assets/momo-grain-coin.png" style="max-width:108px; max-height:112px;" alt="MoMo ôm đồng xu vàng" />
+          </div>
+        </div>
+      </div>
+      <div class="stage-caption">
+        <div class="cap-box"><b>Background &amp; Nhân vật</b>Thảo nguyên xanh ngọc tươi mát kèm tia nắng ấm; MoMo hai tay ôm chặt đồng xu vàng khi quỹ nhích lên 45%.</div>
+        <div class="cap-box"><b>Cộng dồn tiền lẻ</b>Đã góp trước 250k → số dư lên <code>2.250.000đ</code>, nút bấm tự động trừ lùi còn <code>+ Góp nốt 250k</code>.</div>
+      </div>
+    </div>
+
+    <!-- STEP 3: DRAMATIC SUNSET FIRE SKY + RUNNING MOMO -->
+    <div class="stage-card" style="grid-column: 1 / -1;">
+      <div class="stage-head">
+        <span class="stage-pill" style="background:#FFEDD5; color:#9A3412;">Bước 3 · Chiều muộn Sát hạn Kỳ 5 (Còn 6 giờ khép kỳ mà vẫn thiếu 250.000đ)</span>
+        <span class="stage-time">Bối cảnh Hoàng hôn rực lửa kiểu Duolingo · MoMo chạy vội nhắc hạn</span>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: center;">
+        <div class="widget-backdrop">
+          <div class="w4x2 scene-sunset-dark">
+            <div class="w-header">
+              <div class="w-fund">
+                <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+                <span class="w-fund-name">Đi chơi Đà Lạt</span>
+              </div>
+              <span class="w-badge urgent">⏳ Còn 6 giờ · Giữ chuỗi 4 kỳ</span>
+            </div>
+            <div class="w-main">
+              <div class="w-numbers">
+                <span class="w-amt-cur">2.250.000đ</span>
+                <span class="w-amt-goal">/ 5.000.000đ</span>
+              </div>
+              <div class="w-progress-row">
+                <div class="w-track"><div class="w-fill gold" style="width: 45%;"></div></div>
+                <span class="w-pct">45%</span>
+              </div>
+            </div>
+            <div class="w-footer" style="width: calc(100% - 114px);">
+              <span class="w-status-text">Thiếu 250k kỳ này</span>
+              <div class="w-btn-group" style="gap:4px;">
+                <span class="w-pill-btn gold" style="padding:0 9px; font-size:10.5px;">Góp 250k</span>
+                <span class="w-pill-btn frost" style="padding:0 8px; font-size:10.5px;">
+                  <img class="mark-ico" style="width:11px;height:11px;" src="assets/marks/freeze-crystal.svg" alt="" />
+                  Freeze
+                </span>
+              </div>
+            </div>
+            <div class="w-mascot-stage" style="width:96px; height:102px; right:6px; bottom:4px;">
+              <img src="assets/momo-grain-run.png" style="max-height:98px; max-width:92px;" alt="MoMo chạy vội nhắc giờ" />
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px; line-height:1.55; color:var(--ink-2);">
+          <div class="cap-box">
+            <b>Hiệu ứng Thị giác chiều tà chuẩn Duolingo Widget</b>
+            Khi còn dưới 24h trước lúc khép kỳ, bầu trời Widget chuyển sang hoàng hôn đỏ cam rực rỡ với mặt trời lặn dần sau đồi và MoMo sải bước chạy hối hả — thu hút ánh nhìn ngay lập tức khi mở khoá điện thoại.
+          </div>
+          <div class="cap-box">
+            <b>Ấm áp &amp; Tôn trọng ví tiền người trẻ</b>
+            Dù cảnh nền kịch tính tinh nghịch, ngay cạnh nút <code>Góp 250k</code> luôn có nút <code>Freeze</code> (khiên băng) để người thu nhập thất thường bảo toàn chuỗi 4 kỳ không áp lực.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4A & 4B: GALAXY CELEBRATION (FLYING MOMO) vs ARCTIC GLACIER (CALM MOMO) -->
+    <div class="stage-card branch-row">
+      <div class="branch-split">
+        <!-- 4A: GALAXY CELEBRATION + FLYING SUPERHERO MOMO -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="stage-head">
+            <span class="stage-pill" style="background:#FCE7F3; color:#9D174D;">Kết quả 4A · Góp nốt 250k → Lên Chuỗi 5 kỳ!</span>
+            <span class="stage-time">Khung cửa kính Phi thuyền Sao · MoMo bay ăn mừng</span>
+          </div>
+          <div class="widget-backdrop">
+            <div class="w4x2 scene-galaxy-dark">
+              <div class="w-header">
+                <div class="w-fund">
+                  <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+                  <span class="w-fund-name">Đi chơi Đà Lạt</span>
+                </div>
+                <span class="w-badge win" style="margin-right: 4px;">
+                  <img class="mark-ico" src="assets/marks/streak-flame.svg" alt="" />
+                  5 kỳ liên tiếp!
+                </span>
+              </div>
+              <div class="w-main" style="width: calc(100% - 122px);">
+                <div class="w-numbers">
+                  <span class="w-amt-cur">2.500.000đ</span>
+                  <span class="w-amt-goal">/ 5.000.000đ</span>
+                </div>
+                <div class="w-progress-row">
+                  <div class="w-track"><div class="w-fill gold" style="width: 50%;"></div></div>
+                  <span class="w-pct">50%</span>
+                </div>
+              </div>
+              <div class="w-footer" style="width: calc(100% - 120px);">
+                <span class="w-status-text">Tròn Kỳ 5 · Cán mốc 50%!</span>
+                <div class="w-btn-group">
+                  <span class="w-pill-btn white">Xem Quỹ</span>
+                </div>
+              </div>
+              <div class="w-window-stage">
+                <img class="mascot-behind" src="assets/momo-grain-fly.png" alt="MoMo bay ăn mừng sau ô cửa kính" />
+                <img class="glass-foreground" src="assets/scenes/fg-window-4a.svg" alt="" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4B: ARCTIC GLACIER FREEZE + RELAXED SITTING/STANDING MOMO -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="stage-head">
+            <span class="stage-pill" style="background:#E0F2FE; color:#0369A1;">Kết quả 4B · Bấm Freeze → Bảo lưu Chuỗi 4 kỳ</span>
+            <span class="stage-time">Núi băng Cực quang · MoMo bình yên giữ nhịp</span>
+          </div>
+          <div class="widget-backdrop">
+            <div class="w4x2 scene-arctic-dark">
+              <div class="w-header">
+                <div class="w-fund">
+                  <img class="momo-brand-ico" src="assets/momo-logo-clean.png" alt="MoMo" />
+                  <span class="w-fund-name">Đi chơi Đà Lạt</span>
+                </div>
+                <span class="w-badge ice">
+                  <img class="mark-ico" src="assets/marks/freeze-crystal.svg" alt="" />
+                  Đã bảo lưu 4 kỳ
+                </span>
+              </div>
+              <div class="w-main">
+                <div class="w-numbers">
+                  <span class="w-amt-cur">2.250.000đ</span>
+                  <span class="w-amt-goal">/ 5.000.000đ</span>
+                </div>
+                <div class="w-progress-row">
+                  <div class="w-track"><div class="w-fill ice" style="width: 45%;"></div></div>
+                  <span class="w-pct">45%</span>
+                </div>
+              </div>
+              <div class="w-footer">
+                <span class="w-status-text">Đã dời 250k sang các kỳ sau</span>
+                <div class="w-btn-group">
+                  <span class="w-pill-btn white" style="color:#0369A1;">Chi tiết</span>
+                </div>
+              </div>
+              <div class="w-mascot-stage" style="width:98px; height:104px; right:8px; bottom:4px;">
+                <img src="assets/momo-pose-curious.png" style="max-height:102px; max-width:94px;" alt="MoMo chống cằm bình yên bảo lưu chuỗi" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

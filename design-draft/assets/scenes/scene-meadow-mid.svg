@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Emerald Meadow Mid-Cycle Widget Scene</title>
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7FFFB"/>
+      <stop offset="0.52" stop-color="#E3F9EE"/>
+      <stop offset="1" stop-color="#BCEFD7"/>
+    </linearGradient>
+    <linearGradient id="scrim2" x1="0" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAFFFC" stop-opacity="0.93"/>
+      <stop offset="0.72" stop-color="#F4FDF8" stop-opacity="0.78"/>
+      <stop offset="1" stop-color="#F4FDF8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#bg2)"/>
+  <polygon points="450,0 530,0 420,320 350,320" fill="#FFFFFF" opacity="0.42"/>
+  <polygon points="565,0 625,0 520,320 465,320" fill="#FFFFFF" opacity="0.35"/>
+  <path d="M0 274 Q190 238 380 264 T680 218 V320 H0 Z" fill="#7AD9AE" opacity="0.46"/>
+  <path d="M330 320 Q495 198 680 236 V320 Z" fill="#3EC489" opacity="0.42"/>
+  <circle cx="468" cy="88" r="16" fill="#FFB703" opacity="0.82"/>
+  <circle cx="468" cy="88" r="10" fill="#FFE699" opacity="0.9"/>
+  <circle cx="638" cy="74" r="13" fill="#FFB703" opacity="0.76"/>
+  <circle cx="638" cy="74" r="8" fill="#FFE699" opacity="0.88"/>
+  <path d="M516 54 L520 42 L524 54 L536 58 L524 62 L520 74 L516 62 L504 58 Z" fill="#10B981" opacity="0.55"/>
+  <rect width="430" height="320" fill="url(#scrim2)"/>
+</svg>

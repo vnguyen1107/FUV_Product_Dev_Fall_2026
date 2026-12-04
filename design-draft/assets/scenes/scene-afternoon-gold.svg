@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 680 320' preserveAspectRatio='xMidYMid slice'>
+  <defs>
+    <linearGradient id='sky2' x1='0' y1='0' x2='680' y2='320' gradientUnits='userSpaceOnUse'>
+      <stop offset='0' stop-color='#FFFDF7'/>
+      <stop offset='0.55' stop-color='#FFF0D9'/>
+      <stop offset='1' stop-color='#FFDAB3'/>
+    </linearGradient>
+  </defs>
+  <rect width='680' height='320' fill='url(#sky2)'/>
+  <circle cx='585' cy='78' r='92' fill='#FFE7BA' opacity='0.65'/>
+  <circle cx='585' cy='78' r='52' fill='#FFF6DF' opacity='0.9'/>
+  <path d='M0 268 Q190 232 390 262 T680 226 V320 H0 Z' fill='#FFC68A' opacity='0.45'/>
+  <path d='M310 320 Q470 214 680 244 V320 Z' fill='#FFB067' opacity='0.42'/>
+  <circle cx='468' cy='96' r='14' fill='#FFD166' opacity='0.6'/>
+  <circle cx='468' cy='96' r='9' fill='#FFF3C4' opacity='0.7'/>
+  <circle cx='642' cy='142' r='11' fill='#FFD166' opacity='0.55'/>
+  <path d='M436 164 L440 154 L444 164 L454 168 L444 172 L440 182 L436 172 L426 168 Z' fill='#EA580C' opacity='0.35'/>
+</svg>

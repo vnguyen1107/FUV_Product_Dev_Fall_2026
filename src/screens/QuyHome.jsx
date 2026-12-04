@@ -4,6 +4,8 @@ import { Header, BottomNav } from '../components/ui.jsx'
 import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
 import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
+import { StreakHomePill } from '../components/StreakWidget.jsx'
+import { MARKS } from '../components/StreakAssets.js'
 import { vnd } from '../lib/format.js'
 
 // "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
@@ -85,7 +87,11 @@ export default function QuyHome({ nav }) {
                     <span className={`fc-kind ${isSaving ? 'saving' : 'spend'}`}>
                       {isSaving ? '🎯 Tiết kiệm' : '💳 Chi tiêu'}
                     </span>
-                    {q.role && <span className="fc-role">★ {q.role}</span>}
+                    {isSaving && q.streak ? (
+                      <StreakHomePill streak={q.streak} />
+                    ) : (
+                      q.role && <span className="fc-role">★ {q.role}</span>
+                    )}
                   </div>
                   <div className="fc-main">
                     <div className="fc-left">
@@ -105,6 +111,30 @@ export default function QuyHome({ nav }) {
               </button>
             )
           })}
+
+          {isA && (
+            <button
+              type="button"
+              className="widget-entry-card"
+              onClick={() => {
+                dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'home' } })
+                nav.go('widgets')
+              }}
+            >
+              <img className="widget-entry-ico" src={MARKS.logo} alt="MoMo" />
+              <div className="widget-entry-text">
+                <div className="widget-entry-title">
+                  <span>Xem trước Widget iOS</span>
+                  <span className="widget-entry-badge">
+                    <img className="sw-mark-xs" src={MARKS.flame} alt="" />
+                    4×2 &amp; 2×2
+                  </span>
+                </div>
+                <div className="widget-entry-sub">Giữ chuỗi kỳ ngay trên màn hình chính iPhone</div>
+              </div>
+              <span className="widget-entry-cta">Mở ›</span>
+            </button>
+          )}
 
           <button className="promo" onClick={() => nav.go('create')}>
             <div className="promo-art" aria-hidden="true">

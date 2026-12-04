@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Arctic Glacier Freeze Widget Scene</title>
+  <defs>
+    <linearGradient id="bg5" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FAFF"/>
+      <stop offset="0.52" stop-color="#D6F0FF"/>
+      <stop offset="1" stop-color="#9BD8FF"/>
+    </linearGradient>
+    <linearGradient id="scrim5" x1="0" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7FCFF" stop-opacity="0.94"/>
+      <stop offset="0.72" stop-color="#EDF8FF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#EDF8FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#bg5)"/>
+  <path d="M380 70 Q500 22 660 76 Q530 52 380 96 Z" fill="#FFFFFF" opacity="0.7"/>
+  <polygon points="385,320 468,192 548,320" fill="#7CCBF9" opacity="0.52"/>
+  <polygon points="468,192 508,320 548,320" fill="#52B6F2" opacity="0.48"/>
+  <polygon points="505,320 596,164 680,288 680,320" fill="#64C0F6" opacity="0.5"/>
+  <polygon points="596,164 642,320 680,320 680,288" fill="#38A3E8" opacity="0.42"/>
+  <polygon points="452,88 469.3,98 469.3,118 452,128 434.7,118 434.7,98" fill="#FFFFFF" opacity="0.88"/>
+  <polygon points="636,64 649.9,72 649.9,88 636,96 622.1,88 622.1,72" fill="#FFFFFF" opacity="0.88"/>
+  <rect width="430" height="320" fill="url(#scrim5)"/>
+</svg>

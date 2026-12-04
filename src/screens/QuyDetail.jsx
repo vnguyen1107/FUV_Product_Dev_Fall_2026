@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
 import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
+import { StreakCard4x2, StreakStagePills } from '../components/StreakWidget.jsx'
+import { shortK } from '../components/StreakAssets.js'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
   IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk,
@@ -104,19 +106,67 @@ export default function QuyDetail({ nav, params }) {
 
               {q.goal && (
                 <>
-                  <div className="sec-head"><h3>Theo dõi quỹ</h3><button onClick={() => notYet(dispatch, 'Tuỳ chỉnh theo dõi')} aria-label="Thêm"><IDots size={22} /></button></div>
-                  <div className="track-row">
-                    <button className="card goal-widget" onClick={() => nav.go('goal', { id: q.id })}>
-                      <div className="gw-head"><span className="gw-emoji">{q.goal.emoji}</span> <b>{q.goal.name}</b></div>
-                      <Gauge pct={Math.min(100, Math.round((q.balance / q.goal.amount) * 100))} />
-                      <div className="gw-target">Mục tiêu: <b>{shortVN(q.goal.amount)}</b></div>
-                    </button>
-                    <div className="pin-more">
-                      <IGrid size={44} sw={1.3} color="#c9c9cf" />
-                      <div>Thêm tiện ích để xem nhanh ngay tại đây.</div>
-                      <button onClick={() => setSheet({ kind: 'tienich' })}>Ghim thêm</button>
-                    </div>
+                  <div className="sec-head">
+                    <h3>Theo dõi quỹ</h3>
+                    {state.variant === 'A' ? (
+                      <span className="streak-sec-tag">Chuỗi kỳ &amp; Tiến độ</span>
+                    ) : (
+                      <button onClick={() => notYet(dispatch, 'Tuỳ chỉnh theo dõi')} aria-label="Thêm"><IDots size={22} /></button>
+                    )}
                   </div>
+                  {state.variant === 'A' ? (
+                    <div className="streak-detail-wrap">
+                      <StreakCard4x2
+                        q={q}
+                        surface="inapp"
+                        onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
+                        onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
+                      />
+                      <StreakStagePills
+                        activeStage={q.streak?.stage || 'start'}
+                        onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })}
+                      />
+                      <div className="streak-detail-tools">
+                        <button
+                          type="button"
+                          className="sdt-btn"
+                          onClick={() => nav.go('goal', { id: q.id })}
+                        >
+                          🎯 Sửa mục tiêu
+                        </button>
+                        <button
+                          type="button"
+                          className={`sdt-btn ${q.streak?.widgetPinned ? 'is-pinned' : ''}`}
+                          onClick={() => dispatch({ type: 'TOGGLE_WIDGET_PIN', id: q.id })}
+                        >
+                          {q.streak?.widgetPinned ? `✓ Ghim ${q.streak.widgetPinned}` : '+ Ghim Widget'}
+                        </button>
+                        <button
+                          type="button"
+                          className="sdt-btn is-primary"
+                          onClick={() => {
+                            dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'detail', quyId: q.id } })
+                            nav.go('widgets')
+                          }}
+                        >
+                          📱 Xem Widget iOS
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="track-row">
+                      <button className="card goal-widget" onClick={() => nav.go('goal', { id: q.id })}>
+                        <div className="gw-head"><span className="gw-emoji">{q.goal.emoji}</span> <b>{q.goal.name}</b></div>
+                        <Gauge pct={Math.min(100, Math.round((q.balance / q.goal.amount) * 100))} />
+                        <div className="gw-target">Mục tiêu: <b>{shortVN(q.goal.amount)}</b></div>
+                      </button>
+                      <div className="pin-more">
+                        <IGrid size={44} sw={1.3} color="#c9c9cf" />
+                        <div>Thêm tiện ích để xem nhanh ngay tại đây.</div>
+                        <button onClick={() => setSheet({ kind: 'tienich' })}>Ghim thêm</button>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -211,6 +261,7 @@ function ActivityCard({ a, q }) {
     goal: `đã đặt mục tiêu "${a.text}"`,
     in: `đã góp ${vnd(a.amount)}`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
+    freeze: `đã bật Đóng băng nhịp · bảo lưu ${a.streakCount || 0} kỳ${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang các kỳ sau)` : ''}`,
   }[a.kind]
   return (
     <div className="card activity">

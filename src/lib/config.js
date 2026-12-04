@@ -7,10 +7,7 @@ export const USER = { name: 'Minh Anh', initials: 'MA' }
 // Simulated MoMo wallet balance that "Góp quỹ" takes money from.
 export const START_WALLET = 5_000_000
 
-// Quỹ the tester already has when a session starts. Fields:
-//   type: 'mot' | 'hai' | 'nhieu'   (Quỹ một mình / hai mình / nhiều mình)
-//   art:  'yellow' | 'green' | 'pink' | 'blue'   (background, see components/art.jsx)
-//   goal: null or { name, emoji, amount, due: 'yyyy-mm-dd' }
+// Variant B (faithful MoMo Quỹ control) seed funds — DO NOT ALTER.
 export const SEED_QUYS = [
   {
     name: 'Chi tiêu & Dự phòng',
@@ -33,6 +30,65 @@ export const SEED_QUYS = [
       { name: 'Huy', initials: 'HU' },
     ],
     daysAgo: 12,
+  },
+]
+
+// Variant A (MVP with BudgetGuard + Cycle Streak & iOS Widget) seed funds.
+export const SEED_QUYS_A = [
+  {
+    name: 'Chi tiêu & Dự phòng',
+    type: 'mot',
+    art: 'pink',
+    balance: 500_000,
+    goal: null,
+    members: [USER],
+    daysAgo: 5,
+  },
+  {
+    name: 'Đi chơi Đà Lạt',
+    type: 'nhieu',
+    art: 'blue',
+    balance: 2_000_000,
+    goal: { name: 'Đi du lịch', emoji: '🏖️', amount: 5_000_000, due: '2027-01-15' },
+    members: [
+      { name: 'Minh Anh', initials: 'MA' },
+      { name: 'Thảo', initials: 'TH' },
+      { name: 'Huy', initials: 'HU' },
+    ],
+    daysAgo: 12,
+    streak: {
+      streakCount: 4,
+      baseStreak: 4,
+      cycleNumber: 5,
+      cycleTarget: 500_000,
+      cyclePaid: 0,
+      baseBalance: 2_000_000,
+      freezeAvailable: 1,
+      stage: 'start',
+      theme: 'dalat',
+      widgetPinned: '4x2',
+    },
+  },
+  {
+    name: 'Tết về quê 2027',
+    type: 'mot',
+    art: 'yellow',
+    balance: 1_500_000,
+    goal: { name: 'Tết về quê', emoji: '🧧', amount: 5_000_000, due: '2027-02-05' },
+    members: [USER],
+    daysAgo: 20,
+    streak: {
+      streakCount: 3,
+      baseStreak: 3,
+      cycleNumber: 4,
+      cycleTarget: 500_000,
+      cyclePaid: 500_000,
+      baseBalance: 1_000_000,
+      freezeAvailable: 1,
+      stage: 'start',
+      theme: 'tet',
+      widgetPinned: '2x2',
+    },
   },
 ]
 

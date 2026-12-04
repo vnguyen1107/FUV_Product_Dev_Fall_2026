@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256' role='img' aria-labelledby='title'>
+  <title id='title'>MoMo Freeze Shield Mark</title>
+  <defs>
+    <linearGradient id='ig' x1='32' y1='16' x2='224' y2='240' gradientUnits='userSpaceOnUse'>
+      <stop offset='0' stop-color='#7CE7FF'/>
+      <stop offset='1' stop-color='#0284C7'/>
+    </linearGradient>
+  </defs>
+  <g id='symbol'>
+    <polygon fill='url(#ig)' points='128,18 223.26,73 223.26,183 128,238 32.74,183 32.74,73'/>
+    <polygon fill='#E6F7FF' points='128,48 197.28,88 197.28,168 128,208 58.72,168 58.72,88'/>
+    <path fill='#0284C7' d='M120 72 H136 V114.14 L172.5 93.07 L180.5 106.93 L144 128 L180.5 149.07 L172.5 162.93 L136 141.86 V184 H120 V141.86 L83.5 162.93 L75.5 149.07 L112 128 L75.5 106.93 L83.5 93.07 L120 114.14 Z'/>
+  </g>
+</svg>

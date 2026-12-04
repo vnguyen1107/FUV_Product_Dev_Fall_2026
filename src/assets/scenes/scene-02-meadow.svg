@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Mint Teal Meadow Scene</title>
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4FBF4"/>
+      <stop offset="0.52" stop-color="#AEEEDD"/>
+      <stop offset="1" stop-color="#5ED3B6"/>
+    </linearGradient>
+    <linearGradient id="leftRead2" x1="0" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F2FDF9" stop-opacity="0.88"/>
+      <stop offset="0.68" stop-color="#EAFAF4" stop-opacity="0.66"/>
+      <stop offset="1" stop-color="#EAFAF4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#g2)"/>
+  <polygon points="460,0 535,0 430,320 365,320" fill="#FFFFFF" opacity="0.38"/>
+  <polygon points="570,0 632,0 532,320 478,320" fill="#FFFFFF" opacity="0.3"/>
+  <circle cx="602" cy="84" r="46" fill="#FFF5CC" opacity="0.9"/>
+  <path d="M0 262 Q185 224 375 256 T680 212 V320 H0 Z" fill="#2EB897" opacity="0.58"/>
+  <path d="M300 320 Q480 192 680 232 V320 Z" fill="#129477" opacity="0.68"/>
+  <circle cx="466" cy="94" r="16" fill="#FFB703"/>
+  <circle cx="466" cy="94" r="10" fill="#FFE89E"/>
+  <circle cx="642" cy="138" r="12" fill="#FFB703"/>
+  <circle cx="642" cy="138" r="7" fill="#FFE89E"/>
+  <path d="M516 58 L520 44 L524 58 L538 62 L524 66 L520 80 L516 66 L502 62 Z" fill="#FFFFFF" opacity="0.85"/>
+  <rect width="440" height="320" fill="url(#leftRead2)"/>
+</svg>

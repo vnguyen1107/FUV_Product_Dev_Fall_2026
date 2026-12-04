@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Da Lat Sunrise Scene</title>
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF0F6"/>
+      <stop offset="0.52" stop-color="#FFD6E8"/>
+      <stop offset="1" stop-color="#FFAAD0"/>
+    </linearGradient>
+    <radialGradient id="sun1" cx="566" cy="108" r="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF6B8" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#FFE09E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFAAD0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leftRead1" x1="0" y1="0" x2="440" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF7FA" stop-opacity="0.86"/>
+      <stop offset="0.68" stop-color="#FFF2F7" stop-opacity="0.62"/>
+      <stop offset="1" stop-color="#FFF2F7" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#g1)"/>
+  <circle cx="566" cy="108" r="148" fill="url(#sun1)"/>
+  <circle cx="566" cy="108" r="58" fill="#FFFBE0"/>
+  <path d="M416 74 C416 60 430 52 444 56 C452 44 472 44 480 56 C492 56 500 64 500 74 Z" fill="#FFFFFF" opacity="0.85"/>
+  <path d="M0 264 Q165 224 335 256 T680 214 V320 H0 Z" fill="#F48FB8" opacity="0.65"/>
+  <path d="M290 320 Q465 194 680 232 V320 Z" fill="#DE5494" opacity="0.72"/>
+  <polygon points="460,254 478,200 496,254" fill="#C43678" opacity="0.75"/>
+  <polygon points="486,262 508,190 530,262" fill="#A50064" opacity="0.68"/>
+  <polygon points="624,250 644,192 664,250" fill="#A50064" opacity="0.72"/>
+  <path d="M452 126 L456 112 L460 126 L474 130 L460 134 L456 148 L452 134 L438 130 Z" fill="#EC2F95" opacity="0.55"/>
+  <rect width="440" height="320" fill="url(#leftRead1)"/>
+</svg>

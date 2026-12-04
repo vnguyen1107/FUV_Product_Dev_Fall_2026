@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 300" width="260" height="300">
+  <title>Foreground Glass Cabin Window Frame for 4A</title>
+  <defs>
+    <linearGradient id="rim" x1="16" y1="10" x2="244" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="0.45" stop-color="#FFC2E2" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="glassPane" x1="30" y1="20" x2="220" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      <stop offset="1" stop-color="#FF9ED2" stop-opacity="0.10"/>
+    </linearGradient>
+    <linearGradient id="glareBand" x1="20" y1="20" x2="120" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.20"/>
+      <stop offset="0.6" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="frostedSill" x1="0" y1="250" x2="0" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFDDF0" stop-opacity="0.86"/>
+      <stop offset="0.42" stop-color="#D6338C" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#7A004B" stop-opacity="0.96"/>
+    </linearGradient>
+    <linearGradient id="cloudPuff" x1="0" y1="244" x2="0" y2="282" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="1" stop-color="#FFD1E8" stop-opacity="0.84"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Wide arched cabin window bezel with generous clear aperture -->
+  <rect x="10" y="10" width="240" height="280" rx="74" fill="url(#glassPane)" stroke="url(#rim)" stroke-width="7"/>
+  <rect x="16" y="16" width="228" height="268" rx="68" fill="none" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1.4"/>
+
+  <!-- Subtle corner glass reflection (keeps center & mascot face 100% clear) -->
+  <polygon points="24,84 88,20 112,20 24,108" fill="url(#glareBand)"/>
+
+  <!-- Lowered dreamy clouds + frosted sill so mascot sits cleanly framed -->
+  <path d="M 18 264 C 36 248, 66 248, 86 258 C 106 244, 148 244, 170 258 C 192 248, 222 250, 242 264 L 242 292 L 18 292 Z" fill="url(#cloudPuff)"/>
+  <path d="M 10 268 Q 130 256 250 268 L 252 300 L 8 300 Z" fill="url(#frostedSill)"/>
+  <path d="M 16 268 Q 130 256 244 268" fill="none" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Window latch pill detail on sill -->
+  <rect x="94" y="277" width="72" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.28" stroke="#FFFFFF" stroke-opacity="0.42" stroke-width="1"/>
+
+  <!-- Sparkle accents on the lower rim -->
+  <path d="M42 240 L45 230 L48 240 L58 243 L48 246 L45 256 L42 246 L32 243 Z" fill="#FFE57F"/>
+  <circle cx="216" cy="238" r="4.5" fill="#7CE7FF"/>
+</svg>

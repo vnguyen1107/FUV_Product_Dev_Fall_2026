@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Festive Tet Blossom Small Widget Scene</title>
+  <defs>
+    <linearGradient id="g6" x1="0" y1="0" x2="320" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFF8EB"/>
+      <stop offset="0.52" stop-color="#FFE094"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#g6)"/>
+  <circle cx="252" cy="226" r="84" fill="#F97316" opacity="0.28"/>
+  <path d="M0 254 Q110 214 225 244 T320 216 V320 H0 Z" fill="#EA580C" opacity="0.38"/>
+  <g fill="#FF4D6D" opacity="0.82">
+    <circle cx="46" cy="226" r="6.5"/><circle cx="58" cy="220" r="6.5"/><circle cx="62" cy="233" r="6.5"/><circle cx="50" cy="239" r="6.5"/>
+  </g>
+  <circle cx="54" cy="229" r="3.8" fill="#FFF3B0"/>
+  <circle cx="274" cy="126" r="5.5" fill="#E11D48" opacity="0.55"/>
+</svg>

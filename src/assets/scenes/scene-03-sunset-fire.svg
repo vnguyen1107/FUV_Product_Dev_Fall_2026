@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Dramatic Sunset Countdown Scene</title>
+  <defs>
+    <linearGradient id="g3" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7C1634"/>
+      <stop offset="0.48" stop-color="#C83228"/>
+      <stop offset="1" stop-color="#FF7B24"/>
+    </linearGradient>
+    <radialGradient id="sun3" cx="566" cy="196" r="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFE066" stop-opacity="0.88"/>
+      <stop offset="0.5" stop-color="#FF8C24" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#C83228" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leftRead3" x1="0" y1="0" x2="435" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#560D24" stop-opacity="0.68"/>
+      <stop offset="0.72" stop-color="#7C1634" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#7C1634" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#g3)"/>
+  <circle cx="566" cy="196" r="145" fill="url(#sun3)"/>
+  <circle cx="566" cy="204" r="62" fill="#FFD15C" opacity="0.85"/>
+  <circle cx="566" cy="204" r="90" fill="none" stroke="#FFE082" stroke-width="2" stroke-dasharray="8 8" opacity="0.45"/>
+  <path d="M0 270 Q180 236 370 264 T680 228 V320 H0 Z" fill="#6B0F2B" opacity="0.68"/>
+  <path d="M320 320 Q488 224 680 252 V320 Z" fill="#4A071C" opacity="0.72"/>
+  <path d="M458 84 L462 70 L466 84 L480 88 L466 92 L462 106 L458 92 L444 88 Z" fill="#FFE066" opacity="0.85"/>
+  <circle cx="636" cy="78" r="5.5" fill="#FFE066" opacity="0.78"/>
+  <circle cx="492" cy="134" r="4" fill="#FFD15C" opacity="0.7"/>
+  <rect width="435" height="320" fill="url(#leftRead3)"/>
+</svg>

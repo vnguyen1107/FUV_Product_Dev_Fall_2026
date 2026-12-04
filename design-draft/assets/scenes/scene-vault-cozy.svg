@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" preserveAspectRatio="xMidYMid slice">
+  <title>Cozy Vault In-App Widget Scene</title>
+  <defs>
+    <linearGradient id="bg7" x1="0" y1="0" x2="680" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FAF8FF"/>
+      <stop offset="0.55" stop-color="#EFE9FF"/>
+      <stop offset="1" stop-color="#FCDCEB"/>
+    </linearGradient>
+    <linearGradient id="scrim7" x1="0" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FCFAFF" stop-opacity="0.94"/>
+      <stop offset="0.74" stop-color="#F8F4FF" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#F8F4FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="680" height="320" fill="url(#bg7)"/>
+  <circle cx="566" cy="138" r="105" fill="#FFEAF4" opacity="0.85"/>
+  <path d="M0 272 Q185 236 375 266 T680 230 V320 H0 Z" fill="#DFC9FA" opacity="0.55"/>
+  <path d="M330 320 Q495 212 680 246 V320 Z" fill="#F5AED4" opacity="0.48"/>
+  <circle cx="466" cy="82" r="13" fill="#FFB703" opacity="0.78"/>
+  <circle cx="642" cy="88" r="10" fill="#EC2F95" opacity="0.42"/>
+  <rect width="430" height="320" fill="url(#scrim7)"/>
+</svg>
