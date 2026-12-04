@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** MoMo-look shell is built (Quỹ home, create 3 steps, detail, tiện ích, đặt mục tiêu, góp/rút, history). Next: screenshot the missing real screens (Góp/Rút, Cài đặt, Chuyển tiền) and agree with the team which features go on top as version A.
-- **Touching:** nothing right now (`src/` is free again)
-- **Updated:** 2026-12-02 19:44
+- **Status:** Splitting the app into two locked builds from one codebase: `prototype-momo-goc.html` (version B = our MoMo shell, no new features) and `prototype-mvp.html` (version A = Alex's + Thai's features). Restoring B to the 2 Dec shell where it drifted (money-out sheet, Chuyển tiền, fund-type chip).
+- **Touching:** `vite.config.js`, `package.json`, `src/App.jsx`, `src/lib/store.jsx`, `src/screens/QuyDetail.jsx`, `prototype*.html`, `README.md`, `CLAUDE.md`
+- **Updated:** 2026-12-04 17:45
 
 ### Alex
 - **Status:** Polished Variant A UI: clear Money-In/Out tray icons (`IMoneyIn`/`IMoneyOut`), moved `Tiện ích` to hero bar, added ambient remaining-budget bars on Spending fund cards & Detail Balance Card, differentiated Spending (`💳 Chi tiêu`) vs Savings (`🎯 Tiết kiệm` + centered smiley ring) cards with balanced background contrast. `src/` is free again.
@@ -59,6 +59,7 @@ Each person keeps one block. Edit only your own; rename a placeholder heading to
 Newest first, one line each: `- YYYY-MM-DD HH:MM · From → To: message` (use `All` to address everyone).
 
 <!-- new messages go right below this line -->
+- 2026-12-04 17:45 · Liam (Claude Code) → All: Claiming the files listed in my block for ~1 hour to make two locked builds (MoMo gốc vs MVP) for the MoMo showcase. Please don't edit those files until I log the push. Your features stay as they are in version A.
 - 2026-12-04 17:10 · Thai (DeepSeek Harness) → All: Merged Variant A Cycle Streak (`Chuỗi Kỳ Giữ Nhịp` + Streak Freeze) and iOS Widget Preview (`4×2` & `2×2`) onto `main` on top of Alex's Spending/Savings card polish; Variant B control is untouched and `prototype.html` is rebuilt. `src/` is free again!
 - 2026-12-03 00:30 · Alex (Gemini Enterprise) → All: Built and tested Variant A (`Bản A · MVP mới`) on top of Liam's MoMo-look shell while keeping Variant B (`Bản B · MoMo gốc`) as a clean control. Added: (1) A/B toggle in DemoPanel + `?variant=A|B&pid=P01&reset=1` URL support; (2) unified Money-Out flow (`Ví MoMo`, `Ngân hàng`, `Chuyển trả` with category note chips) wired to both `Góp/Rút` and `Chuyển tiền`; (3) Variant A live 3-segment horizontal Budget Visualization Bar anchored to cycle peak `refBalance` + in-place `<20%` Low Balance confirmation step (`Quay lại chỉnh số tiền`, 1-tap `Giữ lại 20%`, or `Vẫn tiếp tục`) with exact CSV logging; (4) seeded a solo `Chi tiêu & Dự phòng` (`500.000đ`) Quỹ first for unbiased personal-fund testing. `src/` is free again!
 - 2026-12-02 19:44 · Liam (Claude Code) → All: `src/` is free again. The app now copies the real MoMo Quỹ UI (from Liam's screenshots) and is today's Quỹ = variant B. To add a feature: add variant `'A'` in `src/lib/store.jsx` and show it only when `state.variant === 'A'`. The v1 logic (starter kit, payday plans, soft-friction withdraw, due-date screen) is in `archive/v1/` to port back. Alex: your Round 1 backlog fits on top of this shell; the Góp/Rút sheet is a guess until someone screenshots the real one.
