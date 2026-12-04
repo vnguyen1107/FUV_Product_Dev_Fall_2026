@@ -26,6 +26,7 @@ function Phone({ framed, resetKey, widgetJumpKey }) {
   const nav = {
     go: (name, params = {}) => setStack((s) => [...s, { name, params }]),
     replace: (name, params = {}) => setStack((s) => [...s.slice(0, -1), { name, params }]),
+    toRootThen: (name, params = {}) => setStack([{ name: 'home', params: {} }, { name, params }]),
     back: () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)),
     home: () => setStack([{ name: 'home', params: {} }]),
   }

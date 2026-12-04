@@ -121,6 +121,7 @@ export default function QuyDetail({ nav, params }) {
                         surface="inapp"
                         onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
                         onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
+                        onCardClick={() => setTab('history')}
                       />
                       <StreakStagePills
                         activeStage={q.streak?.stage || 'start'}

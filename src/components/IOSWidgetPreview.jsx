@@ -28,7 +28,7 @@ export default function IOSWidgetPreview({ nav }) {
 
   const openFund = (q) => {
     if (!q) return
-    nav.replace('quy', { id: q.id })
+    nav.toRootThen('quy', { id: q.id })
   }
 
   return (

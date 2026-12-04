@@ -109,7 +109,7 @@ export function StreakCard4x2({
     mascotSrc = MASCOTS.run
     mascotAlt = 'Trợ thủ MoMo chạy vội nhắc giờ'
     badgeText = `⏳ Còn 6h · Giữ ${st.streakCount} kỳ`
-    statusText = `Thiếu ${shortK(remaining || Math.round(st.cycleTarget / 2))} kỳ này`
+    statusText = `Thiếu ${shortK(remaining || Math.round(st.cycleTarget / 2))}`
   } else if (stage === 'win') {
     sceneUrl = SCENES.galaxy
     fillClass = 'gold'
@@ -130,15 +130,16 @@ export function StreakCard4x2({
   }
 
   const quickAmount = remaining > 0 ? remaining : st.cycleTarget
+  const cardClickable = surface === 'widget' && Boolean(onCardClick)
 
   return (
     <div
       className={`sw-4x2 stage-${stage} ${isDark ? 'is-dark' : ''} ${surface === 'inapp' ? 'is-inapp' : ''}`}
       style={{ backgroundImage: `url(${sceneUrl})` }}
-      onClick={onCardClick}
-      role={onCardClick ? 'button' : undefined}
-      tabIndex={onCardClick ? 0 : undefined}
-      onKeyDown={onCardClick ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCardClick() } } : undefined}
+      onClick={cardClickable ? onCardClick : undefined}
+      role={cardClickable ? 'button' : undefined}
+      tabIndex={cardClickable ? 0 : undefined}
+      onKeyDown={cardClickable ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCardClick() } } : undefined}
     >
       {/* Row 1: Header */}
       <div className="sw-header">
@@ -216,22 +217,22 @@ export function StreakCard4x2({
               </button>
             </>
           )}
-          {stage === 'win' && (
+          {stage === 'win' && onCardClick && (
             <button
               type="button"
               className="sw-pill-btn white"
-              onClick={(e) => { e.stopPropagation(); onCardClick && onCardClick() }}
+              onClick={(e) => { e.stopPropagation(); onCardClick() }}
             >
-              Xem Quỹ
+              {surface === 'inapp' ? 'Xem lịch sử' : 'Xem Quỹ'}
             </button>
           )}
-          {stage === 'freeze' && (
+          {stage === 'freeze' && onCardClick && (
             <button
               type="button"
               className="sw-pill-btn white is-ice-btn"
-              onClick={(e) => { e.stopPropagation(); onCardClick && onCardClick() }}
+              onClick={(e) => { e.stopPropagation(); onCardClick() }}
             >
-              Chi tiết
+              {surface === 'inapp' ? 'Xem lịch sử' : 'Chi tiết'}
             </button>
           )}
         </div>
