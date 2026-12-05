@@ -21,7 +21,7 @@ on a phone (screen narrower than 520px) they fill the screen like an app, with n
 | File | What it is |
 |---|---|
 | `prototype-momo-goc.html` | **Version 1 · MoMo gốc:** today's Quỹ, no new features. Locked, can't be switched. |
-| `prototype-mvp.html` | **Version 2 · MVP:** today's Quỹ plus our new features (Tự động góp, budget bar, <20% alert, money-out flow, cycle streak, iOS widget, legal-name receipt). Locked. |
+| `prototype-mvp.html` | **Version 2 · MVP:** today's Quỹ plus our new features (quick-start templates, Tự động góp with heads-up / skip / on-track projection, plan-ready moment, budget bar, <20% alert, goal-delay + buffer suggestion, money-out flow, legal-name receipt, cycle streak with Freeze, animated mascot, iOS widget preview). Locked. |
 | `prototype.html` | Both versions with an A/B switch in the demo panel, for running A/B user tests. |
 
 The two locked files keep separate data, so both can be open in the same browser.

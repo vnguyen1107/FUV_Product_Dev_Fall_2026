@@ -145,8 +145,28 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 **Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),
 store actions AUTO_PULL_SAVE / AUTO_PULL_PAUSE / AUTO_PULL_DELETE / AUTO_PULL_RUN_NEXT. A schedule lives on the Quỹ as
 `q.autoPull`. Runs go through GOP, so they count towards the streak. Skips (with a notice) when the wallet is short;
-optional "Dừng khi đủ mục tiêu". Demo: home "Chạy thử ⏩" or the demo panel runs the next scheduled date.
-Events: `auto_pull_open`, `auto_pull_created/updated/paused/resumed/deleted`, `auto_pull_run`.
+optional "Dừng khi đủ mục tiêu". Demo: home schedule row → "Lịch tự động góp" sheet → "Chế độ trình diễn" (or the
+demo panel) runs the next scheduled date; with "Nhắc trước 1 ngày" on, a heads-up sheet comes first.
+Events: `auto_pull_open`, `auto_pull_created/updated/paused/resumed/deleted/skipped`, `auto_pull_notice_shown`,
+`auto_pull_run`, `auto_overview_open`, `kickstart_contribute`, `raid_redirect_buffer`, `quick_start_used`, `mascot_tap`.
+
+**Journey psychology rules (version A, 05/12/2026, Liam).** Every new feature should respect these:
+- **Finish line:** end each setup on a "done" moment that restates the plan and offers a small first step
+  (`PlanReadySheet`: peak-end rule, commitment, endowed progress). Never end a flow on a settings screen.
+- **Certainty:** always answer "am I on track?" (`projectGoal` → "✓ Dự kiến đủ vào …" / "⚠ thiếu … vào hạn").
+- **Trust at the money moment:** with "Nhắc trước 1 ngày" on, money never moves before a heads-up that says what,
+  when, from where, with "Bỏ qua lần này" (`AutoNoticeSheet`). Every movement is logged with its reason.
+- **Self-compassion:** a skipped period (by choice or empty wallet) uses a Freeze if one is left; otherwise the streak
+  restarts gently. Never shame; never frame a fresh start as "0".
+- **Paced rewards:** full-screen celebration only for meaningful moments (goal reached, first automatic transfer,
+  streak 3/5/10/…). Routine progress = a mascot speech bubble (`state.nudge`) or a quiet toast.
+- **Make the better choice the easy one:** friction only with a visible consequence (goal delay), plus a one-tap path to
+  the better option (use the buffer fund instead of the savings fund).
+- **One number:** with Tự động góp on, one streak period = one scheduled transfer. Estimates are rounded ("khoảng").
+- **Defaults:** start forms at the plan amount (people keep defaults) and keep following the plan until the user
+  picks their own amount.
+- **Demo controls** live only in "Chế độ trình diễn" boxes inside sheets or in the demo panel.
+- New moments use original icons; don't add new mascot appearances.
 
 **Variants:** the shell is variant `'B'` (today's Quỹ). When adding a new feature, add variant `'A'` and show the
 feature only when `state.variant === 'A'`, so B stays a faithful copy of the real app. Check both.
