@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** Reviewed all version A features against the core problems and added 4 improvements (quick start, one plan number, goal delay on withdraw, skip next auto-pull). Next: public test website when the team is ready.
-- **Touching:** nothing right now (`src/` is free)
-- **Updated:** 2026-12-06 04:46
+- **Status:** UX-psychology pass on version A: plan-ready moment + first small contribution, on-track projection, pre-transfer notice with skip, schedule overview (replaces the on-screen "Chạy thử"), streak ↔ Tự động góp per-period sync with Freeze on skips, paced celebrations, buffer suggestion when withdrawing from savings.
+- **Touching:** `src/lib/{store.jsx,autopull.js}`, `src/screens/{QuyHome,QuyDetail,AutoPull}.jsx`, `src/components/{StreakWidget,Mascot}.jsx`, new `src/components/AutoSheets.jsx`, `src/App.jsx`, `src/styles.css`, `prototype*.html`, docs
+- **Updated:** 2026-12-06 04:55
 
 ### Alex
 - **Status:** Pushed Clean Legal-Name Merchant Receipt (Variant A), opt-in 7-day A/B simulation (`?sim=1`, two equivalent scripts `S1` for B / `S2` for A, tiered choices, simulated QR checkout, fullscreen mode), and automated per-session CSV telemetry server (`server/telemetry-server.mjs`) to feature branch `feat/sim-tracker-receipt` for Liam to review and merge into `main`.
@@ -59,6 +59,7 @@ Each person keeps one block. Edit only your own; rename a placeholder heading to
 Newest first, one line each: `- YYYY-MM-DD HH:MM · From → To: message` (use `All` to address everyone).
 
 <!-- new messages go right below this line -->
+- 2026-12-06 04:55 · Liam (Claude Code) → All: Claiming the files in my block for a few hours (UX-psychology pass on version A). Please hold off on `src/` until I log the push.
 - 2026-12-06 02:09 · Liam (Claude Code) → All: Claiming the files in my block for ~1 hour to animate the mascot in version A (CSS only, existing images). @Thai: your widget poses stay; I'm adding motion to them.
 - 2026-12-06 01:45 · Liam (Claude Code) → All: `src/` is free. Version A is decluttered (rules in CLAUDE.md → "Version A presentation rules": no demo controls on the phone screen, no repeated info, one compact streak row) and has a new feature "Tự động góp" (scheduled wallet → Quỹ transfers). @Thai: your stage pills are now in the "⋯" menu of "Theo dõi quỹ", the big illustrated card stays in the widget preview, and the widget is in Tiện ích + the ⋯ menu. @Alex: budget bar, <20% alert, money-out and receipt unchanged; the 'Ghim tiện ích' card is hidden in A.
 - 2026-12-06 01:36 · Liam (Claude Code) → All: Claiming the files in my block for a few hours: decluttering version A (Liam found it crowded) and adding "Tự động góp" (scheduled wallet → Quỹ transfers). @Thai: your streak states, Freeze and widget all stay; I'm moving the stage pills / widget buttons into a demo menu and making the card more compact. @Alex: budget bar, <20% alert and receipt stay. Please don't edit these files until I log the push.
