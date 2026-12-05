@@ -9,8 +9,9 @@ import CreateQuy from './screens/CreateQuy.jsx'
 import QuyDetail from './screens/QuyDetail.jsx'
 import SetGoal from './screens/SetGoal.jsx'
 import IOSWidgetPreview from './components/IOSWidgetPreview.jsx'
+import AutoPull from './screens/AutoPull.jsx'
 
-const SCREENS = { home: QuyHome, create: CreateQuy, quy: QuyDetail, goal: SetGoal, widgets: IOSWidgetPreview }
+const SCREENS = { home: QuyHome, create: CreateQuy, quy: QuyDetail, goal: SetGoal, widgets: IOSWidgetPreview, autopull: AutoPull }
 
 const isPhone = () => window.matchMedia('(max-width: 520px)').matches
 
@@ -137,6 +138,11 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       {state.variant === 'A' && (
         <button className="pbtn pbtn-accent" onClick={onOpenWidgets}>
           📱 Mở xem trước Widget iOS
+        </button>
+      )}
+      {state.variant === 'A' && (
+        <button className="pbtn" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT' })}>
+          ⏩ Chạy lần tự động góp tiếp theo
         </button>
       )}
 

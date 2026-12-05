@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
+import { firstRun, followingRun } from './autopull.js'
 import { SIM_START_WALLET, SIM_CYCLE_TARGET, getSimScript, scriptForVariant } from './sim.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
@@ -546,6 +547,55 @@ function reducer(s, a) {
         'widget_pin_toggle',
         { quyId: a.id, widgetPinned: pinnedSize || 'none' },
       )
+    }
+
+    // ---- Tự động góp (version A): scheduled wallet → Quỹ transfers. See src/lib/autopull.js
+    case 'AUTO_PULL_SAVE': {
+      if (s.variant !== 'A') return s
+      const q0 = s.quys.find((q) => q.id === a.id)
+      const isNew = !q0?.autoPull
+      const sched = { ...a.schedule, active: true, nextRun: firstRun(a.schedule), createdAt: q0?.autoPull?.createdAt || nowISO() }
+      const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: sched, activity: isNew ? [act('auto_on', { amount: sched.amount }), ...q.activity] : q.activity }))
+      return log({ ...next, toast: isNew ? 'Đã bật tự động góp' : 'Đã lưu thay đổi' }, isNew ? 'auto_pull_created' : 'auto_pull_updated',
+        { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind })
+    }
+    case 'AUTO_PULL_PAUSE': {
+      const q0 = s.quys.find((q) => q.id === a.id)
+      if (!q0?.autoPull) return s
+      const active = !q0.autoPull.active
+      const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, active, nextRun: active ? firstRun(q.autoPull) : q.autoPull.nextRun } }))
+      return log({ ...next, toast: active ? 'Đã tiếp tục tự động góp' : 'Đã tạm dừng tự động góp' }, active ? 'auto_pull_resumed' : 'auto_pull_paused', { quyId: a.id })
+    }
+    case 'AUTO_PULL_DELETE': {
+      const next = mapQuy(s, a.id, (q) => { const { autoPull, ...rest } = q; return rest })
+      return log({ ...next, toast: 'Đã tắt tự động góp' }, 'auto_pull_deleted', { quyId: a.id })
+    }
+    case 'AUTO_PULL_RUN_NEXT': { // demo: jump to the next scheduled date and run every schedule due that day
+      const due = s.quys.filter((q) => q.autoPull?.active).map((q) => q.autoPull.nextRun).sort()[0]
+      if (!due) return { ...s, toast: 'Chưa có lịch tự động góp nào đang bật' }
+      let out = s
+      let done = 0, total = 0, skipped = 0
+      for (const q of s.quys.filter((x) => x.autoPull?.active && x.autoPull.nextRun === due)) {
+        const cur = out.quys.find((x) => x.id === q.id)
+        const left = cur.goal ? Math.max(0, cur.goal.amount - cur.balance) : Infinity
+        const amount = cur.autoPull.untilGoal ? Math.min(cur.autoPull.amount, left) : cur.autoPull.amount
+        if (amount > 0 && amount <= out.wallet) {
+          out = reducer(out, { type: 'GOP', id: q.id, amount, source: 'auto', note: `Tự động góp theo lịch (${due.split('-').reverse().join('/')})` })
+          done++; total += amount
+        } else if (amount > 0) {
+          skipped++
+          out = mapQuy(out, q.id, (x) => ({ ...x, activity: [act('auto_skip', { amount }), ...x.activity] }))
+        }
+        out = mapQuy(out, q.id, (x) => {
+          const reached = x.autoPull.untilGoal && x.goal && x.balance >= x.goal.amount
+          return { ...x, autoPull: { ...x.autoPull, nextRun: followingRun(x.autoPull, due), active: reached ? false : x.autoPull.active, doneAt: reached ? due : x.autoPull.doneAt } }
+        })
+      }
+      const dd = due.split('-').reverse().join('/')
+      const toast = skipped
+        ? `${dd}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì Ví MoMo không đủ`
+        : `${dd}: đã tự động góp ${total.toLocaleString('vi-VN').replace(/,/g, '.')}đ vào ${done} quỹ`
+      return log({ ...out, toast }, 'auto_pull_run', { date: due, count: done, total, skipped })
     }
 
     case 'MONEY_OUT':

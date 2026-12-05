@@ -52,3 +52,7 @@ export const UQR = (p) => <S {...p}><rect x="4" y="4" width="6" height="6" rx="1
 export const UList = (p) => <S {...p}><path d="M5.5 12a7 7 0 107-7 7 7 0 00-6 3.4" /><path d="M5 4.5v4h4" /><path d="M12.5 8.5V12l2.5 2" /><path d="M5.8 15.2c-.3-.4-.7-.6-1.2-.6" /></S>
 export const UPay = (p) => <S {...p}><rect x="3.5" y="5.5" width="17" height="12" rx="2" /><path d="M3.5 9.5h17M7 14h4" /><circle cx="17" cy="17" r="3.5" fill="#fff" /><path d="M15.5 17l1 1 2-2" /></S>
 export const UPerk = (p) => <S {...p}><path d="M5 11h14v8.5a1 1 0 01-1 1H6a1 1 0 01-1-1z" /><path d="M4 8h16v3H4zM12 8v12.5M9 4.5c1.2 0 3 1.6 3 3.5M15 4.5c-1.2 0-3 1.6-3 3.5" /><path d="M3 14.5c2 0 4 .8 5 2" /></S>
+
+// Version A utilities
+export const UAuto = (p) => <S {...p}><path d="M4.5 10a7.5 7.5 0 0113.3-3.5L20 9" /><path d="M20 4.5V9h-4.5" /><path d="M19.5 14a7.5 7.5 0 01-13.3 3.5L4 15" /><path d="M4 19.5V15h4.5" /><path d="M13.4 10.2c-.3-.4-.8-.7-1.4-.7-.8 0-1.4.4-1.4 1 0 1.5 2.9.8 2.9 2.2 0 .6-.6 1.1-1.5 1.1-.6 0-1.1-.3-1.4-.7M12 8.3v1.2M12 14.5v1.2" /></S>
+export const UWidget = (p) => <S {...p}><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><rect x="8.5" y="6" width="7" height="4.5" rx="1" /><rect x="8.5" y="12.5" width="3" height="3" rx=".8" /><rect x="12.5" y="12.5" width="3" height="3" rx=".8" /><path d="M10.5 19h3" /></S>

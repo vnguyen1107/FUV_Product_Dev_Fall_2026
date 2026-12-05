@@ -1,0 +1,135 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { useStore } from '../lib/store.jsx'
+import { Header, Field, Chip, Btn, Keypad, applyKey, Toggle } from '../components/ui.jsx'
+import { IClearCircle } from '../components/icons.jsx'
+import { MoneyBadge } from '../components/art.jsx'
+import { digits, vnd, fmtDate } from '../lib/format.js'
+import { FREQS, WEEKDAYS, firstRun, suggestAmount, describe } from '../lib/autopull.js'
+
+// "Tự động góp" setup (version A only). Styled like "Đặt mục tiêu" so it feels native to Quỹ.
+export default function AutoPull({ nav, params }) {
+  const { state, dispatch } = useStore()
+  const q = state.quys.find((x) => x.id === params.id)
+  const cur = q?.autoPull
+  const [amount, setAmount] = useState(cur?.amount || 0)
+  const [freq, setFreq] = useState(cur?.freq || 'monthly')
+  const [day, setDay] = useState(cur?.day || 5)
+  const [untilGoal, setUntilGoal] = useState(cur ? !!cur.untilGoal : true)
+  const [remind, setRemind] = useState(cur ? !!cur.remind : true)
+  const [focus, setFocus] = useState(false)
+  const amountRef = useRef(null)
+  useEffect(() => { dispatch({ type: 'LOG', name: 'auto_pull_open', props: { quyId: params.id, existing: !!cur } }) }, []) // eslint-disable-line
+  useEffect(() => { if (focus) setTimeout(() => amountRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 30) }, [focus])
+  if (!q) return null
+
+  const sched = { amount, freq, day }
+  const sug = suggestAmount(q, sched)
+  const first = firstRun(sched)
+  const pickFreq = (f) => { setFreq(f); setDay(f === 'monthly' ? 5 : 1) }
+  const save = () => {
+    dispatch({ type: 'AUTO_PULL_SAVE', id: q.id, schedule: { amount, freq, day, untilGoal: !!q.goal && untilGoal, remind } })
+    nav.back()
+  }
+
+  return (
+    <div className="page page-goal has-top" onClick={() => setFocus(false)}>
+      <div className={`fixed-top goal-top ${focus ? 'flat' : ''}`}>
+        <Header title="Tự động góp" onBack={nav.back} nav={nav} />
+      </div>
+      <div className="page-scroll">
+        <div className="pad goal-body">
+          <div className="card goal-card ap-intro">
+            <div className="ap-icon" aria-hidden="true">🔁</div>
+            <div className="ap-title">Tự chuyển tiền từ Ví MoMo vào <b>{q.name}</b></div>
+            <div className="muted small">Không cần chia tiền thủ công mỗi lần nhận lương. Bạn có thể tạm dừng hoặc tắt bất cứ lúc nào.</div>
+          </div>
+
+          <div className="card goal-card">
+            <Field label="Số tiền mỗi lần" required focused={focus}
+              onClick={(e) => { e.stopPropagation(); setFocus(true) }}
+              right={focus && amount > 0 && (
+                <button className="clear-btn" onClick={(e) => { e.stopPropagation(); setAmount(0) }} aria-label="Xoá số tiền"><IClearCircle size={24} /></button>
+              )}>
+              <div ref={amountRef} className={`amount-display ${amount ? '' : 'ph'}`} role="textbox" aria-label="Số tiền mỗi lần">
+                {amount ? digits(amount) : '0'}<span className="amount-d">đ</span>
+                {focus && <span className="caret" />}
+              </div>
+            </Field>
+            {sug && (
+              <button className={`ap-suggest ${amount === sug.amount ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); setAmount(sug.amount) }}>
+                💡 Góp <b>{vnd(sug.amount)}</b> × {sug.runs} lần để đủ {vnd(q.goal.amount)} trước {fmtDate(q.goal.due)}
+              </button>
+            )}
+            <div className="chip-wrap mt12">
+              {[200_000, 500_000, 1_000_000].map((v) => (
+                <Chip key={v} on={amount === v} onClick={(e) => { e.stopPropagation(); setAmount(v) }}>{digits(v)}</Chip>
+              ))}
+            </div>
+          </div>
+
+          <div className="card goal-card">
+            <div className="sub-h">Tần suất</div>
+            <div className="chip-wrap">
+              {FREQS.map((f) => <Chip key={f.key} on={freq === f.key} onClick={(e) => { e.stopPropagation(); pickFreq(f.key) }}>{f.label}</Chip>)}
+            </div>
+            <div className="sub-h mt20">{freq === 'monthly' ? 'Ngày chuyển hằng tháng' : 'Thứ trong tuần'}</div>
+            {freq === 'monthly' ? (
+              <div className="ap-days" onClick={(e) => e.stopPropagation()}>
+                {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
+                  <button key={d} className={`ap-day ${day === d ? 'on' : ''}`} onClick={() => setDay(d)}>{d}</button>
+                ))}
+              </div>
+            ) : (
+              <div className="chip-wrap">
+                {WEEKDAYS.map((w, i) => <Chip key={w} on={day === i + 1} onClick={(e) => { e.stopPropagation(); setDay(i + 1) }}>{w}</Chip>)}
+              </div>
+            )}
+            <div className="muted small mt12">Mẹo: chọn ngày ngay sau ngày bạn nhận lương.</div>
+          </div>
+
+          <div className="card goal-card ap-settings" onClick={(e) => e.stopPropagation()}>
+            <div className="ap-row">
+              <MoneyBadge size={22} />
+              <div className="grow"><div className="bold">Nguồn tiền</div><div className="muted small">Ví MoMo · số dư {vnd(state.wallet)}</div></div>
+            </div>
+            {q.goal && (
+              <div className="ap-row">
+                <div className="grow"><div className="bold">Dừng khi đủ mục tiêu</div><div className="muted small">Tự tắt khi quỹ đạt {vnd(q.goal.amount)}</div></div>
+                <Toggle on={untilGoal} onChange={setUntilGoal} label="Dừng khi đủ mục tiêu" />
+              </div>
+            )}
+            <div className="ap-row">
+              <div className="grow"><div className="bold">Nhắc trước 1 ngày</div><div className="muted small">Nhận thông báo trước mỗi lần chuyển</div></div>
+              <Toggle on={remind} onChange={setRemind} label="Nhắc trước 1 ngày" />
+            </div>
+          </div>
+
+          {amount > 0 && (
+            <div className="ap-summary">
+              Mỗi lần <b>{describe(sched).when}</b>, chuyển <b>{vnd(amount)}</b> từ Ví MoMo vào <b>{q.name}</b>.
+              Lần đầu: <b>{fmtDate(first)}</b>. Nếu Ví MoMo không đủ tiền, lần đó sẽ được bỏ qua và bạn sẽ nhận thông báo.
+            </div>
+          )}
+
+          {cur && (
+            <div className="ap-manage" onClick={(e) => e.stopPropagation()}>
+              <Btn kind="outline" onClick={() => { dispatch({ type: 'AUTO_PULL_PAUSE', id: q.id }); nav.back() }}>
+                {cur.active ? 'Tạm dừng' : 'Tiếp tục'}
+              </Btn>
+              <Btn kind="outline" className="ap-off" onClick={() => { dispatch({ type: 'AUTO_PULL_DELETE', id: q.id }); nav.back() }}>Tắt tự động góp</Btn>
+            </div>
+          )}
+          <div style={{ height: 12 }} />
+        </div>
+      </div>
+      <div className="page-footer" onClick={(e) => e.stopPropagation()}>
+        <Btn className="w100" disabled={!amount} onClick={save}>{cur ? 'Lưu thay đổi' : 'Bật tự động góp'}</Btn>
+      </div>
+      {focus && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Keypad onKey={(k) => setAmount((v) => applyKey(v, k))} />
+        </div>
+      )}
+    </div>
+  )
+}

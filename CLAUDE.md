@@ -134,6 +134,20 @@ descriptive (e.g. `gop_rut_sheet.jpg`).
 shows the "chưa có" toast, and the fund chip says "Quỹ chi tiêu" even with a goal (like the real app). Alex's money-out
 flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A only.
 
+**Version A presentation rules (05/12/2026, Liam):** keep version A calm, one idea per block.
+- No demo/test controls on the phone screen. Streak stage pills live in the "⋯" menu of "Theo dõi quỹ" (labelled
+  "Chế độ trình diễn"); widget preview and "Chạy lần tự động góp" live in the demo panel / Tiện ích.
+- Don't repeat information: the balance shows once (balance card). The streak uses the compact `StreakInline` row;
+  the illustrated `StreakCard4x2` is only for the iOS widget preview.
+- Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
+- New A utilities go into Tiện ích with a "MỚI" tag.
+
+**Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),
+store actions AUTO_PULL_SAVE / AUTO_PULL_PAUSE / AUTO_PULL_DELETE / AUTO_PULL_RUN_NEXT. A schedule lives on the Quỹ as
+`q.autoPull`. Runs go through GOP, so they count towards the streak. Skips (with a notice) when the wallet is short;
+optional "Dừng khi đủ mục tiêu". Demo: home "Chạy thử ⏩" or the demo panel runs the next scheduled date.
+Events: `auto_pull_open`, `auto_pull_created/updated/paused/resumed/deleted`, `auto_pull_run`.
+
 **Variants:** the shell is variant `'B'` (today's Quỹ). When adding a new feature, add variant `'A'` and show the
 feature only when `state.variant === 'A'`, so B stays a faithful copy of the real app. Check both.
 

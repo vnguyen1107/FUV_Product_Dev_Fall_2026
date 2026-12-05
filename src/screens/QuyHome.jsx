@@ -4,8 +4,8 @@ import { Header, BottomNav } from '../components/ui.jsx'
 import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
 import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
-import { StreakHomePill } from '../components/StreakWidget.jsx'
 import { MARKS } from '../components/StreakAssets.js'
+import { perMonth } from '../lib/autopull.js'
 import { vnd } from '../lib/format.js'
 
 // "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
@@ -75,65 +75,48 @@ export default function QuyHome({ nav }) {
             const isSaving = !!q.goal
             const goalPct = isSaving ? Math.min(100, Math.round((q.balance / q.goal.amount) * 100)) : 0
             return (
-              <button
-                key={q.id}
-                className={`fund-card fc-v2 ${isSaving ? 'fc-saving' : 'fc-spend'}`}
-                onClick={() => nav.go('quy', { id: q.id })}
-              >
+              <button key={q.id} className="fund-card fc-v3" onClick={() => nav.go('quy', { id: q.id })}>
                 <QuyArt art={q.art} className="fund-card-art" />
                 <div className="fc-veil" />
-                <div className="fc-content">
-                  <div className="fc-top">
-                    <span className={`fc-kind ${isSaving ? 'saving' : 'spend'}`}>
-                      {isSaving ? '🎯 Tiết kiệm' : '💳 Chi tiêu'}
-                    </span>
-                    {isSaving && q.streak ? (
-                      <StreakHomePill streak={q.streak} />
-                    ) : (
-                      q.role && <span className="fc-role">★ {q.role}</span>
-                    )}
-                  </div>
-                  <div className="fc-main">
-                    <div className="fc-left">
-                      <div className="fc-name">{q.name}</div>
-                      <div className="fc-amt">
-                        <MoneyBadge size={19} />
-                        <span className="fc-bal">{vnd(q.balance)}</span>
-                        {isSaving && <span className="fc-goal-of">/ {vnd(q.goal.amount)}</span>}
-                      </div>
+                <div className="fc3-top">
+                  <div className="fc3-name">{q.name}</div>
+                  {q.role && <span className="fc3-role">★ {q.role}</span>}
+                </div>
+                <div className="fc3-bottom">
+                  <div className="fc3-left">
+                    <div className="fc3-amt">
+                      <MoneyBadge size={19} />
+                      <span className="fc3-bal">{vnd(q.balance)}</span>
+                      {isSaving && <span className="fc3-of">/ {vnd(q.goal.amount)}</span>}
                     </div>
-                    {isSaving && <MiniGoalRing pct={goalPct} />}
+                    {!isSaving && <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />}
+                    {q.autoPull?.active && <div className="fc3-auto">🔁 Tự động góp đang bật</div>}
                   </div>
-                  {!isSaving && (
-                    <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />
+                  {isSaving && (
+                    <div className="fc3-right">
+                      <MiniGoalRing pct={goalPct} />
+                      {q.streak && (
+                        <span className="fc3-streak">
+                          <img className="sw-mark-xs" src={q.streak.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
+                          {q.streak.streakCount}
+                        </span>
+                      )}
+                    </div>
                   )}
                 </div>
               </button>
             )
           })}
 
-          {isA && (
-            <button
-              type="button"
-              className="widget-entry-card"
-              onClick={() => {
-                dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'home' } })
-                nav.go('widgets')
-              }}
-            >
-              <img className="widget-entry-ico" src={MARKS.logo} alt="MoMo" />
-              <div className="widget-entry-text">
-                <div className="widget-entry-title">
-                  <span>Xem trước Widget iOS</span>
-                  <span className="widget-entry-badge">
-                    <img className="sw-mark-xs" src={MARKS.flame} alt="" />
-                    4×2 &amp; 2×2
-                  </span>
-                </div>
-                <div className="widget-entry-sub">Giữ chuỗi kỳ ngay trên màn hình chính iPhone</div>
-              </div>
-              <span className="widget-entry-cta">Mở ›</span>
-            </button>
+          {isA && state.quys.some((q) => q.autoPull?.active) && (
+            <div className="auto-summary">
+              <span aria-hidden="true">🔁</span>
+              <span className="grow">
+                Tự động góp <b>{state.quys.filter((q) => q.autoPull?.active).length} quỹ</b> · khoảng{' '}
+                <b>{vnd(state.quys.filter((q) => q.autoPull?.active).reduce((t, q) => t + perMonth(q.autoPull), 0))}</b>/tháng
+              </span>
+              <button className="auto-run" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT' })} title="Trình diễn: chạy lần tự động góp tiếp theo">Chạy thử ⏩</button>
+            </div>
           )}
 
           <button className="promo" onClick={() => nav.go('create')}>

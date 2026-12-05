@@ -282,3 +282,56 @@ export function StreakCard2x2({ q, onClick }) {
     </button>
   )
 }
+
+// Compact in-app version of the streak (version A, QuyDetail → "Theo dõi quỹ").
+// One row: goal ring · streak + this period's progress · one action. The full illustrated
+// StreakCard4x2 stays in the iOS widget preview. Same states and actions as the big card.
+export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
+  const st = q.streak
+  if (!st || !q.goal) return null
+  const stage = st.stage || 'start'
+  const goalPct = Math.min(100, Math.round((q.balance / q.goal.amount) * 100))
+  const paid = Math.min(st.cycleTarget, st.cyclePaid || 0)
+  const left = Math.max(0, st.cycleTarget - paid)
+  const cyclePct = Math.round((paid / Math.max(1, st.cycleTarget)) * 100)
+  const r = 24, c = 2 * Math.PI * r
+  const title = stage === 'freeze' ? `Đã bảo lưu ${st.streakCount} kỳ`
+    : stage === 'win' ? `${st.streakCount} kỳ liên tiếp!`
+      : `${st.streakCount} kỳ liên tiếp`
+  const sub = stage === 'urgent' ? `Kỳ ${st.cycleNumber} · còn 6 giờ, thiếu ${shortK(left || Math.round(st.cycleTarget / 2))}`
+    : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang các kỳ sau`
+      : `Kỳ ${st.cycleNumber} · ${vnd(paid)} / ${shortK(st.cycleTarget)}`
+  return (
+    <div className={`card sinl stage-${stage}`}>
+      <button className="sinl-ring" onClick={onOpenGoal} aria-label={`Mục tiêu ${goalPct}%`}>
+        <svg viewBox="0 0 60 60" width="58" height="58">
+          <circle cx="30" cy="30" r={r} fill="none" stroke="#F0F0F3" strokeWidth="6" />
+          <circle cx="30" cy="30" r={r} fill="none" stroke="#1F7BF2" strokeWidth="6" strokeLinecap="round"
+            strokeDasharray={`${(c * goalPct) / 100} ${c}`} transform="rotate(-90 30 30)" />
+        </svg>
+        <span className="sinl-ring-pct">{goalPct}%</span>
+      </button>
+      <div className="sinl-mid">
+        <div className="sinl-title">
+          <img className="sw-mark-xs" src={stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
+          <span>{title}</span>
+        </div>
+        <div className={`sinl-sub ${stage === 'urgent' ? 'urgent' : ''}`}>{sub}</div>
+        {stage !== 'freeze' && (
+          <div className="sinl-track"><div className={`sinl-fill ${stage === 'win' ? 'win' : ''}`} style={{ width: `${cyclePct}%` }} /></div>
+        )}
+        <div className="sinl-meta">Mục tiêu {shortK(q.goal.amount)} · 🛡 {st.freezeAvailable} lượt Freeze</div>
+      </div>
+      <div className="sinl-cta">
+        {(stage === 'start' || stage === 'mid' || stage === 'urgent') && (
+          <button className="sinl-btn" onClick={() => onContribute(left || st.cycleTarget)}>Góp {shortK(left || st.cycleTarget)}</button>
+        )}
+        {stage === 'urgent' && (
+          <button className="sinl-link" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>Freeze</button>
+        )}
+        {stage === 'win' && <span className="sinl-done">✓ Tròn kỳ</span>}
+        {stage === 'freeze' && <span className="sinl-done ice">Giữ chuỗi</span>}
+      </div>
+    </div>
+  )
+}

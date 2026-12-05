@@ -3,11 +3,12 @@ import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
 import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
-import { StreakCard4x2, StreakStagePills } from '../components/StreakWidget.jsx'
+import { StreakStagePills, StreakInline } from '../components/StreakWidget.jsx'
+import { describe as describeAuto } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
-  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk,
+  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk, UAuto, UWidget,
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
 import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
@@ -40,6 +41,8 @@ export default function QuyDetail({ nav, params }) {
     if (u === 'Đặt mục tiêu') { setSheet(null); return nav.go('goal', { id: q.id }) }
     if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
     if (u === 'Thanh toán, Chuyển tiền' && state.variant === 'A') { return openMoney('out', 'transfer') }
+    if (u === 'Tự động góp') { setSheet(null); return nav.go('autopull', { id: q.id }) }
+    if (u === 'Widget iOS') { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'tienich', quyId: q.id } }); return nav.go('widgets') }
     notYet(dispatch, u)
   }
 
@@ -92,9 +95,20 @@ export default function QuyDetail({ nav, params }) {
                     </>
                   )}
                 </div>
+                {state.variant === 'A' && (
+                  <button className={`auto-row ${q.autoPull ? (q.autoPull.active ? 'on' : 'paused') : ''}`} onClick={() => nav.go('autopull', { id: q.id })}>
+                    <span className="auto-ico" aria-hidden="true">{q.autoPull && !q.autoPull.active ? '⏸' : '🔁'}</span>
+                    <span className="grow">
+                      {!q.autoPull && <><b>Tự động góp</b> · không cần chia tiền mỗi lần nhận lương</>}
+                      {q.autoPull?.active && <><b>Tự động góp {describeAuto(q.autoPull).short}</b><span className="auto-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span></>}
+                      {q.autoPull && !q.autoPull.active && <><b>Tự động góp đang tạm dừng</b>{q.autoPull.doneAt && <span className="auto-next">Đã đủ mục tiêu</span>}</>}
+                    </span>
+                    <IChevron size={18} sw={2.2} />
+                  </button>
+                )}
               </div>
 
-              {!q.goal && !state.dismissed['pin-' + q.id] && (
+              {!q.goal && !state.dismissed['pin-' + q.id] && state.variant !== 'A' && (
                 <div className="card pin-card" onClick={() => setSheet({ kind: 'tienich' })}>
                   <PinArt />
                   <div className="grow">
@@ -110,51 +124,18 @@ export default function QuyDetail({ nav, params }) {
                   <div className="sec-head">
                     <h3>Theo dõi quỹ</h3>
                     {state.variant === 'A' ? (
-                      <span className="streak-sec-tag">Chuỗi kỳ &amp; Tiến độ</span>
+                      <button onClick={() => setSheet({ kind: 'track' })} aria-label="Tuỳ chọn theo dõi quỹ"><IDots size={22} /></button>
                     ) : (
                       <button onClick={() => notYet(dispatch, 'Tuỳ chỉnh theo dõi')} aria-label="Thêm"><IDots size={22} /></button>
                     )}
                   </div>
                   {state.variant === 'A' ? (
-                    <div className="streak-detail-wrap">
-                      <StreakCard4x2
-                        q={q}
-                        surface="inapp"
-                        onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
-                        onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
-                        onCardClick={() => setTab('history')}
-                      />
-                      <StreakStagePills
-                        activeStage={q.streak?.stage || 'start'}
-                        onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })}
-                      />
-                      <div className="streak-detail-tools">
-                        <button
-                          type="button"
-                          className="sdt-btn"
-                          onClick={() => nav.go('goal', { id: q.id })}
-                        >
-                          🎯 Sửa mục tiêu
-                        </button>
-                        <button
-                          type="button"
-                          className={`sdt-btn ${q.streak?.widgetPinned ? 'is-pinned' : ''}`}
-                          onClick={() => dispatch({ type: 'TOGGLE_WIDGET_PIN', id: q.id })}
-                        >
-                          {q.streak?.widgetPinned ? `✓ Ghim ${q.streak.widgetPinned}` : '+ Ghim Widget'}
-                        </button>
-                        <button
-                          type="button"
-                          className="sdt-btn is-primary"
-                          onClick={() => {
-                            dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'detail', quyId: q.id } })
-                            nav.go('widgets')
-                          }}
-                        >
-                          📱 Widget iOS
-                        </button>
-                      </div>
-                    </div>
+                    <StreakInline
+                      q={q}
+                      onOpenGoal={() => nav.go('goal', { id: q.id })}
+                      onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
+                      onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
+                    />
                   ) : (
                     <div className="track-row">
                       <button className="card goal-widget" onClick={() => nav.go('goal', { id: q.id })}>
@@ -216,9 +197,10 @@ export default function QuyDetail({ nav, params }) {
           {[
             ['Nhắc\ngóp quỹ', UReminder], ['Yêu cầu\nrút quỹ', UWithdrawReq], ['Đặt\nmục tiêu', UGoal], ['QR\ngóp quỹ', UQR],
             ['Danh sách\ngóp quỹ', UList], ['Thanh toán,\nChuyển tiền', UPay], ['Đặc\nquyền', UPerk],
-          ].map(([label, Icon]) => (
+            ...(state.variant === 'A' ? [['Tự động\ngóp', UAuto, true], ['Widget\niOS', UWidget, true]] : []),
+          ].map(([label, Icon, isNew]) => (
             <button key={label} className="util" onClick={() => openUtil(label.replace('\n', ' '))}>
-              <Icon size={44} sw={1.5} color="#EA379B" />
+              <span className="util-ico"><Icon size={44} sw={1.5} color="#EA379B" />{isNew && <span className="util-new">MỚI</span>}</span>
               <span>{label}</span>
             </button>
           ))}
@@ -226,6 +208,19 @@ export default function QuyDetail({ nav, params }) {
         <button className="pin-banner" onClick={() => notYet(dispatch, 'Ghim tiện ích')}>
           <PinArt /><span className="grow">Chọn và ghim các tính năng hay dùng để theo dõi nhanh chóng hơn</span><IChevron size={22} />
         </button>
+      </Sheet>
+
+      <Sheet open={sheet?.kind === 'track'} onClose={() => setSheet(null)} title="Theo dõi quỹ" className="sheet-gray">
+        <div className="menu-list">
+          <button onClick={() => { setSheet(null); nav.go('goal', { id: q.id }) }}><span>🎯</span><span className="grow">Sửa mục tiêu</span><IChevron size={18} /></button>
+          <button onClick={() => { setSheet(null); nav.go('autopull', { id: q.id }) }}><span>🔁</span><span className="grow">Tự động góp</span><IChevron size={18} /></button>
+          <button onClick={() => { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'detail', quyId: q.id } }); nav.go('widgets') }}><span>📱</span><span className="grow">Xem Widget iOS</span><IChevron size={18} /></button>
+          <button onClick={() => dispatch({ type: 'TOGGLE_WIDGET_PIN', id: q.id })}><span>📌</span><span className="grow">{q.streak?.widgetPinned ? `Đã ghim Widget ${q.streak.widgetPinned} · bỏ ghim` : 'Ghim Widget lên màn hình chính'}</span></button>
+        </div>
+        <div className="demo-box">
+          <div className="demo-label">Chế độ trình diễn · xem các trạng thái của chuỗi</div>
+          <StreakStagePills activeStage={q.streak?.stage || 'start'} onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })} />
+        </div>
       </Sheet>
 
       <GopRutSheetB q={q} open={sheet?.kind === 'gopB'} onClose={() => setSheet(null)} />
@@ -263,6 +258,8 @@ function ActivityCard({ a, q }) {
     created: 'đã tạo quỹ',
     goal: `đã đặt mục tiêu "${a.text}"`,
     in: `đã góp ${vnd(a.amount)}`,
+    auto_on: `đã bật tự động góp ${vnd(a.amount)} mỗi kỳ`,
+    auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
     freeze: `đã bật Đóng băng nhịp · bảo lưu ${a.streakCount || 0} kỳ${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang các kỳ sau)` : ''}`,
   }[a.kind]

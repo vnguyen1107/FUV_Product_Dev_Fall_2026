@@ -112,3 +112,12 @@ export function BottomNav({ items, active, onPick, center }) {
     </div>
   )
 }
+
+// iOS-style on/off switch.
+export function Toggle({ on, onChange, label }) {
+  return (
+    <button type="button" className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on} aria-label={label}>
+      <span />
+    </button>
+  )
+}
