@@ -50,7 +50,21 @@ Anything else the real app has (Chuyển tiền, QR, Cài đặt, Đặc quyền
 
 ## Running a test session
 
-1. In the demo panel, type the tester's ID (P01, P02, …) and press **Bắt đầu phiên mới**.
+### Option A: Automated 7-Day A/B Simulation + Auto-Saved CSV (Recommended)
+Run the zero-dependency local/server script from the repo root:
+
+```bash
+PORT=8080 node server/telemetry-server.mjs
+```
+
+Then open one of the counterbalanced fullscreen test links:
+- **Stock MoMo (B) → MVP (A):** `http://localhost:8080/?variant=B&sim=1&fullscreen=1&reset=1`
+- **MVP (A) → Stock MoMo (B):** `http://localhost:8080/?variant=A&sim=1&fullscreen=1&reset=1`
+
+Every session (including mid-run drop-offs) auto-saves to `data/sessions-summary.csv` and can be downloaded anytime at `http://localhost:8080/api/export.csv`. Showcase builds (`prototype-mvp.html` and `prototype-momo-goc.html`) stay 100% pure MoMo when `?sim=1` is omitted. See `server/README.md` for hosting and Google Sheets fallback options.
+
+### Option B: Manual Demo Panel (Offline)
+1. Open `prototype.html`, type the tester's ID (P01, P02, …) in the demo panel, and press **Bắt đầu phiên mới**.
 2. Give the tasks. The event log records every screen and action with the tester ID and session.
 3. After the last tester, press **Tải CSV**. On a phone (no panel), add `?reset` to the link to start over.
 

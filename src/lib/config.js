@@ -2,7 +2,7 @@
 // Everything is simulated in the browser: no real account, no real money.
 
 // Name shown in the activity feed and avatars. Use a neutral demo name, not a tester's real name.
-export const USER = { name: 'Minh Anh', initials: 'MA' }
+export const USER = { name: 'Minh Anh', legalName: 'NGUYỄN MINH ANH', initials: 'MA' }
 
 // Simulated MoMo wallet balance that "Góp quỹ" takes money from.
 export const START_WALLET = 5_000_000

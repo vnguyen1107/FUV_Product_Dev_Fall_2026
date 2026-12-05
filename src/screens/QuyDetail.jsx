@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
 import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
+import { LegalReceipt } from '../components/LegalReceipt.jsx'
 import { StreakCard4x2, StreakStagePills } from '../components/StreakWidget.jsx'
 import { shortK } from '../components/StreakAssets.js'
 import {
@@ -10,7 +11,7 @@ import {
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
 import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
-import { SPEND_SUGGESTIONS, TRANSFER_NOTES } from '../lib/config.js'
+import { USER, SPEND_SUGGESTIONS, TRANSFER_NOTES } from '../lib/config.js'
 
 const DESTS = [
   { key: 'wallet', label: 'Ví MoMo', title: 'Rút về Ví MoMo', cta: 'Rút về Ví MoMo' },
@@ -313,8 +314,9 @@ function HistoryTab({ q, nav }) {
 }
 
 // Unified Money In / Money Out sheet.
-// In Variant A, Money Out shows the live 3-segment BudgetBar and an in-place <20% LowBalanceConfirm step.
-// In Variant B, Money Out works identically with plain numbers only (faithful MoMo control).
+// In Variant A: Money Out shows the live 3-segment BudgetBar, an in-place <20% LowBalanceConfirm step,
+// and a Clean Legal-Name Merchant Receipt after `Chuyển trả`.
+// Also logs objective action completion time and pre-submit amount self-corrections.
 function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
@@ -322,8 +324,12 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   const [dest, setDest] = useState(initialDest) // 'wallet' | 'bank' | 'transfer'
   const [note, setNote] = useState(TRANSFER_NOTES[0])
   const [amt, setAmt] = useState(0)
-  const [step, setStep] = useState('edit') // 'edit' | 'confirm'
+  const [step, setStep] = useState('edit') // 'edit' | 'confirm' | 'receipt'
+  const [receipt, setReceipt] = useState(null)
   const inlineLogged = useRef(false)
+  const openedAtRef = useRef(0)
+  const peakAmtRef = useRef(0)
+  const cancelledAtAlertRef = useRef(false)
 
   useEffect(() => {
     if (open) {
@@ -332,9 +338,17 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
       setNote(TRANSFER_NOTES[0])
       setAmt(0)
       setStep('edit')
+      setReceipt(null)
       inlineLogged.current = false
+      openedAtRef.current = Date.now()
+      peakAmtRef.current = 0
+      cancelledAtAlertRef.current = false
     }
   }, [open, initialMode, initialDest])
+
+  useEffect(() => {
+    if (amt > peakAmtRef.current) peakAmtRef.current = amt
+  }, [amt])
 
   const metrics = calcBudgetMetrics(q.balance, q.refBalance, amt)
 
@@ -352,8 +366,57 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   const max = mode === 'gop' ? state.wallet : q.balance
   const destMeta = DESTS.find((d) => d.key === dest) || DESTS[0]
 
-  const executeOut = () => {
-    dispatch({ type: 'MONEY_OUT', id: q.id, amount: amt, dest, note: dest === 'transfer' ? note : '' })
+  const logActionComplete = (kind) => {
+    const durationMs = openedAtRef.current ? Math.max(0, Date.now() - openedAtRef.current) : 0
+    dispatch({
+      type: 'LOG',
+      name: 'action_completed',
+      props: { kind, dest: kind === 'gop' ? 'wallet' : dest, quyId: q.id, amount: amt, durationMs },
+    })
+  }
+
+  const handleClose = () => {
+    if (cancelledAtAlertRef.current && state.sim?.active && state.sim.day === 4 && !state.sim.flashSaleOutcome) {
+      dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'cancelled_at_alert' })
+    }
+    onClose()
+  }
+
+  const executeOut = (afterAlert = false) => {
+    if (peakAmtRef.current > amt && amt > 0) {
+      dispatch({
+        type: 'LOG',
+        name: 'amount_adjusted_before_submit',
+        props: { quyId: q.id, peakAmt: peakAmtRef.current, finalAmt: amt },
+      })
+    }
+    const showReceipt = isA && dest === 'transfer'
+    dispatch({
+      type: 'MONEY_OUT',
+      id: q.id,
+      amount: amt,
+      dest,
+      note: dest === 'transfer' ? note : '',
+      afterAlert,
+      silentToast: showReceipt,
+    })
+    logActionComplete('money_out')
+    if (showReceipt) {
+      const now = new Date()
+      const txCode = 'MM' + String(now.getTime()).slice(-8)
+      const timeText = `${now.toTimeString().slice(0, 5)} · ${fmtDate(now.toISOString().slice(0, 10))}`
+      setReceipt({
+        amount: amt,
+        legalName: USER.legalName || USER.name.toUpperCase(),
+        fundName: q.name,
+        note,
+        txCode,
+        timeText,
+      })
+      dispatch({ type: 'LOG', name: 'receipt_viewed', props: { quyId: q.id, amount: amt } })
+      setStep('receipt')
+      return
+    }
     onClose()
   }
 
@@ -361,6 +424,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     if (!amt || amt > max) return
     if (mode === 'gop') {
       dispatch({ type: 'GOP', id: q.id, amount: amt })
+      logActionComplete('gop')
       return onClose()
     }
     if (isA && metrics.isLowAfter) {
@@ -372,10 +436,11 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
       setStep('confirm')
       return
     }
-    executeOut()
+    executeOut(false)
   }
 
   const handleEditBack = () => {
+    cancelledAtAlertRef.current = true
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_cancelled',
@@ -385,25 +450,34 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   }
 
   const handleProceed = () => {
+    cancelledAtAlertRef.current = false
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_proceeded',
       props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct },
     })
-    executeOut()
+    executeOut(true)
   }
 
-  const sheetTitle = step === 'confirm'
-    ? 'Cảnh báo số dư thấp'
-    : mode === 'gop'
-      ? (isA ? 'Góp quỹ' : 'Góp/Rút quỹ')
-      : 'Rút / Chuyển tiền'
+  const sheetTitle = step === 'receipt'
+    ? 'Biên lai giao dịch'
+    : step === 'confirm'
+      ? 'Cảnh báo số dư thấp'
+      : mode === 'gop'
+        ? (isA ? 'Góp quỹ' : 'Góp/Rút quỹ')
+        : 'Rút / Chuyển tiền'
 
   const proceedVerb = dest === 'transfer' ? 'Vẫn chuyển' : 'Vẫn rút'
 
   return (
-    <Sheet open={open} onClose={onClose} title={sheetTitle} className="sheet-gray">
-      {step === 'confirm' ? (
+    <Sheet open={open} onClose={handleClose} title={sheetTitle} className="sheet-gray">
+      {step === 'receipt' ? (
+        <LegalReceipt
+          receipt={receipt}
+          onDone={onClose}
+          onTogglePrivacy={(hidden) => dispatch({ type: 'LOG', name: 'receipt_privacy_toggle', props: { hidden } })}
+        />
+      ) : step === 'confirm' ? (
         <LowBalanceConfirm
           balance={q.balance}
           refBalance={q.refBalance}
@@ -493,16 +567,27 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   )
 }
 // Version B (MoMo gốc): the Góp/Rút sheet exactly as in the 2 Dec shell (Góp quỹ / Rút quỹ to the wallet only).
-// NOTE: no screenshot of the real Góp/Rút screen yet, so this layout is still a guess. Replace it once someone
-// screenshots the real flow. Version A uses GopRutSheet above (Alex's money-out flow).
 function GopRutSheetB({ q, open, onClose }) {
   const { state, dispatch } = useStore()
   const [mode, setMode] = useState('gop')
   const [amt, setAmt] = useState(0)
-  useEffect(() => { if (open) { setMode('gop'); setAmt(0) } }, [open])
+  const openedAtRef = useRef(0)
+  useEffect(() => {
+    if (open) {
+      setMode('gop')
+      setAmt(0)
+      openedAtRef.current = Date.now()
+    }
+  }, [open])
   const max = mode === 'gop' ? state.wallet : q.balance
   const submit = () => {
+    const durationMs = openedAtRef.current ? Math.max(0, Date.now() - openedAtRef.current) : 0
     dispatch(mode === 'gop' ? { type: 'GOP', id: q.id, amount: amt } : { type: 'RUT', id: q.id, amount: amt, dest: 'wallet' })
+    dispatch({
+      type: 'LOG',
+      name: 'action_completed',
+      props: { kind: mode === 'gop' ? 'gop' : 'money_out', dest: 'wallet', quyId: q.id, amount: amt, durationMs },
+    })
     onClose()
   }
   return (

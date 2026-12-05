@@ -1,22 +1,21 @@
-import React, { createContext, useContext, useEffect, useReducer } from 'react'
+import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
+import { SIM_START_WALLET, SIM_CYCLE_TARGET, getSimScript, scriptForVariant } from './sim.js'
+import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
 // ---------------------------------------------------------------------------
 // App state for the MoMo-look prototype. Everything is simulated locally.
-// `variant`: 'A' = MVP with BudgetGuard + Cycle Streak & iOS Widget Preview;
+// `variant`: 'A' = MVP with BudgetGuard + Clean Receipt + Cycle Streak & iOS Widget Preview;
 //            'B' = today's Quỹ (faithful control in A/B user tests).
 // `refBalance`: cycle high-water mark so 20% threshold stays anchored across
 //            multiple sequential withdrawals.
-// `events`: analytics log for user tests (CSV export in the demo panel).
+// `sim`: opt-in 7-day tight-budget A/B testing simulation (?sim=1).
+// `events`: per-session analytics log auto-flushed on updates & page exit.
 // ---------------------------------------------------------------------------
 
-// Set at build time (vite.config.js): '' = switchable build, 'A' = MVP build, 'B' = MoMo gốc build.
-// Locked builds keep their own storage so both files can be open in one browser without mixing data.
 export const LOCKED_VARIANT = typeof __LOCK_VARIANT__ !== 'undefined' ? __LOCK_VARIANT__ : ''
 const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '')
 const pickVariant = (v) => LOCKED_VARIANT || (v === 'B' ? 'B' : 'A')
-// Fund-type chip. The real app shows "Quỹ chi tiêu" even when a goal is set (screenshot quy_interface_2),
-// so "Quỹ tiết kiệm" is a version A label only.
 const categoryFor = (variant, goal, current) => (variant === 'A' && goal ? 'Quỹ tiết kiệm' : (current && current !== 'Quỹ tiết kiệm' ? current : 'Quỹ chi tiêu'))
 export const uid = () => Math.random().toString(36).slice(2, 9)
 const nowISO = () => new Date().toISOString()
@@ -51,34 +50,89 @@ function hydrateStreak(q, variant) {
   }
 }
 
-function seedQuy(q, variant) {
+function seedQuy(q, variant, simActive = false, scriptId = 'S1') {
   const created = new Date(Date.now() - (q.daysAgo || 0) * 86_400_000).toISOString()
   const id = uid()
-  const bal = q.balance || 0
+  let name = q.name
+  let bal = q.balance || 0
+  let goal = q.goal || null
+  let streakSeed = q.streak
+  let isSimGoal = false
+
+  // In 7-day simulation mode, both Quỹ start at 0đ so testers allocate their 1,000,000đ weekly salary on Day 1.
+  if (simActive) {
+    bal = 0
+    if (q.name.includes('Đà Lạt')) {
+      const sc = getSimScript(scriptId)
+      isSimGoal = true
+      name = sc.goalFundName
+      goal = { name: sc.goalName, emoji: sc.goalEmoji, amount: sc.goalAmount, due: '2027-01-15' }
+      if (variant === 'A') {
+        streakSeed = {
+          ...(q.streak || {}),
+          streakCount: 6,
+          baseStreak: 6,
+          cycleNumber: 7,
+          cycleTarget: SIM_CYCLE_TARGET,
+          cyclePaid: 0,
+          baseBalance: 0,
+          freezeAvailable: 1,
+          stage: 'start',
+          theme: sc.goalTheme || 'dalat',
+          widgetPinned: '4x2',
+        }
+      }
+    }
+  }
+
   const base = {
-    id, name: q.name, desc: q.desc || '', type: q.type, art: q.art,
-    balance: bal, refBalance: bal, goal: q.goal || null,
-    category: categoryFor(variant, q.goal, q.category),
+    id, name, desc: q.desc || '', type: q.type, art: q.art,
+    balance: bal, refBalance: bal, goal, isSimGoal,
+    category: categoryFor(variant, goal, q.category),
     members: q.members || [USER], role: 'Chủ quỹ', createdAt: created,
     tx: bal ? [{ id: uid(), at: created, kind: 'in', amount: bal, note: 'Góp quỹ', by: USER.name }] : [],
     activity: [{ id: uid(), at: created, kind: 'created', by: USER.name, likes: 0, liked: false }],
   }
-  if (variant === 'A' && q.goal) {
-    base.streak = hydrateStreak({ ...base, streak: q.streak }, 'A')
+  if (variant === 'A' && goal) {
+    base.streak = hydrateStreak({ ...base, streak: streakSeed }, 'A')
   }
   return base
 }
 
-export function seed(v = 'A') {
+function emptySim(active = false, scriptId = 'S1', runOrder = 1) {
+  return {
+    active,
+    started: false,
+    scriptId: scriptId === 'S2' ? 'S2' : 'S1',
+    runOrder: runOrder || 1,
+    day: 1,
+    cardOpen: false,
+    completed: false,
+    choices: {},
+    day1Alloc: null,
+    lastBackout: null,
+    flashSaleOutcome: '',
+  }
+}
+
+export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
   const variant = pickVariant(v)
-  const src = variant === 'A' ? SEED_QUYS_A : SEED_QUYS
+  const scriptId = scriptForVariant(variant)
+  const rawSrc = variant === 'A' ? SEED_QUYS_A : SEED_QUYS
+  // In 7-day simulation mode, strictly keep 2 Quỹ: 1 Spending + 1 Savings Goal
+  const src = simActive
+    ? rawSrc.filter((q) => !q.goal || q.name.includes('Đà Lạt'))
+    : rawSrc
+  const now = nowISO()
   return {
     variant,
     participant: '',
     session: uid(),
-    wallet: START_WALLET,
-    quys: src.map((q) => seedQuy(q, variant)),
-    dismissed: {}, // banners the user closed, by key
+    sessionStartedAt: now,
+    wallet: simActive ? SIM_START_WALLET : START_WALLET,
+    quys: src.map((q) => seedQuy(q, variant, simActive, scriptId)),
+    sim: emptySim(simActive, scriptId, runOrder),
+    dismissed: {},
     starred: false,
     toast: null,
     events: [],
@@ -102,7 +156,15 @@ function load() {
         }
         return next
       })
-      return { ...seed(variant), ...parsed, variant, quys, toast: null }
+      return {
+        ...seed(variant),
+        ...parsed,
+        variant,
+        quys,
+        sim: { ...emptySim(false), ...(parsed.sim || {}) },
+        sessionStartedAt: parsed.sessionStartedAt || nowISO(),
+        toast: null,
+      }
     }
   } catch { /* storage unavailable */ }
   return seed(LOCKED_VARIANT || 'A')
@@ -110,7 +172,18 @@ function load() {
 
 const log = (s, name, props = {}) => ({
   ...s,
-  events: [...s.events, { t: nowISO(), pid: s.participant || '', session: s.session, variant: s.variant, name, ...props }],
+  events: [
+    ...s.events,
+    {
+      t: nowISO(),
+      pid: s.participant || '',
+      session: s.session,
+      variant: s.variant,
+      ...(s.sim?.active ? { simDay: s.sim.day } : {}),
+      name,
+      ...props,
+    },
+  ],
 })
 
 const mapQuy = (s, id, fn) => ({ ...s, quys: s.quys.map((q) => (q.id === id ? fn(q) : q)) })
@@ -122,15 +195,171 @@ const OUT_LABELS = {
   transfer: { tx: 'Chuyển tiền từ quỹ', act: 'đã chuyển tiền', toast: 'Chuyển tiền thành công' },
 }
 
+function finalizeCurrentSession(s) {
+  if (!s || !s.session) return
+  const status = s.sim?.completed ? 'completed' : 'abandoned'
+  const summary = buildSessionSummary(s, status)
+  if (summary.eventCount > 0 || summary.simMode) {
+    flushSessionSnapshot(summary, { beacon: true })
+  }
+}
+
 function reducer(s, a) {
   switch (a.type) {
-    case 'RESET': // new session; tester ID, variant, and event log survive
-      return log({ ...seed(s.variant), participant: s.participant, events: s.events }, 'session_start')
+    case 'RESET': {
+      finalizeCurrentSession(s)
+      const simActive = a.simActive !== undefined ? a.simActive : !!s.sim?.active
+      const scriptId = scriptForVariant(s.variant)
+      const runOrder = a.runOrder || 1
+      const next = {
+        ...seed(s.variant, { simActive, runOrder }),
+        participant: a.clearPid ? '' : s.participant,
+        events: s.events,
+      }
+      return log(next, 'session_start', { simMode: simActive, scriptId, runOrder })
+    }
     case 'SET_VARIANT': {
       const v = pickVariant(a.variant)
       if (v === s.variant) return s
-      return log({ ...seed(v), participant: s.participant, events: s.events }, 'variant_switch', { to: v })
+      finalizeCurrentSession(s)
+      const simActive = !!s.sim?.active
+      const scriptId = scriptForVariant(v)
+      const runOrder = s.sim?.runOrder || 1
+      const next = { ...seed(v, { simActive, runOrder }), participant: s.participant, events: s.events }
+      return log(next, 'variant_switch', { to: v, simMode: simActive, scriptId, runOrder })
     }
+    case 'SIM_TOGGLE_MODE': {
+      const nextActive = a.active !== undefined ? !!a.active : !s.sim?.active
+      finalizeCurrentSession(s)
+      const scriptId = scriptForVariant(s.variant)
+      const next = { ...seed(s.variant, { simActive: nextActive, runOrder: 1 }), participant: s.participant, events: s.events }
+      return log(next, 'session_start', { simMode: nextActive, scriptId, runOrder: 1 })
+    }
+    case 'SIM_BEGIN': {
+      const pid = a.pid !== undefined ? a.pid : (s.participant || '')
+      const scriptId = scriptForVariant(s.variant)
+      const runOrder = s.sim?.runOrder || 1
+      const base = scriptId !== s.sim?.scriptId
+        ? { ...seed(s.variant, { simActive: true, runOrder }), events: s.events }
+        : s
+      const next = {
+        ...base,
+        participant: pid,
+        sessionStartedAt: nowISO(),
+        sim: {
+          ...base.sim,
+          active: true,
+          started: true,
+          scriptId,
+          runOrder,
+          day: 1,
+          cardOpen: true,
+          completed: false,
+          choices: {},
+          flashSaleOutcome: '',
+        },
+      }
+      return log(next, 'sim_start', { scriptId, runOrder })
+    }
+    case 'SIM_START_NEXT_RUN': {
+      finalizeCurrentSession(s)
+      const nextVariant = pickVariant(s.variant === 'A' ? 'B' : 'A')
+      const nextScript = scriptForVariant(nextVariant)
+      const nextRunOrder = (s.sim?.runOrder || 1) + 1
+      const fresh = seed(nextVariant, { simActive: true, runOrder: nextRunOrder })
+      const next = {
+        ...fresh,
+        participant: s.participant,
+        events: s.events,
+        sim: {
+          ...fresh.sim,
+          started: true,
+          cardOpen: true,
+        },
+      }
+      return log(next, 'sim_start', { scriptId: nextScript, runOrder: nextRunOrder, pairedFrom: s.variant })
+    }
+    case 'SIM_RECORD_BACKOUT': {
+      if (!s.sim?.active) return s
+      return {
+        ...s,
+        sim: {
+          ...s.sim,
+          lastBackout: {
+            day: a.day,
+            rank: a.rank || 0,
+            amount: a.amount || 0,
+            afterAlert: !!a.afterAlert,
+          },
+        },
+      }
+    }
+    case 'SIM_TOGGLE_CARD': {
+      const open = a.open !== undefined ? !!a.open : !s.sim?.cardOpen
+      return { ...s, sim: { ...s.sim, cardOpen: open } }
+    }
+    case 'SIM_FLASH_OUTCOME': {
+      if (!s.sim?.active || s.sim.flashSaleOutcome) return s
+      let next = log({ ...s, sim: { ...s.sim, flashSaleOutcome: a.outcome } }, 'flash_sale_outcome', { outcome: a.outcome })
+      if (a.advance) {
+        const nextDay = Math.min(7, (next.sim.day || 4) + 1)
+        next = { ...next, sim: { ...next.sim, day: nextDay, cardOpen: true, lastBackout: null } }
+        next = log(next, 'sim_day_start', { day: nextDay, scriptId: next.sim.scriptId })
+      }
+      return next
+    }
+    case 'SIM_COMPLETE_DAY':
+    case 'SIM_NEXT_DAY': {
+      if (!s.sim?.active) return s
+      const cur = a.day || s.sim.day || 1
+      let next = s
+
+      if (a.choice) {
+        const nextChoices = { ...(next.sim.choices || {}), [cur]: a.choice }
+        next = { ...next, sim: { ...next.sim, choices: nextChoices } }
+        next = log(next, 'sim_choice_selected', {
+          day: cur,
+          rank: a.choice.rank,
+          tier: a.choice.tier,
+          amount: a.choice.amount,
+          label: a.choice.label,
+        })
+        const prev = s.sim.lastBackout
+        if (prev && prev.day === cur && a.choice.amount < prev.amount) {
+          next = log(next, 'choice_downgraded', {
+            day: cur,
+            fromAmount: prev.amount,
+            toAmount: a.choice.amount,
+            fromRank: prev.rank,
+            toRank: a.choice.rank,
+            afterAlert: !!prev.afterAlert,
+          })
+        }
+      }
+
+      if (cur >= 7) {
+        next = { ...next, sim: { ...next.sim, completed: true, cardOpen: false, lastBackout: null } }
+        return log(next, 'sim_completed', { day: 7, scriptId: next.sim.scriptId, runOrder: next.sim.runOrder })
+      }
+
+      const nextDay = cur + 1
+      let quys = next.quys
+      if (nextDay === 7 && next.variant === 'A') {
+        quys = next.quys.map((q) => {
+          if (!q.goal || !q.isSimGoal) return q
+          const st = hydrateStreak(q, 'A')
+          if (st.stage === 'win' || st.stage === 'freeze') return q
+          return { ...q, streak: { ...st, stage: 'urgent' } }
+        })
+      }
+      next = {
+        ...next,
+        quys,
+        sim: { ...next.sim, day: nextDay, cardOpen: true, lastBackout: null },
+      }
+      return log(next, 'sim_day_start', { day: nextDay, scriptId: next.sim.scriptId })
+    }
+
     case 'PARTICIPANT':
       return { ...s, participant: a.id }
     case 'CLEAR_LOG':
@@ -199,9 +428,23 @@ function reducer(s, a) {
           activity: [act('in', { amount: a.amount }), ...q.activity],
         }
       })
-      let out = log({ ...next, wallet: s.wallet - a.amount, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount })
+      const nextWallet = s.wallet - a.amount
+      let out = log({ ...next, wallet: nextWallet, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount })
       if (a.source === 'streak' || a.source === 'widget') {
         out = log(out, 'streak_quick_contribute', { quyId: a.id, amount: a.amount, source: a.source })
+      }
+      // Day 1 auto-advance: once all 1,000,000đ salary is moved from Ví MoMo into the 2 Quỹ, move straight to Day 2
+      if (out.sim?.active && out.sim.started && !out.sim.completed && out.sim.day === 1 && nextWallet === 0) {
+        const spendQ = out.quys.find((q) => !q.goal) || out.quys[0]
+        const saveQ = out.quys.find((q) => q.goal && q.isSimGoal) || out.quys.find((q) => q.goal)
+        const alloc = { spending: spendQ?.balance || 0, saving: saveQ?.balance || 0 }
+        out = {
+          ...out,
+          toast: 'Đã chia xong lương tuần! Sang Ngày 2 ›',
+          sim: { ...out.sim, day1Alloc: alloc, day: 2, cardOpen: true },
+        }
+        out = log(out, 'day1_allocated', alloc)
+        out = log(out, 'sim_day_start', { day: 2, scriptId: out.sim.scriptId })
       }
       return out
     }
@@ -322,10 +565,14 @@ function reducer(s, a) {
       const nextWallet = dest === 'wallet' ? s.wallet + a.amount : s.wallet
       const ref = Math.max(q0.refBalance || q0.balance, q0.balance, 1)
       const remainPct = Math.round(((q0.balance - a.amount) / ref) * 100)
+      let nextSim = s.sim
+      if (s.sim?.active && s.sim.day === 4 && !s.sim.flashSaleOutcome) {
+        nextSim = { ...s.sim, flashSaleOutcome: a.afterAlert ? 'bought_after_alert' : 'bought_no_alert' }
+      }
       return log(
-        { ...next, wallet: nextWallet, toast: meta.toast },
+        { ...next, sim: nextSim, wallet: nextWallet, toast: a.silentToast ? null : meta.toast },
         'money_out',
-        { quyId: a.id, amount: a.amount, dest, note: a.note || '', remainPct },
+        { quyId: a.id, isGoalFund: !!q0.goal, amount: a.amount, dest, note: a.note || '', remainPct },
       )
     }
 
@@ -346,13 +593,26 @@ function initState() {
   const qs = new URLSearchParams(location.search)
   const vParam = qs.get('variant')?.toUpperCase()
   const pidParam = qs.get('pid')?.trim()
+  const simParam = qs.get('sim') === '1'
+  const runParam = Math.max(1, Number(qs.get('run') || 1) || 1)
   const shouldReset = qs.has('reset')
 
-  let st = shouldReset ? seed(vParam === 'B' ? 'B' : 'A') : load()
+  let st = shouldReset || simParam
+    ? seed(vParam === 'B' ? 'B' : 'A', { simActive: simParam, runOrder: runParam })
+    : load()
   if (!LOCKED_VARIANT && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
-    st = { ...seed(vParam), participant: st.participant, events: st.events }
+    st = {
+      ...seed(vParam, { simActive: simParam || !!st.sim?.active, runOrder: runParam }),
+      participant: st.participant,
+      events: st.events,
+    }
   }
   if (pidParam) st = { ...st, participant: pidParam }
+
+  // Record session_start on fresh boot
+  if (st.events.filter((e) => e.session === st.session).length === 0) {
+    st = log(st, 'session_start', { simMode: !!st.sim?.active, scriptId: st.sim?.scriptId || 'S1', runOrder: st.sim?.runOrder || 1 })
+  }
 
   if (shouldReset && typeof history !== 'undefined' && history.replaceState) {
     qs.delete('reset')
@@ -364,21 +624,58 @@ function initState() {
 
 export function StoreProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, initState)
+  const latestStateRef = useRef(state)
+  latestStateRef.current = state
+
   useEffect(() => {
     try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* ignore */ }
   }, [state])
+
+  // Debounced live session snapshot flush (captures partial sessions even if cut midway)
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const summary = buildSessionSummary(latestStateRef.current)
+      if (summary.eventCount > 0 || summary.simMode) {
+        flushSessionSnapshot(summary, { beacon: false })
+      }
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [state.events.length, state.sim?.day, state.sim?.completed, state.sim?.choices, state.participant])
+
+  // Guaranteed flush on tab close / phone screen lock / page navigation (partial session recovery)
+  useEffect(() => {
+    const onExit = () => {
+      const s = latestStateRef.current
+      const status = s.sim?.completed ? 'completed' : 'abandoned'
+      const summary = buildSessionSummary(s, status)
+      if (summary.eventCount > 0 || summary.simMode) {
+        flushSessionSnapshot(summary, { beacon: true })
+      }
+    }
+    const onVisChange = () => {
+      if (document.visibilityState === 'hidden') onExit()
+    }
+    window.addEventListener('pagehide', onExit)
+    window.addEventListener('beforeunload', onExit)
+    document.addEventListener('visibilitychange', onVisChange)
+    return () => {
+      window.removeEventListener('pagehide', onExit)
+      window.removeEventListener('beforeunload', onExit)
+      document.removeEventListener('visibilitychange', onVisChange)
+    }
+  }, [])
+
   useEffect(() => {
     if (!state.toast) return
     const t = setTimeout(() => dispatch({ type: 'TOAST', text: null }), 2200)
     return () => clearTimeout(t)
   }, [state.toast])
+
   return <Ctx.Provider value={{ state, dispatch }}>{children}</Ctx.Provider>
 }
 
 export const useStore = () => useContext(Ctx)
 
-// Things the real app has but this prototype doesn't simulate yet:
-// show a toast and log what the tester tried to open.
 export const notYet = (dispatch, feature) => {
   dispatch({ type: 'LOG', name: 'tap_not_simulated', props: { feature } })
   dispatch({ type: 'TOAST', text: `${feature}: chưa có trong bản mẫu` })

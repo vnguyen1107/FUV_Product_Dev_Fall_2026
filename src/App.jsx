@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { StoreProvider, useStore, LOCKED_VARIANT } from './lib/store.jsx'
 import { Toast } from './components/ui.jsx'
-import { nowTime } from './lib/format.js'
+import { SimOverlay } from './components/SimOverlay.jsx'
+import { buildSessionSummary, loadLocalSessions, flushSessionSnapshot, resolveTelemetryEndpoint } from './lib/tracker.js'
+import { nowTime, vnd } from './lib/format.js'
 import QuyHome from './screens/QuyHome.jsx'
 import CreateQuy from './screens/CreateQuy.jsx'
 import QuyDetail from './screens/QuyDetail.jsx'
@@ -10,11 +12,9 @@ import IOSWidgetPreview from './components/IOSWidgetPreview.jsx'
 
 const SCREENS = { home: QuyHome, create: CreateQuy, quy: QuyDetail, goal: SetGoal, widgets: IOSWidgetPreview }
 
-// On a real phone (narrow screen) the prototype fills the screen with no frame and no demo panel,
-// so testers see something that feels like the app. On a computer it sits in a phone frame.
 const isPhone = () => window.matchMedia('(max-width: 520px)').matches
 
-function Phone({ framed, resetKey, widgetJumpKey }) {
+function Phone({ framed, resetKey, widgetJumpKey, onResetNav }) {
   const { state, dispatch } = useStore()
   const [stack, setStack] = useState([{ name: 'home', params: {} }])
   useEffect(() => setStack([{ name: 'home', params: {} }]), [resetKey])
@@ -34,12 +34,24 @@ function Phone({ framed, resetKey, widgetJumpKey }) {
   useEffect(() => { dispatch({ type: 'LOG', name: 'screen_view', props: { screen: top.name } }) }, [top.name, stack.length]) // eslint-disable-line
   const Screen = SCREENS[top.name] || QuyHome
   const isDarkStatus = top.name === 'widgets'
+  const simTopActive = !!(state.sim?.active && state.sim?.started && !state.sim?.completed)
+
   return (
-    <div className={`phone ${framed ? 'framed' : 'bare'}`}>
+    <div className={`phone ${framed ? 'framed' : 'bare'} ${simTopActive ? 'has-sim-bar' : ''}`}>
       {framed && <StatusBar light={isDarkStatus} />}
       <div className="screen" key={stack.length + top.name + JSON.stringify(top.params)}>
         <Screen nav={nav} params={top.params} />
       </div>
+      <SimOverlay
+        onFinishSim={() => {
+          const summary = buildSessionSummary(state, 'completed')
+          flushSessionSnapshot(summary, { beacon: false })
+        }}
+        onNextRun={() => {
+          setStack([{ name: 'home', params: {} }])
+          onResetNav?.()
+        }}
+      />
       <Toast />
       {framed && <div className={`home-indicator ${isDarkStatus ? 'light' : ''}`} />}
     </div>
@@ -61,8 +73,12 @@ function StatusBar({ light = false }) {
   )
 }
 
-function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
+function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onToggleFullscreen }) {
   const { state, dispatch } = useStore()
+  const summary = buildSessionSummary(state)
+  const localSessions = loadLocalSessions()
+  const endpoint = resolveTelemetryEndpoint()
+
   const exportCsv = () => {
     const keys = Array.from(new Set(state.events.flatMap((e) => Object.keys(e))))
     const rows = [keys.join(','), ...state.events.map((e) => keys.map((k) => JSON.stringify(e[k] ?? '')).join(','))]
@@ -71,6 +87,15 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
     a.download = `quy-momo-ui-events-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.csv`
     a.click()
   }
+
+  const exportSessionsJson = () => {
+    const all = loadLocalSessions()
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }))
+    a.download = `quy-momo-sessions-${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.json`
+    a.click()
+  }
+
   return (
     <div className="panel">
       <div className="dim tiny">Fulbright × MoMo · Final Project</div>
@@ -95,27 +120,49 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
       </div>
       <div className="dim tiny mt8">
         {state.variant === 'A'
-          ? 'Có thanh ngân sách + cảnh báo <20%, Chuỗi kỳ giữ nhịp & Xem trước Widget iOS (4×2, 2×2).'
+          ? 'Có thanh ngân sách + cảnh báo <20%, Biên lai tên pháp lý, Chuỗi kỳ & Widget iOS.'
           : 'Bản đối chứng giống MoMo Quỹ hiện tại (chỉ hiển thị số dư).'}
       </div>
       </>
       )}
+
+      <button className={`pbtn ${state.sim?.active ? 'pbtn-sim-on' : ''}`} onClick={onToggleSim}>
+        {state.sim?.active ? '🧪 Đang bật Tuần mô phỏng 7 ngày (Tắt)' : '🧪 Bật Tuần mô phỏng 7 ngày (?sim=1)'}
+      </button>
+
+      <button className="pbtn" onClick={onToggleFullscreen}>
+        ⛶ Chế độ Toàn màn hình (chỉ hiện điện thoại)
+      </button>
+
       {state.variant === 'A' && (
         <button className="pbtn pbtn-accent" onClick={onOpenWidgets}>
           📱 Mở xem trước Widget iOS
         </button>
       )}
 
+      <h2>Phiên hiện tại · {summary.sessionId}</h2>
+      <div className="pmetrics">
+        <div><span>Kịch bản / Lượt</span><b>{summary.scriptId} · Lượt {summary.runOrder}</b></div>
+        <div><span>Quỹ tiết kiệm</span><b>{vnd(summary.savingEndBalance)}</b></div>
+        <div><span>Chi tiêu còn lại</span><b>{vnd(summary.spendingEndBalance)} ({summary.spendingEndPct}%)</b></div>
+        <div><span>Rút tiết kiệm</span><b>{summary.savingsRaided ? `Có (${vnd(summary.savingsRaidAmount)})` : 'Không'}</b></div>
+        <div><span>Đổi món rẻ hơn</span><b>{summary.downgradeCount} lần ({summary.downgradeAfterAlertCount} sau cảnh báo)</b></div>
+        <div><span>Flash Sale / &lt;20%</span><b>{summary.flashSaleOutcome} · {summary.alertCancelledCount}/{summary.alertShownCount} dừng</b></div>
+        <div><span>Chuỗi / Freeze</span><b>{summary.streakEndCount} kỳ · {summary.streakFreezeUsed ? 'Đã Freeze' : 'Chưa'}</b></div>
+        <div><span>Tốc độ thao tác</span><b>{summary.avgActionMs ? `${(summary.avgActionMs / 1000).toFixed(1)}s` : '—'} ({summary.actionCount} lần)</b></div>
+        <div><span>Lưu trữ phiên</span><b>{endpoint ? `Auto → ${endpoint}` : `Local (${localSessions.length} phiên)`}</b></div>
+      </div>
+
       <h2>Người thử</h2>
       <input className="pinput" value={state.participant} placeholder="Mã người thử, VD: P01" aria-label="Mã người thử"
         onChange={(e) => dispatch({ type: 'PARTICIPANT', id: e.target.value.trim() })} />
       <button className="pbtn" onClick={onReset}>↺ Bắt đầu phiên mới</button>
-      <div className="dim tiny mt8">Phiên mới đưa điện thoại về trạng thái ban đầu. Event log được giữ lại.</div>
+      <div className="dim tiny mt8">Phiên cũ tự động lưu (kể cả khi dừng giữa chừng) trước khi tạo phiên mới.</div>
 
       <h2>Event log ({state.events.length})</h2>
       <div className="log">
         {state.events.length === 0 && <span className="dim">Chưa có sự kiện</span>}
-        {[...state.events].reverse().slice(0, 40).map((e, i) => (
+        {[...state.events].reverse().slice(0, 30).map((e, i) => (
           <div key={i}>
             <span className="dim">[{e.variant}] {e.pid ? e.pid + ' · ' : ''}{e.t.slice(11, 19)}</span> {e.name}
             {e.screen ? ` · ${e.screen}` : ''}
@@ -123,14 +170,16 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
             {e.stage ? ` · ${e.stage}` : ''}
             {e.dest ? ` · ${e.dest}` : ''}
             {e.amount ? ` · ${e.amount.toLocaleString('vi-VN')}đ` : ''}
+            {typeof e.durationMs === 'number' ? ` · ${(e.durationMs / 1000).toFixed(1)}s` : ''}
             {typeof e.remainPct === 'number' ? ` (${e.remainPct}%)` : ''}
           </div>
         ))}
       </div>
-      <button className="pbtn" onClick={exportCsv} disabled={!state.events.length}>⬇ Tải CSV</button>
+      <button className="pbtn" onClick={exportSessionsJson} disabled={!localSessions.length}>⬇ Tải JSON tất cả phiên ({localSessions.length})</button>
+      <button className="pbtn" onClick={exportCsv} disabled={!state.events.length}>⬇ Tải CSV sự kiện</button>
       <button className="pbtn" disabled={!state.events.length}
         onClick={() => window.confirm('Xoá toàn bộ event log? Hãy tải CSV trước nếu cần giữ dữ liệu.') && dispatch({ type: 'CLEAR_LOG' })}>🗑 Xoá event log</button>
-      <p className="dim tiny mt12">Trên điện thoại thật, bản mẫu hiện toàn màn hình. Dùng <code>?variant=A&amp;pid=P01&amp;reset=1</code> để cấu hình nhanh cho người thử.</p>
+      <p className="dim tiny mt12">Link test: <code>?variant=B&amp;sim=1&amp;fullscreen=1&amp;reset=1</code></p>
     </div>
   )
 }
@@ -138,25 +187,81 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets }) {
 function Stage() {
   const { dispatch } = useStore()
   const [phone, setPhone] = useState(isPhone())
+  const [fullscreen, setFullscreen] = useState(() => new URLSearchParams(location.search).get('fullscreen') === '1')
   const [resetKey, setResetKey] = useState(0)
   const [widgetJumpKey, setWidgetJumpKey] = useState(0)
+
   useEffect(() => {
     const m = window.matchMedia('(max-width: 520px)')
     const f = () => setPhone(m.matches)
     m.addEventListener('change', f)
     return () => m.removeEventListener('change', f)
   }, [])
+
+  useEffect(() => {
+    const onFsChange = () => {
+      if (!document.fullscreenElement && new URLSearchParams(location.search).get('fullscreen') !== '1') {
+        setFullscreen(false)
+      }
+    }
+    document.addEventListener('fullscreenchange', onFsChange)
+    return () => document.removeEventListener('fullscreenchange', onFsChange)
+  }, [])
+
+  const toggleFullscreen = () => {
+    setFullscreen((prev) => {
+      const next = !prev
+      try {
+        if (next && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {})
+        } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {})
+        }
+      } catch { /* ignore */ }
+      return next
+    })
+  }
+
   const reset = () => { dispatch({ type: 'RESET' }); setResetKey((k) => k + 1) }
   const switchVariant = (v) => { dispatch({ type: 'SET_VARIANT', variant: v }); setResetKey((k) => k + 1) }
+  const toggleSim = () => { dispatch({ type: 'SIM_TOGGLE_MODE' }); setResetKey((k) => k + 1) }
   const openWidgets = () => {
     dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'demo_panel' } })
     setWidgetJumpKey((k) => k + 1)
   }
-  if (phone) return <Phone framed={false} resetKey={resetKey} widgetJumpKey={widgetJumpKey} />
+
+  if (phone) {
+    return (
+      <Phone
+        framed={false}
+        resetKey={resetKey}
+        widgetJumpKey={widgetJumpKey}
+        onResetNav={() => setResetKey((k) => k + 1)}
+      />
+    )
+  }
   return (
-    <div className="stage">
-      <Phone framed resetKey={resetKey} widgetJumpKey={widgetJumpKey} />
-      <DemoPanel onReset={reset} onSwitchVariant={switchVariant} onOpenWidgets={openWidgets} />
+    <div className={`stage ${fullscreen ? 'stage-fullscreen' : ''}`}>
+      {fullscreen && (
+        <button type="button" className="fs-exit-btn" onClick={toggleFullscreen}>
+          ✕ Thoát toàn màn hình
+        </button>
+      )}
+      <Phone
+        framed
+        resetKey={resetKey}
+        widgetJumpKey={widgetJumpKey}
+        onResetNav={() => setResetKey((k) => k + 1)}
+      />
+      {!fullscreen && (
+        <DemoPanel
+          onReset={reset}
+          onSwitchVariant={switchVariant}
+          onOpenWidgets={openWidgets}
+          onToggleSim={toggleSim}
+          onToggleFullscreen={toggleFullscreen}
+        />
+      )}
     </div>
   )
 }
