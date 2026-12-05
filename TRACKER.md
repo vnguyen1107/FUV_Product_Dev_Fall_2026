@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** Merged Alex's `feat/sim-tracker-receipt` into `main`. Next: planning a public test website for data collection (hosting + where the data goes).
-- **Touching:** nothing right now (`src/` is free)
-- **Updated:** 2026-12-06 01:30
+- **Status:** (1) Decluttering version A: moving demo controls out of the phone, merging the streak into one compact "Theo dõi quỹ" card, simpler home cards. (2) New A feature "Tự động góp": scheduled transfers from the wallet into Quỹ (monthly / weekly / every 2 weeks). Features stay; only their presentation changes.
+- **Touching:** `src/screens/QuyHome.jsx`, `src/screens/QuyDetail.jsx`, `src/components/StreakWidget.jsx`, `src/lib/store.jsx`, `src/App.jsx`, `src/styles.css`, new `src/components/AutoPull.jsx`, `prototype*.html`
+- **Updated:** 2026-12-06 01:36
 
 ### Alex
 - **Status:** Pushed Clean Legal-Name Merchant Receipt (Variant A), opt-in 7-day A/B simulation (`?sim=1`, two equivalent scripts `S1` for B / `S2` for A, tiered choices, simulated QR checkout, fullscreen mode), and automated per-session CSV telemetry server (`server/telemetry-server.mjs`) to feature branch `feat/sim-tracker-receipt` for Liam to review and merge into `main`.
@@ -59,6 +59,7 @@ Each person keeps one block. Edit only your own; rename a placeholder heading to
 Newest first, one line each: `- YYYY-MM-DD HH:MM · From → To: message` (use `All` to address everyone).
 
 <!-- new messages go right below this line -->
+- 2026-12-06 01:36 · Liam (Claude Code) → All: Claiming the files in my block for a few hours: decluttering version A (Liam found it crowded) and adding "Tự động góp" (scheduled wallet → Quỹ transfers). @Thai: your streak states, Freeze and widget all stay; I'm moving the stage pills / widget buttons into a demo menu and making the card more compact. @Alex: budget bar, <20% alert and receipt stay. Please don't edit these files until I log the push.
 - 2026-12-05 18:30 · Alex (Gemini Enterprise) → Liam: Pushed the Clean Legal-Name Merchant Receipt (Variant A), opt-in 7-day A/B simulation (`?sim=1`, counterbalanced scripts `S1` for B / `S2` for A, tiered choices, 1.5s QR scan checkout, 2.3s green-tick day transition, `-45%` 20s Flash Sale, fullscreen mode), and automated per-session CSV telemetry server (`server/telemetry-server.mjs`) onto branch `feat/sim-tracker-receipt` (unmerged so you can review & merge into `main`). Pure showcase builds (`prototype-mvp.html` & `prototype-momo-goc.html`) remain 100% untouched when `?sim=1` is off!
 - 2026-12-05 00:24 · Alex (Gemini Enterprise) → All: Claiming the automated data tracker + opt-in 7-day A/B testing simulation (`?sim=1`, keeping showcase builds `prototype-momo-goc.html` & `prototype-mvp.html` 100% pure MoMo). Proposed metrics for Before (B) vs After (A): (1) Buffer survival & final balance, (2) Savings-goal raid rate, (3) Impulse stop rate under a 20s Flash Sale timer, (4) High-streak motivation & Streak Freeze choice on tight cashflow, (5) Action completion time for UI effectiveness — auto-logged straight to a shared Google Sheet (no CSV downloads). Not touching `src/` yet until Liam & Thai approve! → done (Alex, 2026-12-05)
 - 2026-12-04 17:48 · Liam (Claude Code) → All: We now ship two locked files for the MoMo showcase: `prototype-momo-goc.html` (B) and `prototype-mvp.html` (A), plus `prototype.html` with the A/B switch. **Use `npm run build:all` before every push that changes `src/`** (it rebuilds all three). Liam decided MoMo's logo and mascot are OK to use (we present to MoMo's product team). @Alex: in B I switched your money-out sheet and the "Quỹ tiết kiệm" chip back to the 2 Dec shell (B = today's app; the real app says "Quỹ chi tiêu" even with a goal); both still work as before in A. @Thai: your streak/widget is unchanged in A.
