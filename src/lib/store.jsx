@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
-import { firstRun, followingRun, perMonth } from './autopull.js'
+import { firstRun, followingRun } from './autopull.js'
 import { SIM_START_WALLET, SIM_CYCLE_TARGET, getSimScript, scriptForVariant } from './sim.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
@@ -147,6 +147,9 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
     starred: false,
     toast: null,
     celebrate: null,
+    planReady: null,
+    autoNotice: null,
+    nudge: null,
     events: [],
   }
 }
@@ -177,6 +180,9 @@ function load() {
         sessionStartedAt: parsed.sessionStartedAt || nowISO(),
         toast: null,
         celebrate: null,
+        planReady: null,
+        autoNotice: null,
+        nudge: null,
       }
     }
   } catch { /* storage unavailable */ }
@@ -215,6 +221,29 @@ function finalizeCurrentSession(s) {
   if (summary.eventCount > 0 || summary.simMode) {
     flushSessionSnapshot(summary, { beacon: true })
   }
+}
+
+const dmy = (iso) => iso.split('-').reverse().join('/')
+const STREAK_MILESTONES = [3, 5, 10, 15, 20, 30, 40, 52]
+
+// Start the next period of a streak (after a finished or frozen one).
+function rollPeriod(st) {
+  return { ...st, cycleNumber: (st.cycleNumber || 1) + 1, cyclePaid: 0, stage: 'start', baseStreak: st.streakCount }
+}
+
+// A period was skipped (by choice or because the wallet was short). Self-compassion: protect the streak with a
+// Freeze when one is left; otherwise restart gently. Returns { state, note } where note is extra toast text.
+function skipPeriod(s, quyId, source) {
+  const q = s.quys.find((x) => x.id === quyId)
+  if (!q?.streak || s.variant !== 'A') return { state: s, note: '' }
+  let out = mapQuy(s, quyId, (x) => (x.streak.stage === 'win' || x.streak.stage === 'freeze' ? { ...x, streak: rollPeriod(x.streak) } : x))
+  const st = out.quys.find((x) => x.id === quyId).streak
+  if (st.freezeAvailable > 0) {
+    out = reducer(out, { type: 'ACTIVATE_FREEZE', id: quyId, source })
+    return { state: out, note: ' · đã dùng 1 lượt Freeze, chuỗi giữ nguyên' }
+  }
+  out = mapQuy(out, quyId, (x) => ({ ...x, streak: { ...x.streak, streakCount: 0, baseStreak: 0, stage: 'start' }, activity: [act('streak_restart'), ...x.activity] }))
+  return { state: out, note: ' · chuỗi sẽ bắt đầu lại, không sao cả' }
 }
 
 function reducer(s, a) {
@@ -444,19 +473,28 @@ function reducer(s, a) {
           ...q, balance: nextBal, refBalance: nextRef,
           ...(nextStreak ? { streak: nextStreak } : {}),
           tx: [{ id: uid(), at: nowISO(), kind: 'in', amount: a.amount, note: a.note || 'Góp quỹ từ Ví MoMo', by: USER.name }, ...q.tx],
-          activity: [act('in', { amount: a.amount }), ...q.activity],
+          activity: [act('in', { amount: a.amount, auto: a.source === 'auto' }), ...q.activity],
         }
       })
       const nextWallet = s.wallet - a.amount
       let out = log({ ...next, wallet: nextWallet, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount })
-      // Version A: mascot celebration when a period completes or a goal is reached (see components/Mascot.jsx)
+      // Version A: paced feedback. Big celebration only for moments that matter (goal reached, first period,
+      // streak milestones 3/5/10…); other progress gets a small speech bubble from the mascot (no habituation).
       if (s.variant === 'A') {
         const before = s.quys.find((x) => x.id === a.id)
         const after = out.quys.find((x) => x.id === a.id)
+        const money = (n) => n.toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'
+        const pctOf = (q) => (q.goal ? Math.floor((q.balance / q.goal.amount) * 100) : 0)
+        const crossed = [75, 50, 25].find((m) => before?.goal && pctOf(before) < m && pctOf(after) >= m)
+        const newWin = after?.streak?.stage === 'win' && before?.streak?.stage !== 'win'
         if (before?.goal && before.balance < before.goal.amount && after.balance >= after.goal.amount) {
-          out = { ...out, toast: null, celebrate: { pose: 'cheer', title: `Đủ mục tiêu ${after.goal.name}!`, sub: `${after.name} đã có ${after.balance.toLocaleString('vi-VN').replace(/,/g, '.')}đ` } }
-        } else if (after?.streak?.stage === 'win' && before?.streak?.stage !== 'win') {
+          out = { ...out, toast: null, celebrate: { pose: 'cheer', title: `Đủ mục tiêu ${after.goal.name}!`, sub: `${after.name} đã có ${money(after.balance)}` } }
+        } else if (newWin && STREAK_MILESTONES.includes(after.streak.streakCount)) {
           out = { ...out, toast: null, celebrate: { pose: 'jump', title: `Tròn kỳ ${after.streak.cycleNumber}!`, sub: `Chuỗi ${after.streak.streakCount} kỳ liên tiếp 🔥` } }
+        } else if (newWin) {
+          out = { ...out, toast: 'Góp quỹ thành công', nudge: { quyId: a.id, text: `Tròn kỳ ${after.streak.cycleNumber}! Chuỗi ${after.streak.streakCount} 🔥` } }
+        } else if (crossed) {
+          out = { ...out, nudge: { quyId: a.id, text: `Được ${crossed}% mục tiêu rồi! 🎉` } }
         }
       }
       if (a.source === 'streak' || a.source === 'widget') {
@@ -582,16 +620,23 @@ function reducer(s, a) {
       if (s.variant !== 'A') return s
       const q0 = s.quys.find((q) => q.id === a.id)
       const isNew = !q0?.autoPull
-      const sched = { ...a.schedule, active: true, nextRun: firstRun(a.schedule), createdAt: q0?.autoPull?.createdAt || nowISO() }
+      const sched = { ...a.schedule, active: true, nextRun: firstRun(a.schedule), runs: q0?.autoPull?.runs || 0, createdAt: q0?.autoPull?.createdAt || nowISO() }
       const next = mapQuy(s, a.id, (q) => ({
         ...q,
         autoPull: sched,
-        ...(q.streak ? { streak: { ...q.streak, cycleTarget: Math.max(10_000, Math.round(perMonth(sched) / 10_000) * 10_000) } } : {}),
+        // one plan number: with Tự động góp on, one period = one scheduled transfer
+        ...(q.streak ? { streak: { ...q.streak, cycleTarget: sched.amount } } : {}),
         activity: isNew ? [act('auto_on', { amount: sched.amount }), ...q.activity] : q.activity,
       }))
-      return log({ ...next, toast: isNew ? 'Đã bật tự động góp' : 'Đã lưu thay đổi' }, isNew ? 'auto_pull_created' : 'auto_pull_updated',
+      // first time: show the "plan ready" moment instead of a toast (see components/AutoSheets.jsx)
+      return log({ ...next, toast: isNew ? null : 'Đã lưu thay đổi', planReady: isNew ? { quyId: a.id } : s.planReady },
+        isNew ? 'auto_pull_created' : 'auto_pull_updated',
         { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind })
     }
+    case 'PLAN_READY_DONE':
+      return { ...s, planReady: null }
+    case 'NUDGE_DONE':
+      return { ...s, nudge: null }
     case 'AUTO_PULL_PAUSE': {
       const q0 = s.quys.find((q) => q.id === a.id)
       if (!q0?.autoPull) return s
@@ -599,45 +644,83 @@ function reducer(s, a) {
       const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, active, nextRun: active ? firstRun(q.autoPull) : q.autoPull.nextRun } }))
       return log({ ...next, toast: active ? 'Đã tiếp tục tự động góp' : 'Đã tạm dừng tự động góp' }, active ? 'auto_pull_resumed' : 'auto_pull_paused', { quyId: a.id })
     }
-    case 'AUTO_PULL_SKIP_NEXT': {
+    case 'AUTO_PULL_SKIP_NEXT': { // skip one transfer for one Quỹ (tight month); the streak is protected by a Freeze
       const q0 = s.quys.find((q) => q.id === a.id)
       if (!q0?.autoPull?.active) return s
-      const skipped = q0.autoPull.nextRun
-      const nextRun = followingRun(q0.autoPull, skipped)
-      const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, nextRun } }))
-      const f = (iso) => iso.split('-').reverse().join('/')
-      return log({ ...next, toast: `Đã bỏ qua lần ${f(skipped)} · lần tới ${f(nextRun)}` }, 'auto_pull_skipped', { quyId: a.id, skipped, nextRun })
+      const skippedRun = q0.autoPull.nextRun
+      const { state: out, note } = skipPeriod(s, a.id, 'auto_skip_next')
+      const next = mapQuy(out, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, nextRun: followingRun(q.autoPull, skippedRun) } }))
+      const nextRun = next.quys.find((q) => q.id === a.id).autoPull.nextRun
+      return log({ ...next, toast: `Đã bỏ qua lần ${dmy(skippedRun)} · lần tới ${dmy(nextRun)}${note}` }, 'auto_pull_skipped', { quyId: a.id, skipped: skippedRun, nextRun, streakNote: note })
     }
     case 'AUTO_PULL_DELETE': {
       const next = mapQuy(s, a.id, (q) => { const { autoPull, ...rest } = q; return rest })
       return log({ ...next, toast: 'Đã tắt tự động góp' }, 'auto_pull_deleted', { quyId: a.id })
     }
+    case 'AUTO_NOTICE_DISMISS':
+      return { ...s, autoNotice: null }
+    case 'AUTO_PULL_SKIP_DUE': { // "Bỏ qua lần này" from the heads-up: skip every transfer due that day
+      const n = s.autoNotice
+      if (!n) return s
+      let out = { ...s, autoNotice: null }
+      let notes = ''
+      for (const it of n.items) {
+        const r = skipPeriod(out, it.quyId, 'auto_skip_notice')
+        out = mapQuy(r.state, it.quyId, (q) => ({ ...q, autoPull: { ...q.autoPull, nextRun: followingRun(q.autoPull, n.date) } }))
+        notes = notes || r.note
+      }
+      return log({ ...out, toast: `Đã bỏ qua lần ${dmy(n.date)}${notes}` }, 'auto_pull_skipped', { date: n.date, count: n.items.length, source: 'notice' })
+    }
     case 'AUTO_PULL_RUN_NEXT': { // demo: jump to the next scheduled date and run every schedule due that day
       const due = s.quys.filter((q) => q.autoPull?.active).map((q) => q.autoPull.nextRun).sort()[0]
       if (!due) return { ...s, toast: 'Chưa có lịch tự động góp nào đang bật' }
-      let out = s
+      const dueQuys = s.quys.filter((x) => x.autoPull?.active && x.autoPull.nextRun === due)
+      const amountFor = (q) => {
+        const left = q.goal ? Math.max(0, q.goal.amount - q.balance) : Infinity
+        return q.autoPull.untilGoal ? Math.min(q.autoPull.amount, left) : q.autoPull.amount
+      }
+      // Trust: when "Nhắc trước 1 ngày" is on, show the heads-up first (the user can still skip this time)
+      if (!a.confirmed && dueQuys.some((q) => q.autoPull.remind)) {
+        const items = dueQuys.map((q) => ({ quyId: q.id, name: q.name, emoji: q.goal?.emoji || '💰', amount: amountFor(q) }))
+        const total = items.reduce((t, it) => t + it.amount, 0)
+        return log({ ...s, autoNotice: { date: due, items, total } }, 'auto_pull_notice_shown', { date: due, count: items.length, total })
+      }
+      let out = { ...s, autoNotice: null }
       let done = 0, total = 0, skipped = 0
-      for (const q of s.quys.filter((x) => x.autoPull?.active && x.autoPull.nextRun === due)) {
+      let firstRunQuy = null
+      let skipNote = ''
+      for (const q of dueQuys) {
+        // a new scheduled transfer starts a new period when the last one is finished (or frozen)
+        out = mapQuy(out, q.id, (x) => (x.streak && (x.streak.stage === 'win' || x.streak.stage === 'freeze') ? { ...x, streak: rollPeriod(x.streak) } : x))
         const cur = out.quys.find((x) => x.id === q.id)
-        const left = cur.goal ? Math.max(0, cur.goal.amount - cur.balance) : Infinity
-        const amount = cur.autoPull.untilGoal ? Math.min(cur.autoPull.amount, left) : cur.autoPull.amount
+        const amount = amountFor(cur)
         if (amount > 0 && amount <= out.wallet) {
-          out = reducer(out, { type: 'GOP', id: q.id, amount, source: 'auto', note: `Tự động góp theo lịch (${due.split('-').reverse().join('/')})` })
+          out = reducer(out, { type: 'GOP', id: q.id, amount, source: 'auto', note: `Tự động góp theo lịch (${dmy(due)})` })
           done++; total += amount
+          if (!(cur.autoPull.runs > 0) && !firstRunQuy) firstRunQuy = { name: cur.name, amount }
         } else if (amount > 0) {
           skipped++
           out = mapQuy(out, q.id, (x) => ({ ...x, activity: [act('auto_skip', { amount }), ...x.activity] }))
+          const r = skipPeriod(out, q.id, 'auto_wallet_short')
+          out = r.state
+          skipNote = skipNote || r.note
         }
         out = mapQuy(out, q.id, (x) => {
           const reached = x.autoPull.untilGoal && x.goal && x.balance >= x.goal.amount
-          return { ...x, autoPull: { ...x.autoPull, nextRun: followingRun(x.autoPull, due), active: reached ? false : x.autoPull.active, doneAt: reached ? due : x.autoPull.doneAt } }
+          return { ...x, autoPull: { ...x.autoPull, runs: (x.autoPull.runs || 0) + (amount > 0 && amount <= s.wallet ? 1 : 0), nextRun: followingRun(x.autoPull, due), active: reached ? false : x.autoPull.active, doneAt: reached ? due : x.autoPull.doneAt } }
         })
       }
-      const dd = due.split('-').reverse().join('/')
+      const money = (n) => n.toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'
       const toast = skipped
-        ? `${dd}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì Ví MoMo không đủ`
-        : `${dd}: đã tự động góp ${total.toLocaleString('vi-VN').replace(/,/g, '.')}đ vào ${done} quỹ`
-      if (done && !out.celebrate) out = { ...out, celebrate: { pose: 'joy', title: 'Đã tự động góp!', sub: `${total.toLocaleString('vi-VN').replace(/,/g, '.')}đ vào ${done} quỹ · ${dd}` } }
+        ? `${dmy(due)}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì Ví MoMo không đủ${skipNote}`
+        : `${dmy(due)}: đã tự động góp ${money(total)} vào ${done} quỹ`
+      // Celebrate only moments that matter: the very first automatic transfer (it works, nothing to do) —
+      // goal and streak milestones are celebrated inside GOP. Routine runs get a quiet toast.
+      // the trust moment ("it works, you don't need to remember") wins over a streak celebration in the same run;
+      // only reaching the goal itself is bigger
+      if (firstRunQuy && out.celebrate?.pose !== 'cheer') {
+        out = { ...out, celebrate: { icon: '🔁', title: 'Lần tự động góp đầu tiên!', sub: `${money(firstRunQuy.amount)} đã vào ${firstRunQuy.name}. Từ giờ bạn không cần nhớ nữa.` } }
+      }
       return log({ ...out, toast: out.celebrate && !skipped ? null : toast }, 'auto_pull_run', { date: due, count: done, total, skipped })
     }
 

@@ -11,6 +11,7 @@ import SetGoal from './screens/SetGoal.jsx'
 import IOSWidgetPreview from './components/IOSWidgetPreview.jsx'
 import AutoPull from './screens/AutoPull.jsx'
 import { Celebration } from './components/Mascot.jsx'
+import { AutoNoticeSheet } from './components/AutoSheets.jsx'
 
 const SCREENS = { home: QuyHome, create: CreateQuy, quy: QuyDetail, goal: SetGoal, widgets: IOSWidgetPreview, autopull: AutoPull }
 
@@ -54,6 +55,7 @@ function Phone({ framed, resetKey, widgetJumpKey, onResetNav }) {
           onResetNav?.()
         }}
       />
+      <AutoNoticeSheet nav={nav} />
       <Toast />
       <Celebration />
       {framed && <div className={`home-indicator ${isDarkStatus ? 'light' : ''}`} />}

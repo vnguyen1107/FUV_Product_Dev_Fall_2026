@@ -4,6 +4,7 @@ import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../compon
 import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
 import { StreakStagePills, StreakInline } from '../components/StreakWidget.jsx'
+import { PlanReadySheet } from '../components/AutoSheets.jsx'
 import { describe as describeAuto } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
 import {
@@ -26,6 +27,7 @@ export default function QuyDetail({ nav, params }) {
   const q = state.quys.find((x) => x.id === params.id)
   const [tab, setTab] = useState(params.tab || 'home')
   const [sheet, setSheet] = useState(null) // null | { kind: 'tienich' } | { kind: 'money', mode: 'gop' | 'out', dest: 'wallet' | 'bank' | 'transfer' }
+  useEffect(() => { if (params.openOut) setSheet({ kind: 'money', mode: 'out', dest: 'wallet' }) }, []) // eslint-disable-line
   if (!q) return null
 
   const openMoney = (mode = 'gop', dest = 'wallet') => setSheet({ kind: 'money', mode, dest })
@@ -133,6 +135,7 @@ export default function QuyDetail({ nav, params }) {
                     <StreakInline
                       q={q}
                       onOpenGoal={() => nav.go('goal', { id: q.id })}
+                      onOpenAuto={() => nav.go('autopull', { id: q.id })}
                       onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
                       onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
                     />
@@ -224,8 +227,10 @@ export default function QuyDetail({ nav, params }) {
       </Sheet>
 
       <GopRutSheetB q={q} open={sheet?.kind === 'gopB'} onClose={() => setSheet(null)} />
+      {state.variant === 'A' && state.planReady?.quyId === q.id && <PlanReadySheet q={q} />}
       <GopRutSheet
         q={q}
+        onUseBuffer={(id) => { setSheet(null); dispatch({ type: 'LOG', name: 'raid_redirect_buffer', props: { from: q.id, to: id } }); nav.go('quy', { id, openOut: true }) }}
         open={sheet?.kind === 'money'}
         initialMode={sheet?.mode || 'gop'}
         initialDest={sheet?.dest || 'wallet'}
@@ -257,8 +262,9 @@ function ActivityCard({ a, q }) {
   const text = {
     created: 'đã tạo quỹ',
     goal: `đã đặt mục tiêu "${a.text}"`,
-    in: `đã góp ${vnd(a.amount)}`,
+    in: a.auto ? `đã tự động góp ${vnd(a.amount)} theo lịch` : `đã góp ${vnd(a.amount)}`,
     auto_on: `đã bật tự động góp ${vnd(a.amount)} mỗi kỳ`,
+    streak_restart: 'bắt đầu lại chuỗi góp · không sao cả',
     auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
     freeze: `đã bật Đóng băng nhịp · bảo lưu ${a.streakCount || 0} kỳ${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang các kỳ sau)` : ''}`,
@@ -314,7 +320,7 @@ function HistoryTab({ q, nav }) {
 // In Variant A: Money Out shows the live 3-segment BudgetBar, an in-place <20% LowBalanceConfirm step,
 // and a Clean Legal-Name Merchant Receipt after `Chuyển trả`.
 // Also logs objective action completion time and pre-submit amount self-corrections.
-function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose }) {
+function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose, onUseBuffer }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
   const [mode, setMode] = useState(initialMode) // 'gop' | 'out'
@@ -513,6 +519,14 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
                     {q.goal.due && <> Hạn {fmtDate(q.goal.due)} vẫn giữ nguyên.</>}
                   </div>
                 )}
+                {q.goal && amt > 0 && (() => {
+                  const buf = state.quys.find((x) => x.id !== q.id && !x.goal && x.status !== 'done' && x.balance > 0)
+                  return buf ? (
+                    <button className="buffer-tip" onClick={() => onUseBuffer?.(buf.id)}>
+                      💡 Nếu là khoản phát sinh, dùng <b>{buf.name}</b> (còn {vnd(buf.balance)}) để giữ nguyên mục tiêu ›
+                    </button>
+                  ) : null
+                })()}
               </>
             ) : (
               <div className="amt-status">

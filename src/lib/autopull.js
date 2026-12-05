@@ -67,4 +67,28 @@ export function describe({ amount, freq, day }) {
 export const nextLabel = (iso) => fmtDate(iso)
 
 // Monthly cost of a schedule, for the home summary.
-export const perMonth = ({ amount, freq }) => (freq === 'monthly' ? amount : freq === 'weekly' ? Math.round((amount * 52) / 12) : Math.round((amount * 26) / 12))
+// Rounded to 10.000đ because it is shown as an estimate ("khoảng …/tháng").
+export const perMonth = ({ amount, freq }) => (freq === 'monthly' ? amount : Math.round(((freq === 'weekly' ? amount * 52 : amount * 26) / 12) / 10_000) * 10_000)
+
+// Projection for "am I on track?": walk the schedule forward from its next run.
+// Returns { reachDate, onTime, shortfall } — reachDate: first run that fills the goal (null if never within ~3 years);
+// onTime: reached on or before goal.due; shortfall: how much would still be missing on the due date.
+export function projectGoal(q, schedule, startRun) {
+  if (!q?.goal || !schedule?.amount) return null
+  let bal = q.balance
+  let r = startRun || schedule.nextRun || firstRun(schedule)
+  let reachDate = bal >= q.goal.amount ? todayISO() : null
+  let atDue = bal
+  for (let i = 0; i < 160 && !reachDate; i++) {
+    bal += schedule.amount
+    if (!q.goal.due || r <= q.goal.due) atDue = bal
+    if (bal >= q.goal.amount) reachDate = r
+    r = followingRun(schedule, r)
+  }
+  const due = q.goal.due
+  return {
+    reachDate,
+    onTime: !!reachDate && (!due || reachDate <= due),
+    shortfall: due ? Math.max(0, q.goal.amount - atDue) : 0,
+  }
+}

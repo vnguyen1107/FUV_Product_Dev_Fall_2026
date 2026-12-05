@@ -1,17 +1,19 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, BottomNav } from '../components/ui.jsx'
-import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity } from '../components/icons.jsx'
+import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity, IChevron } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
 import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
 import { MARKS } from '../components/StreakAssets.js'
 import { perMonth } from '../lib/autopull.js'
-import { vnd } from '../lib/format.js'
+import { AutoOverviewSheet } from '../components/AutoSheets.jsx'
+import { vnd, fmtDate } from '../lib/format.js'
 
 // "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
 export default function QuyHome({ nav }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
+  const [overview, setOverview] = useState(false)
   return (
     <div className="page page-home">
       <div className="page-scroll">
@@ -108,16 +110,20 @@ export default function QuyHome({ nav }) {
             )
           })}
 
-          {isA && state.quys.some((q) => q.autoPull?.active) && (
-            <div className="auto-summary">
-              <span aria-hidden="true">🔁</span>
-              <span className="grow">
-                Tự động góp <b>{state.quys.filter((q) => q.autoPull?.active).length} quỹ</b> · khoảng{' '}
-                <b>{vnd(state.quys.filter((q) => q.autoPull?.active).reduce((t, q) => t + perMonth(q.autoPull), 0))}</b>/tháng
-              </span>
-              <button className="auto-run" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT' })} title="Trình diễn: chạy lần tự động góp tiếp theo">Chạy thử ⏩</button>
-            </div>
-          )}
+          {isA && state.quys.some((q) => q.autoPull) && (() => {
+            const act = state.quys.filter((q) => q.autoPull?.active)
+            const next = act.map((q) => q.autoPull.nextRun).sort()[0]
+            return (
+              <button className="auto-summary" onClick={() => { dispatch({ type: 'LOG', name: 'auto_overview_open' }); setOverview(true) }}>
+                <span aria-hidden="true">🔁</span>
+                <span className="grow">
+                  Tự động góp <b>{act.length} quỹ</b> · khoảng <b>{vnd(act.reduce((t, q) => t + perMonth(q.autoPull), 0))}</b>/tháng
+                  {next && <span className="auto-next">Lần tới {fmtDate(next)}</span>}
+                </span>
+                <IChevron size={18} />
+              </button>
+            )
+          })()}
 
           <button className="promo" onClick={() => nav.go('create')}>
             <div className="promo-art" aria-hidden="true">
@@ -165,6 +171,7 @@ export default function QuyHome({ nav }) {
         onPick={(k) => k === 'community' && notYet(dispatch, 'Cộng đồng')}
         center={{ label: 'Quét là hoàn', icon: <IScan size={30} sw={2.2} />, onClick: () => notYet(dispatch, 'Quét mã QR') }}
       />
+      {isA && <AutoOverviewSheet open={overview} onClose={() => setOverview(false)} nav={nav} />}
     </div>
   )
 }

@@ -9,18 +9,27 @@ const POSE = { start: 'poseWave', mid: 'joy', urgent: 'run', win: 'jump', freeze
 const LINES = {
   start: ['Kỳ mới rồi, góp thôi!', 'Mình đợi bạn nè 👋', 'Giữ nhịp cùng mình nhé!'],
   mid: ['Được nửa đường rồi!', 'Sắp tròn kỳ rồi đó!', 'Cố thêm chút nữa nha!'],
-  urgent: ['Còn 6 tiếng thôi!', 'Nhanh lên kẻo lỡ chuỗi!', 'Góp nốt hay Freeze nè?'],
+  urgent: ['Còn 6 tiếng nữa thôi.', 'Góp nốt hay Freeze đều ổn nha.', 'Thiếu một chút, mình nhắc bạn nè.'],
   win: ['Tuyệt vời! 🎉', 'Chuỗi lại dài thêm!', 'Bạn giỏi quá!'],
   freeze: ['Không sao, mình giữ chuỗi cho bạn.', 'Nghỉ một kỳ cũng được nè.', 'Kỳ sau mình góp tiếp nha!'],
 }
 
 // Small mascot sitting on the streak row. Idle bob; tap → hop + speech bubble.
-export function MascotBuddy({ stage = 'start' }) {
-  const { dispatch } = useStore()
+export function MascotBuddy({ stage = 'start', quyId }) {
+  const { state, dispatch } = useStore()
   const [say, setSay] = useState(null)
   const [hop, setHop] = useState(0)
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
+  // progress nudges from the store ("Được 50% mục tiêu rồi!", "Tròn kỳ 6!") are said in the bubble, not a pop-up
+  const nudge = state.nudge?.quyId === quyId ? state.nudge.text : null
+  useEffect(() => {
+    if (!nudge) return
+    setSay(nudge); setHop((h) => h + 1)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setSay(null), 2600)
+    dispatch({ type: 'NUDGE_DONE' })
+  }, [nudge]) // eslint-disable-line react-hooks/exhaustive-deps
   const tap = (e) => {
     e.stopPropagation()
     const lines = LINES[stage] || LINES.start
@@ -56,7 +65,9 @@ export function Celebration() {
         ))}
       </div>
       <div className="celebrate-card">
-        <img className="celebrate-img" src={MASCOTS[c.pose] || MASCOTS.jump} alt="" />
+        {c.icon
+          ? <div className="celebrate-icon" aria-hidden="true">{c.icon}</div>
+          : <img className="celebrate-img" src={MASCOTS[c.pose] || MASCOTS.jump} alt="" />}
         <div className="celebrate-title">{c.title}</div>
         {c.sub && <div className="celebrate-sub">{c.sub}</div>}
       </div>

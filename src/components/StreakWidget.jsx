@@ -1,6 +1,8 @@
 import React from 'react'
 import { SCENES, MARKS, MASCOTS, STREAK_STAGES, shortK } from './StreakAssets.js'
-import { vnd } from '../lib/format.js'
+import { vnd, fmtDate } from '../lib/format.js'
+import { projectGoal } from '../lib/autopull.js'
+import { periodTargetFor } from '../lib/store.jsx'
 import { MascotBuddy } from './Mascot.jsx'
 
 // Compact glanceable streak pill for QuyHome Savings cards (Variant A only).
@@ -287,7 +289,7 @@ export function StreakCard2x2({ q, onClick }) {
 // Compact in-app version of the streak (version A, QuyDetail → "Theo dõi quỹ").
 // One row: goal ring · streak + this period's progress · one action. The full illustrated
 // StreakCard4x2 stays in the iOS widget preview. Same states and actions as the big card.
-export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
+export function StreakInline({ q, onContribute, onFreeze, onOpenGoal, onOpenAuto }) {
   const st = q.streak
   if (!st || !q.goal) return null
   const stage = st.stage || 'start'
@@ -296,15 +298,16 @@ export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
   const left = Math.max(0, st.cycleTarget - paid)
   const cyclePct = Math.round((paid / Math.max(1, st.cycleTarget)) * 100)
   const r = 24, c = 2 * Math.PI * r
+  // never frame a fresh start as a zero
   const title = stage === 'freeze' ? `Đã bảo lưu ${st.streakCount} kỳ`
     : stage === 'win' ? `${st.streakCount} kỳ liên tiếp!`
-      : `${st.streakCount} kỳ liên tiếp`
+      : st.streakCount > 0 ? `${st.streakCount} kỳ liên tiếp` : 'Bắt đầu chuỗi góp'
   const sub = stage === 'urgent' ? `Kỳ ${st.cycleNumber} · còn 6 giờ, thiếu ${shortK(left || Math.round(st.cycleTarget / 2))}`
     : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang các kỳ sau`
       : `Kỳ ${st.cycleNumber} · ${vnd(paid)} / ${shortK(st.cycleTarget)}`
   return (
     <div className={`card sinl stage-${stage}`}>
-      <MascotBuddy stage={stage} />
+      <MascotBuddy stage={stage} quyId={q.id} />
       <button className="sinl-ring" onClick={onOpenGoal} aria-label={`Mục tiêu ${goalPct}%`}>
         <svg viewBox="0 0 60 60" width="58" height="58">
           <circle cx="30" cy="30" r={r} fill="none" stroke="#F0F0F3" strokeWidth="6" />
@@ -317,12 +320,13 @@ export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
         <div className="sinl-title">
           <img className="sw-mark-xs" src={stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
           <span>{title}</span>
+          {st.freezeAvailable > 0 && <span className="sinl-freeze" title="Lượt Freeze còn lại">🛡{st.freezeAvailable}</span>}
         </div>
         <div className={`sinl-sub ${stage === 'urgent' ? 'urgent' : ''}`}>{sub}</div>
         {stage !== 'freeze' && (
           <div className="sinl-track"><div className={`sinl-fill ${stage === 'win' ? 'win' : ''}`} style={{ width: `${cyclePct}%` }} /></div>
         )}
-        <div className="sinl-meta">Mục tiêu {shortK(q.goal.amount)} · 🛡 {st.freezeAvailable} lượt Freeze</div>
+        <OnTrack q={q} onOpenAuto={onOpenAuto} />
       </div>
       <div className="sinl-cta">
         {(stage === 'start' || stage === 'mid' || stage === 'urgent') && (
@@ -335,5 +339,21 @@ export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
         {stage === 'freeze' && <span className="sinl-done ice">Giữ chuỗi</span>}
       </div>
     </div>
+  )
+}
+
+// One line that answers "am I on track?" for a goal Quỹ.
+function OnTrack({ q, onOpenAuto }) {
+  if (q.balance >= q.goal.amount) return <div className="sinl-meta ok">🎉 Đã đủ mục tiêu {shortK(q.goal.amount)}</div>
+  if (q.autoPull?.active) {
+    const p = projectGoal(q, q.autoPull)
+    if (p?.onTime) return <button className="sinl-meta ok" onClick={onOpenAuto}>✓ Theo lịch tự động góp, đủ vào {fmtDate(p.reachDate)}</button>
+    return <button className="sinl-meta warn" onClick={onOpenAuto}>⚠ Theo lịch này sẽ thiếu {shortK(p?.shortfall || 0)} vào hạn · Điều chỉnh</button>
+  }
+  const per = periodTargetFor(q.goal, q.balance)
+  return (
+    <button className="sinl-meta" onClick={onOpenAuto}>
+      Cần ~{shortK(per)}/tháng{q.goal.due ? ` để kịp ${fmtDate(q.goal.due)}` : ''} · <span className="sinl-link-inline">Tự động góp ›</span>
+    </button>
   )
 }

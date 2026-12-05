@@ -4,16 +4,19 @@ import { Header, Field, Chip, Btn, Keypad, applyKey, Toggle } from '../component
 import { IClearCircle } from '../components/icons.jsx'
 import { MoneyBadge } from '../components/art.jsx'
 import { digits, vnd, fmtDate } from '../lib/format.js'
-import { FREQS, WEEKDAYS, firstRun, suggestAmount, describe } from '../lib/autopull.js'
+import { FREQS, WEEKDAYS, firstRun, suggestAmount, describe, projectGoal, perMonth } from '../lib/autopull.js'
 
 // "Tự động góp" setup (version A only). Styled like "Đặt mục tiêu" so it feels native to Quỹ.
 export default function AutoPull({ nav, params }) {
   const { state, dispatch } = useStore()
   const q = state.quys.find((x) => x.id === params.id)
   const cur = q?.autoPull
-  const [amount, setAmount] = useState(cur?.amount || 0)
   const [freq, setFreq] = useState(cur?.freq || 'monthly')
   const [day, setDay] = useState(cur?.day || 5)
+  const initialSug = !cur && q ? suggestAmount(q, { amount: 0, freq: cur?.freq || 'monthly', day: cur?.day || 5 }) : null
+  const [amount, setAmountRaw] = useState(cur?.amount || initialSug?.amount || 0)
+  const [followPlan, setFollowPlan] = useState(!cur && !!initialSug)
+  const setAmount = (v) => { setFollowPlan(false); setAmountRaw(typeof v === 'function' ? v(amount) : v) }
   const [untilGoal, setUntilGoal] = useState(cur ? !!cur.untilGoal : true)
   const [remind, setRemind] = useState(cur ? !!cur.remind : true)
   const [focus, setFocus] = useState(false)
@@ -25,7 +28,16 @@ export default function AutoPull({ nav, params }) {
   const sched = { amount, freq, day }
   const sug = suggestAmount(q, sched)
   const first = firstRun(sched)
-  const pickFreq = (f) => { setFreq(f); setDay(f === 'monthly' ? 5 : 1) }
+  const proj = q.goal && amount ? projectGoal(q, sched, first) : null
+  const others = state.quys.filter((x) => x.id !== q.id && x.autoPull?.active).reduce((t, x) => t + perMonth(x.autoPull), 0)
+  const monthlyAll = others + (amount ? perMonth(sched) : 0)
+  const follow = (f, d) => {
+    if (!followPlan) return
+    const s2 = suggestAmount(q, { amount: 0, freq: f, day: d })
+    if (s2) setAmountRaw(s2.amount)
+  }
+  const pickFreq = (f) => { const d = f === 'monthly' ? 5 : 1; setFreq(f); setDay(d); follow(f, d) }
+  const pickDay = (d) => { setDay(d); follow(freq, d) }
   const save = () => {
     dispatch({ type: 'AUTO_PULL_SAVE', id: q.id, schedule: { amount, freq, day, untilGoal: !!q.goal && untilGoal, remind } })
     nav.back()
@@ -57,7 +69,7 @@ export default function AutoPull({ nav, params }) {
               </div>
             </Field>
             {sug && (
-              <button className={`ap-suggest ${amount === sug.amount ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); setAmount(sug.amount) }}>
+              <button className={`ap-suggest ${amount === sug.amount ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); setAmountRaw(sug.amount); setFollowPlan(true) }}>
                 💡 Góp <b>{vnd(sug.amount)}</b> × {sug.runs} lần để đủ {vnd(q.goal.amount)} trước {fmtDate(q.goal.due)}
               </button>
             )}
@@ -77,12 +89,12 @@ export default function AutoPull({ nav, params }) {
             {freq === 'monthly' ? (
               <div className="ap-days" onClick={(e) => e.stopPropagation()}>
                 {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                  <button key={d} className={`ap-day ${day === d ? 'on' : ''}`} onClick={() => setDay(d)}>{d}</button>
+                  <button key={d} className={`ap-day ${day === d ? 'on' : ''}`} onClick={() => pickDay(d)}>{d}</button>
                 ))}
               </div>
             ) : (
               <div className="chip-wrap">
-                {WEEKDAYS.map((w, i) => <Chip key={w} on={day === i + 1} onClick={(e) => { e.stopPropagation(); setDay(i + 1) }}>{w}</Chip>)}
+                {WEEKDAYS.map((w, i) => <Chip key={w} on={day === i + 1} onClick={(e) => { e.stopPropagation(); pickDay(i + 1) }}>{w}</Chip>)}
               </div>
             )}
             <div className="muted small mt12">Mẹo: chọn ngày ngay sau ngày bạn nhận lương.</div>
@@ -109,6 +121,14 @@ export default function AutoPull({ nav, params }) {
             <div className="ap-summary">
               Mỗi lần <b>{describe(sched).when}</b>, chuyển <b>{vnd(amount)}</b> từ Ví MoMo vào <b>{q.name}</b>.
               Lần đầu: <b>{fmtDate(first)}</b>. Nếu Ví MoMo không đủ tiền, lần đó sẽ được bỏ qua và bạn sẽ nhận thông báo.
+              {proj && (
+                <div className={`ap-proj ${proj.onTime ? 'ok' : 'warn'}`}>
+                  {proj.onTime
+                    ? <>✓ Dự kiến đủ {vnd(q.goal.amount)} vào <b>{fmtDate(proj.reachDate)}</b>{q.goal.due ? `, kịp hạn ${fmtDate(q.goal.due)}` : ''}.</>
+                    : <>⚠ Theo lịch này còn thiếu <b>{vnd(proj.shortfall)}</b> vào hạn. {sug ? <>Thử <b>{vnd(sug.amount)}</b> hoặc góp thường xuyên hơn.</> : null}</>}
+                </div>
+              )}
+              <div className="ap-all">Tổng tự động góp của bạn: khoảng <b>{vnd(monthlyAll)}</b>/tháng{others ? ' (tính cả các quỹ khác)' : ''}.</div>
             </div>
           )}
 
