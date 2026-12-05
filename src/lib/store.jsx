@@ -136,6 +136,7 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
     dismissed: {},
     starred: false,
     toast: null,
+    celebrate: null,
     events: [],
   }
 }
@@ -165,6 +166,7 @@ function load() {
         sim: { ...emptySim(false), ...(parsed.sim || {}) },
         sessionStartedAt: parsed.sessionStartedAt || nowISO(),
         toast: null,
+        celebrate: null,
       }
     }
   } catch { /* storage unavailable */ }
@@ -363,6 +365,8 @@ function reducer(s, a) {
 
     case 'PARTICIPANT':
       return { ...s, participant: a.id }
+    case 'CELEBRATE_DONE':
+      return { ...s, celebrate: null }
     case 'CLEAR_LOG':
       return { ...s, events: [] }
     case 'LOG':
@@ -431,6 +435,16 @@ function reducer(s, a) {
       })
       const nextWallet = s.wallet - a.amount
       let out = log({ ...next, wallet: nextWallet, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount })
+      // Version A: mascot celebration when a period completes or a goal is reached (see components/Mascot.jsx)
+      if (s.variant === 'A') {
+        const before = s.quys.find((x) => x.id === a.id)
+        const after = out.quys.find((x) => x.id === a.id)
+        if (before?.goal && before.balance < before.goal.amount && after.balance >= after.goal.amount) {
+          out = { ...out, toast: null, celebrate: { pose: 'cheer', title: `Đủ mục tiêu ${after.goal.name}!`, sub: `${after.name} đã có ${after.balance.toLocaleString('vi-VN').replace(/,/g, '.')}đ` } }
+        } else if (after?.streak?.stage === 'win' && before?.streak?.stage !== 'win') {
+          out = { ...out, toast: null, celebrate: { pose: 'jump', title: `Tròn kỳ ${after.streak.cycleNumber}!`, sub: `Chuỗi ${after.streak.streakCount} kỳ liên tiếp 🔥` } }
+        }
+      }
       if (a.source === 'streak' || a.source === 'widget') {
         out = log(out, 'streak_quick_contribute', { quyId: a.id, amount: a.amount, source: a.source })
       }
@@ -595,7 +609,8 @@ function reducer(s, a) {
       const toast = skipped
         ? `${dd}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì Ví MoMo không đủ`
         : `${dd}: đã tự động góp ${total.toLocaleString('vi-VN').replace(/,/g, '.')}đ vào ${done} quỹ`
-      return log({ ...out, toast }, 'auto_pull_run', { date: due, count: done, total, skipped })
+      if (done && !out.celebrate) out = { ...out, celebrate: { pose: 'joy', title: 'Đã tự động góp!', sub: `${total.toLocaleString('vi-VN').replace(/,/g, '.')}đ vào ${done} quỹ · ${dd}` } }
+      return log({ ...out, toast: out.celebrate && !skipped ? null : toast }, 'auto_pull_run', { date: due, count: done, total, skipped })
     }
 
     case 'MONEY_OUT':

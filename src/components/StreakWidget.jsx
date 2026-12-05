@@ -1,6 +1,7 @@
 import React from 'react'
 import { SCENES, MARKS, MASCOTS, STREAK_STAGES, shortK } from './StreakAssets.js'
 import { vnd } from '../lib/format.js'
+import { MascotBuddy } from './Mascot.jsx'
 
 // Compact glanceable streak pill for QuyHome Savings cards (Variant A only).
 export function StreakHomePill({ streak }) {
@@ -303,6 +304,7 @@ export function StreakInline({ q, onContribute, onFreeze, onOpenGoal }) {
       : `Kỳ ${st.cycleNumber} · ${vnd(paid)} / ${shortK(st.cycleTarget)}`
   return (
     <div className={`card sinl stage-${stage}`}>
+      <MascotBuddy stage={stage} />
       <button className="sinl-ring" onClick={onOpenGoal} aria-label={`Mục tiêu ${goalPct}%`}>
         <svg viewBox="0 0 60 60" width="58" height="58">
           <circle cx="30" cy="30" r={r} fill="none" stroke="#F0F0F3" strokeWidth="6" />
