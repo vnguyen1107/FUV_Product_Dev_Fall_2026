@@ -3,7 +3,8 @@ import { useStore, notYet, uid } from '../lib/store.jsx'
 import { Header, Field, Chip, Btn } from '../components/ui.jsx'
 import { QuyArt, ART_KEYS, MoneyBadge, Avatar, TypeArt, JarArt } from '../components/art.jsx'
 import { ICheck, IPlus } from '../components/icons.jsx'
-import { USER, NAME_SUGGESTIONS } from '../lib/config.js'
+import { USER, NAME_SUGGESTIONS, QUICK_STARTS } from '../lib/config.js'
+import { vnd, fmtDate, todayISO, addMonths } from '../lib/format.js'
 
 // Create-Quỹ wizard (screenshots: create_quy_1/2/3).
 const STEPS = ['Chọn loại quỹ', 'Đặt tên', 'Bạn có biết']
@@ -14,8 +15,10 @@ const TYPES = [
 ]
 
 export default function CreateQuy({ nav }) {
-  const { dispatch } = useStore()
+  const { state, dispatch } = useStore()
+  const isA = state.variant === 'A'
   const [step, setStep] = useState(0)
+  const [tpl, setTpl] = useState(null) // version A quick-start template (goal to set after creating)
   const [type, setType] = useState(null)
   const [name, setName] = useState('')
   const [desc, setDesc] = useState('')
@@ -28,6 +31,13 @@ export default function CreateQuy({ nav }) {
   const create = () => {
     const id = uid()
     dispatch({ type: 'CREATE_QUY', id, name: name.trim(), desc: desc.trim(), qtype: type, art })
+    if (isA && tpl) {
+      // Quick start: set the goal right away, then go straight to Tự động góp (create → plan → automate)
+      dispatch({ type: 'SET_GOAL', id, goal: { name: tpl.name, emoji: tpl.emoji, amount: tpl.amount, due: tpl.dueISO } })
+      dispatch({ type: 'LOG', name: 'quick_start_used', props: { template: tpl.key } })
+      nav.replace('quy', { id })
+      return nav.go('autopull', { id, fromCreate: true })
+    }
     nav.replace('quy', { id })
   }
 
@@ -73,6 +83,28 @@ export default function CreateQuy({ nav }) {
                 <span className="amt-pill"><MoneyBadge size={18} /> 0đ</span>
               </div>
 
+              {isA && type === 'mot' && (
+                <div className="qs">
+                  <div className="qs-head">Bắt đầu nhanh · khoản lớn sắp tới <span className="util-new">MỚI</span></div>
+                  <div className="hscroll-x qs-list">
+                    {QUICK_STARTS.map((t) => {
+                      const dueISO = t.due || addMonths(todayISO(), t.months)
+                      const on = tpl?.key === t.key
+                      return (
+                        <button key={t.key} className={`qs-card ${on ? 'on' : ''}`} onClick={() => {
+                          if (on) { setTpl(null); return }
+                          setTpl({ ...t, dueISO }); setName(t.name); setArt(t.art); setDesc(t.note)
+                        }}>
+                          <span className="qs-emoji">{t.emoji}</span>
+                          <span className="qs-name">{t.name}</span>
+                          <span className="qs-meta">{vnd(t.amount)} · {fmtDate(dueISO)}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {tpl && <div className="qs-note">Mục tiêu {vnd(tpl.amount)} trước {fmtDate(tpl.dueISO)}. Bạn sửa được sau.</div>}
+                </div>
+              )}
               <Field label="Tên quỹ" required count={name.length} max={60} focused={focus === 'name'}>
                 <input value={name} maxLength={60} placeholder="Nhập tên quỹ" onFocus={() => setFocus('name')} onBlur={() => setFocus(null)}
                   onChange={(e) => setName(e.target.value)} aria-label="Tên quỹ" />

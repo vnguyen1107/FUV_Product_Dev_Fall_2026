@@ -109,3 +109,14 @@ export const SPEND_SUGGESTIONS = [
   { label: 'Cơm nhà 3 bữa', title: 'Tiền đi chợ' },
   { label: 'Chăm thú cưng', title: 'Tiền hạt, pate' },
 ]
+
+// Version A "Bắt đầu nhanh": templates for big known expenses (research report: Tết, học phí, đám cưới, tiền trọ,
+// khoản đệm). Picking one fills the name, background and goal; after "Tạo Quỹ" the user lands on Tự động góp.
+// `months` = due date this many months from today; `due` = a fixed date (Tết). Amounts are editable defaults.
+export const QUICK_STARTS = [
+  { key: 'tet', emoji: '🧧', name: 'Tết 2027', art: 'yellow', amount: 3_000_000, due: '2027-01-31', note: 'Lì xì, quà, vé xe về quê' },
+  { key: 'hocphi', emoji: '🎓', name: 'Học phí kỳ tới', art: 'blue', amount: 8_000_000, months: 8, note: 'Phần học phí tự lo' },
+  { key: 'cuoi', emoji: '💐', name: 'Đám cưới bạn thân', art: 'pink', amount: 1_000_000, months: 4, note: 'Mừng cưới + đi lại' },
+  { key: 'tro', emoji: '🏠', name: 'Dự phòng tiền trọ', art: 'green', amount: 3_000_000, months: 6, note: '1 tháng tiền nhà' },
+  { key: 'dem', emoji: '🛟', name: 'Quỹ đệm phát sinh', art: 'green', amount: 2_000_000, months: 6, note: 'Ốm, hỏng xe, đám tiệc bất ngờ' },
+]

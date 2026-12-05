@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
-import { firstRun, followingRun } from './autopull.js'
+import { firstRun, followingRun, perMonth } from './autopull.js'
 import { SIM_START_WALLET, SIM_CYCLE_TARGET, getSimScript, scriptForVariant } from './sim.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
@@ -21,10 +21,20 @@ const categoryFor = (variant, goal, current) => (variant === 'A' && goal ? 'Qu�
 export const uid = () => Math.random().toString(36).slice(2, 9)
 const nowISO = () => new Date().toISOString()
 
+// One plan number: the amount per period comes from the deadline (months left until goal.due), the same way
+// Tự động góp suggests it. Falls back to 1/10 of the goal when there is no due date.
+export function periodTargetFor(goal, balance = 0) {
+  const left = Math.max(0, goal.amount - balance)
+  if (!goal.due) return Math.max(100_000, Math.round((goal.amount / 10) / 50_000) * 50_000 || 500_000)
+  const now = new Date()
+  const [y, m] = goal.due.split('-').map(Number)
+  const months = Math.max(1, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()))
+  return Math.max(100_000, Math.ceil(left / months / 10_000) * 10_000)
+}
+
 export function defaultStreakForGoal(goal, balance = 0) {
   if (!goal) return null
-  const rawTarget = Math.round((goal.amount / 10) / 50_000) * 50_000
-  const cycleTarget = Math.max(100_000, rawTarget || 500_000)
+  const cycleTarget = periodTargetFor(goal, balance)
   return {
     streakCount: 0,
     baseStreak: 0,
@@ -392,7 +402,11 @@ function reducer(s, a) {
         ...q,
         goal: a.goal,
         category: categoryFor(s.variant, a.goal, q.category),
-        ...(s.variant === 'A' ? { streak: q.streak || defaultStreakForGoal(a.goal, q.balance) } : {}),
+        ...(s.variant === 'A' ? {
+          streak: q.streak
+            ? { ...q.streak, cycleTarget: q.autoPull?.active ? q.streak.cycleTarget : periodTargetFor(a.goal, q.balance) }
+            : defaultStreakForGoal(a.goal, q.balance),
+        } : {}),
         activity: [act('goal', { text: a.goal.name }), ...q.activity],
       }))
       return log({ ...next, toast: 'Đặt mục tiêu thành công' }, 'goal_set', { quyId: a.id, amount: a.goal.amount, due: a.goal.due })
@@ -569,7 +583,12 @@ function reducer(s, a) {
       const q0 = s.quys.find((q) => q.id === a.id)
       const isNew = !q0?.autoPull
       const sched = { ...a.schedule, active: true, nextRun: firstRun(a.schedule), createdAt: q0?.autoPull?.createdAt || nowISO() }
-      const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: sched, activity: isNew ? [act('auto_on', { amount: sched.amount }), ...q.activity] : q.activity }))
+      const next = mapQuy(s, a.id, (q) => ({
+        ...q,
+        autoPull: sched,
+        ...(q.streak ? { streak: { ...q.streak, cycleTarget: Math.max(10_000, Math.round(perMonth(sched) / 10_000) * 10_000) } } : {}),
+        activity: isNew ? [act('auto_on', { amount: sched.amount }), ...q.activity] : q.activity,
+      }))
       return log({ ...next, toast: isNew ? 'Đã bật tự động góp' : 'Đã lưu thay đổi' }, isNew ? 'auto_pull_created' : 'auto_pull_updated',
         { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind })
     }
@@ -579,6 +598,15 @@ function reducer(s, a) {
       const active = !q0.autoPull.active
       const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, active, nextRun: active ? firstRun(q.autoPull) : q.autoPull.nextRun } }))
       return log({ ...next, toast: active ? 'Đã tiếp tục tự động góp' : 'Đã tạm dừng tự động góp' }, active ? 'auto_pull_resumed' : 'auto_pull_paused', { quyId: a.id })
+    }
+    case 'AUTO_PULL_SKIP_NEXT': {
+      const q0 = s.quys.find((q) => q.id === a.id)
+      if (!q0?.autoPull?.active) return s
+      const skipped = q0.autoPull.nextRun
+      const nextRun = followingRun(q0.autoPull, skipped)
+      const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, nextRun } }))
+      const f = (iso) => iso.split('-').reverse().join('/')
+      return log({ ...next, toast: `Đã bỏ qua lần ${f(skipped)} · lần tới ${f(nextRun)}` }, 'auto_pull_skipped', { quyId: a.id, skipped, nextRun })
     }
     case 'AUTO_PULL_DELETE': {
       const next = mapQuy(s, a.id, (q) => { const { autoPull, ...rest } = q; return rest })

@@ -40,6 +40,7 @@ export default function AutoPull({ nav, params }) {
         <div className="pad goal-body">
           <div className="card goal-card ap-intro">
             <div className="ap-icon" aria-hidden="true">🔁</div>
+            {params.fromCreate && <div className="ap-step">✓ Đã tạo quỹ và mục tiêu · Bước cuối</div>}
             <div className="ap-title">Tự chuyển tiền từ Ví MoMo vào <b>{q.name}</b></div>
             <div className="muted small">Không cần chia tiền thủ công mỗi lần nhận lương. Bạn có thể tạm dừng hoặc tắt bất cứ lúc nào.</div>
           </div>
@@ -111,6 +112,11 @@ export default function AutoPull({ nav, params }) {
             </div>
           )}
 
+          {cur?.active && (
+            <button className="ap-skip" onClick={(e) => { e.stopPropagation(); dispatch({ type: 'AUTO_PULL_SKIP_NEXT', id: q.id }); nav.back() }}>
+              ⏭ Bỏ qua lần tới ({fmtDate(cur.nextRun)}) · tháng này eo hẹp?
+            </button>
+          )}
           {cur && (
             <div className="ap-manage" onClick={(e) => e.stopPropagation()}>
               <Btn kind="outline" onClick={() => { dispatch({ type: 'AUTO_PULL_PAUSE', id: q.id }); nav.back() }}>
@@ -124,6 +130,9 @@ export default function AutoPull({ nav, params }) {
       </div>
       <div className="page-footer" onClick={(e) => e.stopPropagation()}>
         <Btn className="w100" disabled={!amount} onClick={save}>{cur ? 'Lưu thay đổi' : 'Bật tự động góp'}</Btn>
+        {params.fromCreate && !cur && (
+          <button className="ap-later" onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_later', props: { quyId: q.id } }); nav.back() }}>Để sau</button>
+        )}
       </div>
       {focus && (
         <div onClick={(e) => e.stopPropagation()}>

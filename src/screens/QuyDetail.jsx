@@ -505,7 +505,15 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
             </div>
 
             {mode === 'out' && isA ? (
-              <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} />
+              <>
+                <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} />
+                {q.goal && amt > 0 && amt <= q.balance && (
+                  <div className="goal-delay">
+                    ⏳ Rút {vnd(amt)} sẽ làm <b>{q.goal.name}</b> chậm khoảng <b>{Math.max(1, Math.ceil(amt / Math.max(1, q.streak?.cycleTarget || amt)))} kỳ góp</b>.
+                    {q.goal.due && <> Hạn {fmtDate(q.goal.due)} vẫn giữ nguyên.</>}
+                  </div>
+                )}
+              </>
             ) : (
               <div className="amt-status">
                 {amt > max ? <span className="err-inline">Số dư không đủ</span> : <span className="muted tiny">&nbsp;</span>}
