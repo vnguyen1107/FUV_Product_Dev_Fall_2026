@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
 import { SIM_START_WALLET, SIM_FLASH_SALE_SECONDS, getSimScript, getSimDay, scriptForVariant } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
+import { resolveTelemetryEndpoint } from '../lib/tracker.js'
 import { Btn } from './ui.jsx'
 import { SimCheckout } from './SimCheckout.jsx'
 
@@ -126,6 +127,12 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
               onChange={(e) => setPidInput(e.target.value)}
             />
           </div>
+          {resolveTelemetryEndpoint() && (
+            <div className="sim-consent">
+              Bản mẫu cho bài tập lớp, không phải ứng dụng MoMo thật. Các thao tác của bạn trong phiên này được ghi lại
+              để nhóm phân tích. Không nhập thông tin cá nhân thật; chỉ cần tên gọi hoặc mã như P01.
+            </div>
+          )}
 
           <Btn
             className="w100 mt16"

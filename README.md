@@ -48,10 +48,16 @@ npm run build:all      # rebuilds all three files above (do this before every pu
 Anything else the real app has (Chuyển tiền, QR, Cài đặt, Đặc quyền, Cộng đồng…) shows a
 "chưa có trong bản mẫu" toast and is logged as `tap_not_simulated`, so we can see what testers tried to open.
 
+## Online test website (Vercel + Convex)
+
+The site is hosted free on **Vercel** and records one row per test session in **Convex**. Setup, links and data
+downloads: **[`HOSTING.md`](HOSTING.md)**. Only simulation links (`?sim=1`, which show a recording notice) or sessions with
+a tester ID are recorded; `/mvp` and `/goc` are showcase pages that record nothing.
+
 ## Running a test session
 
-### Option A: Automated 7-Day A/B Simulation + Auto-Saved CSV (Recommended)
-Run the zero-dependency local/server script from the repo root:
+### Option A: Automated 7-Day A/B Simulation + Auto-Saved CSV
+Online: use the Vercel links in `HOSTING.md`. Offline or on a university server, run the zero-dependency script from the repo root:
 
 ```bash
 PORT=8080 node server/telemetry-server.mjs
@@ -81,5 +87,8 @@ src/
   components/icons.jsx  line icons
   components/art.jsx    original placeholder artwork (fund backgrounds, figures, jar)
   screens/              QuyHome, CreateQuy, QuyDetail (+ tiện ích, Góp/Rút, history), SetGoal
+  lib/tracker.js        session summary + where it is sent; lib/useSessionSync.js sends it while testing / on close
+convex/                 Convex database: sessions table, POST /sessions, CSV/JSON exports (see HOSTING.md)
+scripts/                copy-builds (prototype files), make-web + vercel-build (the website)
 archive/v1/             the first prototype (starter kit, payday plans, A/B); logic to port back as features
 ```

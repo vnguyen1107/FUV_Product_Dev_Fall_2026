@@ -4,3 +4,7 @@ dist
 dist-momo
 dist-mvp
 data/
+web-dist
+convex/_generated
+.env.local
+.vercel

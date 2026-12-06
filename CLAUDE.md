@@ -175,6 +175,20 @@ feature only when `state.variant === 'A'`, so B stays a faithful copy of the rea
 `utility_tap`, `open_utilities`, `goal_set`, `contribute`, `withdraw`, `quy_tab`, `dismiss`, `tap_not_simulated` (feature).
 Every event carries `t`, `pid` (tester ID), `session` and `variant`. The log survives "Bắt đầu phiên mới".
 
+## Hosting and session data (06/12/2026)
+
+The test website is on **Vercel** (`vercel.json` → `scripts/vercel-build.mjs` → `npm run build:web` → `web-dist/`:
+`/` A/B, `/mvp` locked A, `/goc` locked B). Sessions go to **Convex** (`convex/`: `sessions` table upserted by
+`sessionId`, `POST /sessions`, exports `export.csv` / `events.csv` / `export.json` behind `?key=EXPORT_KEY`).
+The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it into `https://<x>.convex.site/sessions`.
+- Only sessions where the tester saw the recording notice are sent (`shouldRecord`: simulation or a tester ID).
+  Don't widen this without adding a notice.
+- `useSessionSync` sends a snapshot 3 s after the last event and a beacon when the page is hidden/closed, so drop-offs
+  are kept. Use `import.meta.env.VITE_…` directly (optional chaining stops Vite from substituting it).
+- If you add a metric, add it to `buildSessionSummary` and to `SESSION_COLUMNS` in `convex/http.js` (and the CSV list in
+  `server/telemetry-server.mjs`). Pushing to `main` redeploys the site and the Convex functions.
+- Keys (`CONVEX_DEPLOY_KEY`, `EXPORT_KEY`) live only in the Vercel / Convex dashboards, never in the repo or TRACKER.md.
+
 ## Design rules
 
 - Match the real app: colours sampled from the screenshots (primary `#EC2F95`, page `#F2F1F6`, selected chip

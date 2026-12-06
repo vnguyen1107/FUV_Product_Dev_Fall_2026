@@ -1,7 +1,10 @@
 // Per-session automated telemetry engine.
 // - Tracks 1 live summary per session (handles mid-session drop-offs cleanly).
 // - Captures Day 1 salary split, tiered choice totals, UI-driven downgrades, savings raids, Flash Sale, Streak/Freeze, and UI speed.
-// - Persists locally in localStorage ('quy-momo-sessions-v1') and auto-syncs to /api/sessions (CSV + JSON).
+// - Persists locally in localStorage ('quy-momo-sessions-v1') and auto-syncs to an endpoint (see resolveTelemetryEndpoint):
+//   ?endpoint=… > window.__TELEMETRY_URL__ > VITE_TELEMETRY_URL > Convex (VITE_CONVEX_URL, set by the Vercel build) > /api/sessions.
+// - Only sessions where the tester saw the recording notice are sent: the 7-day simulation (?sim=1, start screen) or a
+//   session with a tester ID typed in the demo panel. Everything else stays in this browser only.
 
 const ARCHIVE_KEY = 'quy-momo-sessions-v1'
 
@@ -13,8 +16,11 @@ export function resolveTelemetryEndpoint() {
     if (typeof window !== 'undefined' && window.__TELEMETRY_URL__) {
       return String(window.__TELEMETRY_URL__).trim()
     }
-    const envUrl = import.meta?.env?.VITE_TELEMETRY_URL
+    const envUrl = import.meta.env.VITE_TELEMETRY_URL
     if (envUrl) return String(envUrl).trim()
+    // Hosted on Vercel: `npx convex deploy` sets VITE_CONVEX_URL (https://x.convex.cloud); HTTP routes live on .convex.site
+    const convexUrl = import.meta.env.VITE_CONVEX_URL
+    if (convexUrl) return String(convexUrl).trim().replace(/\/+$/, '').replace(/\.convex\.cloud$/, '.convex.site') + '/sessions'
     if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
       const port = window.location.port
       if (port !== '5173' && port !== '4173') {
@@ -166,6 +172,7 @@ export function buildSessionSummary(state, overrideStatus = null) {
     // Extra
     receiptViewedCount,
     eventCount: sessionEvents.length,
+    page: typeof window !== 'undefined' ? window.location.pathname : '',
     events: sessionEvents,
   }
 }
@@ -202,17 +209,20 @@ export async function flushSessionSnapshot(summary, { beacon = false } = {}) {
   saveSessionLocally(summary)
   const endpoint = resolveTelemetryEndpoint()
   if (!endpoint) return { synced: false, reason: 'local_only' }
+  if (!shouldRecord(summary)) return { synced: false, reason: 'no_consent' }
 
   const payload = JSON.stringify(summary)
+  // text/plain is a "simple" request: no CORS preflight, and sendBeacon accepts it cross-origin (Convex is another domain).
+  // Every receiver (Convex, server/telemetry-server.mjs, the Apps Script) parses the raw body as JSON.
   try {
     if (beacon && typeof navigator !== 'undefined' && navigator.sendBeacon) {
-      const blob = new Blob([payload], { type: 'application/json' })
+      const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' })
       const ok = navigator.sendBeacon(endpoint, blob)
       if (ok) return { synced: true, via: 'beacon' }
     }
     const res = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: payload,
       keepalive: true,
     })
@@ -220,4 +230,8 @@ export async function flushSessionSnapshot(summary, { beacon = false } = {}) {
   } catch {
     return { synced: false, reason: 'network_error' }
   }
+}
+// Send to the server only if the tester was told the session is recorded (simulation start screen or tester ID).
+export function shouldRecord(summary) {
+  return !!(summary && summary.eventCount > 0 && (summary.simMode || summary.pid))
 }

@@ -1,0 +1,82 @@
+# Hosting the test website (Vercel + Convex, both free)
+
+- **Vercel** hosts the prototype as a public website and rebuilds it on every push to `main`.
+- **Convex** stores one row per test session. A tester who closes the tab midway still leaves a row.
+
+You only set this up once, in a browser (a phone works). The code is already in the repo:
+- `vercel.json`, `scripts/vercel-build.mjs`, `scripts/make-web.mjs` (the website build)
+- `convex/` (the database and its endpoints)
+- `src/lib/useSessionSync.js` (sends the sessions)
+
+## What testers get
+
+| Link | What it is |
+|---|---|
+| `https://<project>.vercel.app/?variant=A&sim=1&reset=1` | 7-day simulation on **version A (MVP)**. Data is recorded. |
+| `https://<project>.vercel.app/?variant=B&sim=1&reset=1` | 7-day simulation on **version B (MoMo gốc)**. Data is recorded. |
+| `https://<project>.vercel.app/mvp` | MVP showcase (locked A). Nothing is recorded. |
+| `https://<project>.vercel.app/goc` | MoMo gốc showcase (locked B). Nothing is recorded. |
+| `https://<project>.vercel.app/` | Both versions with the A/B switch in the demo panel. |
+
+A session is sent to Convex only when the tester has seen the recording notice:
+- the simulation start screen (`?sim=1`) shows it, or
+- a moderator typed a tester ID in the demo panel.
+
+Everything else stays in the tester's own browser. Search engines are told not to index the site.
+
+## Setup (about 10 minutes, once)
+
+### 1. Convex: create the database and a deploy key
+1. Go to **dashboard.convex.dev** and sign in with GitHub.
+2. **Create a project.** Name it, for example, `fuv-quy-test`.
+3. Open the project's **Production** deployment.
+4. Go to **Settings → URL & Deploy Key → Generate Production Deploy Key**, then copy the key.
+   - Treat it like a password. Don't paste it in chat, the repo or TRACKER.md.
+5. Stay in **Settings → Environment Variables** and add `EXPORT_KEY`.
+   - Its value is any long random password you choose. It protects the data downloads.
+
+### 2. Vercel: host the site
+1. Go to **vercel.com** and sign up with GitHub (the free Hobby plan).
+2. Choose **Add New… → Project**, then import `FUV_Product_Dev_Fall_2026`.
+3. **Project name:** pick one without "momo", for example `fuv-quy-prototype`. It becomes the address.
+4. Leave Framework, Build and Output as they are. `vercel.json` sets them.
+5. Under **Environment Variables**, add `CONVEX_DEPLOY_KEY` with the key from step 1.4.
+   - Select the **Production** environment only.
+6. Press **Deploy**.
+   - The build log should end with: `Session data → https://….convex.cloud`.
+
+From now on, every push to `main` redeploys both the site and the Convex functions.
+
+## Getting the data
+
+Your Convex address is in the Convex dashboard, under **Settings → URL & Deploy Key → HTTP Actions URL**. It ends in `.convex.site`.
+
+| Download | Link |
+|---|---|
+| One row per session (Excel / Google Sheets) | `https://<name>.convex.site/export.csv?key=<EXPORT_KEY>` |
+| One row per event, all sessions | `https://<name>.convex.site/events.csv?key=<EXPORT_KEY>` |
+| Everything (JSON) | `https://<name>.convex.site/export.json?key=<EXPORT_KEY>` |
+
+You can also browse the `sessions` table in the Convex dashboard (**Data**).
+
+- **Keep the export links private.** The key is in the link.
+- **To change the key:** edit `EXPORT_KEY` in Convex.
+
+## Rules for the test
+
+- **Tell every tester** that the session is recorded. The start screen says it too.
+- **Use names or codes only.** Testers type a first name or a code (P01…), never a full name or contact details.
+- **Share the links only with testers, the class and MoMo's team.** The site shows MoMo's branding and must never
+  pass for the real app.
+- **Free plans:**
+  - Vercel Hobby is for non-commercial projects, which a class project is.
+  - Convex's free plan is far above what a user test needs.
+
+## If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The build log says `Building without Convex` | `CONVEX_DEPLOY_KEY` is missing or not set for Production. Add it and redeploy. |
+| `export.csv` says 401 | `EXPORT_KEY` isn't set in Convex, or the `?key=` is wrong. |
+| No rows appear | The tester didn't use a `?sim=1` link or a tester ID. Check the demo panel's "Lưu trữ phiên" line: it shows where sessions go. |
+| Local testing without Vercel | `server/telemetry-server.mjs` still works the same way (see `server/README.md`). |

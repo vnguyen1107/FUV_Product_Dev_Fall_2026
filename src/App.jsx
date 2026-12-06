@@ -4,6 +4,7 @@ import { Toast } from './components/ui.jsx'
 import { SimOverlay } from './components/SimOverlay.jsx'
 import { buildSessionSummary, loadLocalSessions, flushSessionSnapshot, resolveTelemetryEndpoint } from './lib/tracker.js'
 import { nowTime, vnd } from './lib/format.js'
+import { useSessionSync } from './lib/useSessionSync.js'
 import QuyHome from './screens/QuyHome.jsx'
 import CreateQuy from './screens/CreateQuy.jsx'
 import QuyDetail from './screens/QuyDetail.jsx'
@@ -167,7 +168,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       <input className="pinput" value={state.participant} placeholder="Mã người thử, VD: P01" aria-label="Mã người thử"
         onChange={(e) => dispatch({ type: 'PARTICIPANT', id: e.target.value.trim() })} />
       <button className="pbtn" onClick={onReset}>↺ Bắt đầu phiên mới</button>
-      <div className="dim tiny mt8">Phiên cũ tự động lưu (kể cả khi dừng giữa chừng) trước khi tạo phiên mới.</div>
+      <div className="dim tiny mt8">Phiên cũ tự động lưu (kể cả khi dừng giữa chừng) trước khi tạo phiên mới.{endpoint ? ' Có mã người thử thì phiên được gửi về máy chủ của nhóm; báo trước cho người thử.' : ''}</div>
 
       <h2>Event log ({state.events.length})</h2>
       <div className="log">
@@ -195,7 +196,8 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
 }
 
 function Stage() {
-  const { dispatch } = useStore()
+  const { state, dispatch } = useStore()
+  useSessionSync(state)
   const [phone, setPhone] = useState(isPhone())
   const [fullscreen, setFullscreen] = useState(() => new URLSearchParams(location.search).get('fullscreen') === '1')
   const [resetKey, setResetKey] = useState(0)

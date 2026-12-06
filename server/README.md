@@ -1,5 +1,8 @@
 # University Server Hosting & Session Telemetry
 
+> The team's online test website now runs on Vercel + Convex (see `../HOSTING.md`). This server is still the offline /
+> self-hosted option; it receives exactly the same session snapshots.
+
 This folder provides a **zero-dependency Node.js server** (`telemetry-server.mjs`) that serves the built Quỹ MoMo prototype and automatically records **1 row per user session** — including partial sessions if a tester closes the tab or leaves midway.
 
 ## Quick Start (University Server or Local)

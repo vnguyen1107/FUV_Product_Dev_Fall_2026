@@ -1,0 +1,100 @@
+import { httpRouter, httpActionGeneric, anyApi } from 'convex/server'
+
+// Public endpoints on https://<deployment>.convex.site
+//   POST /sessions                 the prototype sends a session snapshot (JSON, sent as text/plain to skip CORS preflight)
+//   GET  /export.csv?key=…         one row per session (open in Excel / Google Sheets)
+//   GET  /events.csv?key=…         one row per event, every session
+//   GET  /export.json?key=…        everything, including each session's events
+// The exports need the EXPORT_KEY environment variable (Convex dashboard → Settings → Environment Variables).
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Max-Age': '86400',
+}
+const MAX_BYTES = 800_000 // Convex documents are capped at 1 MB
+
+const SESSION_COLUMNS = [
+  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'status',
+  'startedAt', 'updatedAt', 'durationMs', 'lastDayReached',
+  'day1SpendingAlloc', 'day1SavingAlloc',
+  'savingEndBalance', 'spendingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6', 'totalEndBalance',
+  'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount',
+  'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary',
+  'downgradeCount', 'downgradeAfterAlertCount', 'checkoutBackoutCount',
+  'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount',
+  'streakStartCount', 'streakEndCount', 'streakQuickContributeCount', 'streakFreezeUsed', 'widgetOpened', 'widgetPinned',
+  'actionCount', 'avgActionMs', 'medianActionMs', 'receiptViewedCount', 'eventCount', 'page',
+]
+
+function cell(val) {
+  if (val === null || val === undefined) return ''
+  const s = typeof val === 'object' ? JSON.stringify(val) : String(val)
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
+const toCsv = (cols, rows) => '﻿' + [cols.join(','), ...rows.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n') + '\n'
+
+function keyOk(req) {
+  const want = process.env.EXPORT_KEY
+  const got = new URL(req.url).searchParams.get('key')
+  return !!want && got === want
+}
+const denied = () => new Response('Missing or wrong ?key= (set EXPORT_KEY in the Convex dashboard first).', { status: 401 })
+const file = (body, type, name) =>
+  new Response(body, { status: 200, headers: { 'Content-Type': type, 'Content-Disposition': `attachment; filename="${name}"` } })
+
+const http = httpRouter()
+
+http.route({ path: '/sessions', method: 'OPTIONS', handler: httpActionGeneric(async () => new Response(null, { status: 204, headers: CORS })) })
+
+http.route({
+  path: '/sessions',
+  method: 'POST',
+  handler: httpActionGeneric(async (ctx, req) => {
+    const text = await req.text()
+    if (text.length > MAX_BYTES) return new Response('Too large', { status: 413, headers: CORS })
+    let summary
+    try { summary = JSON.parse(text) } catch { return new Response('Bad JSON', { status: 400, headers: CORS }) }
+    if (!summary || typeof summary.sessionId !== 'string' || !summary.sessionId || summary.sessionId.length > 120) {
+      return new Response('Missing sessionId', { status: 400, headers: CORS })
+    }
+    await ctx.runMutation(anyApi.sessions.upsert, { summary })
+    return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { ...CORS, 'Content-Type': 'application/json' } })
+  }),
+})
+
+http.route({
+  path: '/export.csv',
+  method: 'GET',
+  handler: httpActionGeneric(async (ctx, req) => {
+    if (!keyOk(req)) return denied()
+    const rows = await ctx.runQuery(anyApi.sessions.all, {})
+    return file(toCsv(SESSION_COLUMNS, rows.map((r) => r.summary)), 'text/csv; charset=utf-8', 'sessions.csv')
+  }),
+})
+
+http.route({
+  path: '/events.csv',
+  method: 'GET',
+  handler: httpActionGeneric(async (ctx, req) => {
+    if (!keyOk(req)) return denied()
+    const rows = await ctx.runQuery(anyApi.sessions.all, {})
+    const events = rows.flatMap((r) => (r.summary.events || []).map((e) => ({ sessionId: r.sessionId, ...e })))
+    const cols = ['sessionId', 't', 'pid', 'variant', 'simDay', 'name']
+    for (const e of events) for (const k of Object.keys(e)) if (!cols.includes(k)) cols.push(k)
+    return file(toCsv(cols, events), 'text/csv; charset=utf-8', 'events.csv')
+  }),
+})
+
+http.route({
+  path: '/export.json',
+  method: 'GET',
+  handler: httpActionGeneric(async (ctx, req) => {
+    if (!keyOk(req)) return denied()
+    const rows = await ctx.runQuery(anyApi.sessions.all, {})
+    return file(JSON.stringify(rows.map((r) => r.summary), null, 2), 'application/json; charset=utf-8', 'sessions.json')
+  }),
+})
+
+export default http

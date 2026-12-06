@@ -10,9 +10,11 @@
     "preview": "vite preview",
     "build:momo": "vite build --mode single-b --outDir dist-momo",
     "build:mvp": "vite build --mode single-a --outDir dist-mvp",
-    "build:all": "vite build --mode single && vite build --mode single-b --outDir dist-momo && vite build --mode single-a --outDir dist-mvp && node scripts/copy-builds.mjs"
+    "build:all": "vite build --mode single && vite build --mode single-b --outDir dist-momo && vite build --mode single-a --outDir dist-mvp && node scripts/copy-builds.mjs",
+    "build:web": "npm run build:all && node scripts/make-web.mjs"
   },
   "dependencies": {
+    "convex": "^1.31.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
