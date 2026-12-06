@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** UX-psychology pass on version A done (rules now in CLAUDE.md → "Journey psychology rules"). Next: user tests / public test website.
-- **Touching:** nothing right now (`src/` is free)
-- **Updated:** 2026-12-06 05:05
+- **Status:** Setting up free hosting on Vercel + session data in Convex (public test website).
+- **Touching:** `convex/` (new), `vercel.json`, `scripts/`, `package.json`, `src/lib/tracker.js`, small note in `src/components/SimOverlay.jsx`, README/CLAUDE.md
+- **Updated:** 2026-12-06 16:19
 
 ### Alex
 - **Status:** Pushed Clean Legal-Name Merchant Receipt (Variant A), opt-in 7-day A/B simulation (`?sim=1`, two equivalent scripts `S1` for B / `S2` for A, tiered choices, simulated QR checkout, fullscreen mode), and automated per-session CSV telemetry server (`server/telemetry-server.mjs`) to feature branch `feat/sim-tracker-receipt` for Liam to review and merge into `main`.
