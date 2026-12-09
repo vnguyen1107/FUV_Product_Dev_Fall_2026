@@ -4,6 +4,7 @@ import { httpRouter, httpActionGeneric, anyApi } from 'convex/server'
 //   POST /sessions                 the prototype sends a session snapshot (JSON, sent as text/plain to skip CORS preflight)
 //   GET  /export.csv?key=…         one row per session (open in Excel / Google Sheets)
 //   GET  /events.csv?key=…         one row per event, every session
+//   GET  /survey.csv?key=…         one row per answered end-of-test questionnaire (ratings 1–10 + comment)
 //   GET  /export.json?key=…        everything, including each session's events
 // The exports need the EXPORT_KEY environment variable (Convex dashboard → Settings → Environment Variables).
 
@@ -26,6 +27,7 @@ const SESSION_COLUMNS = [
   'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount',
   'streakStartCount', 'streakEndCount', 'streakQuickContributeCount', 'streakFreezeUsed', 'widgetOpened', 'widgetPinned',
   'actionCount', 'avgActionMs', 'medianActionMs', 'receiptViewedCount', 'eventCount', 'page',
+  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment', 'surveySubmittedAt',
 ]
 
 function cell(val) {
@@ -84,6 +86,21 @@ http.route({
     const cols = ['sessionId', 't', 'pid', 'variant', 'simDay', 'name']
     for (const e of events) for (const k of Object.keys(e)) if (!cols.includes(k)) cols.push(k)
     return file(toCsv(cols, events), 'text/csv; charset=utf-8', 'events.csv')
+  }),
+})
+
+const SURVEY_COLUMNS = ['sessionId', 'pid', 'variant', 'page', 'runOrder', 'status', 'surveySubmittedAt',
+  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment',
+  'savingEndBalance', 'spendingEndBalance', 'savingsRaided', 'flashSaleOutcome', 'durationMs']
+
+http.route({
+  path: '/survey.csv',
+  method: 'GET',
+  handler: httpActionGeneric(async (ctx, req) => {
+    if (!keyOk(req)) return denied()
+    const rows = await ctx.runQuery(anyApi.sessions.all, {})
+    const answered = rows.map((r) => r.summary).filter((s) => s.surveySubmitted)
+    return file(toCsv(SURVEY_COLUMNS, answered), 'text/csv; charset=utf-8', 'survey.csv')
   }),
 })
 

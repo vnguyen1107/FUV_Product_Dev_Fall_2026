@@ -15,7 +15,15 @@ import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 // ---------------------------------------------------------------------------
 
 export const LOCKED_VARIANT = typeof __LOCK_VARIANT__ !== 'undefined' ? __LOCK_VARIANT__ : ''
-const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '')
+// Test links for the 7-day simulation: ?sim=1, or the short paths /a (MVP) and /b (MoMo gốc) on the test website.
+// They keep their own storage, so a showcase page (/mvp, /goc) never opens in the middle of someone's test.
+export const SIM_PATH = (() => {
+  try { return /^\/(a|b)\/?$/i.test(location.pathname) } catch { return false }
+})()
+const SIM_URL = (() => {
+  try { return SIM_PATH || new URLSearchParams(location.search).get('sim') === '1' } catch { return false }
+})()
+const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '') + (SIM_URL ? '-sim' : '')
 const pickVariant = (v) => LOCKED_VARIANT || (v === 'B' ? 'B' : 'A')
 const categoryFor = (variant, goal, current) => (variant === 'A' && goal ? 'Quỹ tiết kiệm' : (current && current !== 'Quỹ tiết kiệm' ? current : 'Quỹ chi tiêu'))
 export const uid = () => Math.random().toString(36).slice(2, 9)
@@ -123,6 +131,7 @@ function emptySim(active = false, scriptId = 'S1', runOrder = 1) {
     day1Alloc: null,
     lastBackout: null,
     flashSaleOutcome: '',
+    survey: null, // { q1..q5: 1–10, comment, submittedAt } after the end-of-test questions
   }
 }
 
@@ -320,6 +329,11 @@ function reducer(s, a) {
         },
       }
       return log(next, 'sim_start', { scriptId: nextScript, runOrder: nextRunOrder, pairedFrom: s.variant })
+    }
+    case 'SIM_SURVEY_SUBMIT': {
+      if (!s.sim?.active || !s.sim.completed || s.sim.survey?.submittedAt) return s
+      const survey = { ...a.answers, comment: String(a.comment || '').slice(0, 1000), submittedAt: nowISO() }
+      return log({ ...s, sim: { ...s.sim, survey } }, 'survey_submitted', { ...a.answers, comment: survey.comment })
     }
     case 'SIM_RECORD_BACKOUT': {
       if (!s.sim?.active) return s
@@ -769,14 +783,21 @@ function initState() {
   const qs = new URLSearchParams(location.search)
   const vParam = qs.get('variant')?.toUpperCase()
   const pidParam = qs.get('pid')?.trim()
-  const simParam = qs.get('sim') === '1'
+  const simParam = SIM_URL
   const runParam = Math.max(1, Number(qs.get('run') || 1) || 1)
   const shouldReset = qs.has('reset')
 
-  let st = shouldReset || simParam
-    ? seed(vParam === 'B' ? 'B' : 'A', { simActive: simParam, runOrder: runParam })
-    : load()
-  if (!LOCKED_VARIANT && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
+  // A tester who reloads or comes back to the test link continues where they were (until they sent the questions).
+  // ?reset starts a new tester on the same device.
+  const saved = simParam && !shouldReset ? load() : null
+  const resume = !!(saved && saved.sim?.active && saved.sim.started && !saved.sim.survey?.submittedAt)
+
+  let st = resume
+    ? saved
+    : shouldReset || simParam
+      ? seed(vParam === 'B' ? 'B' : 'A', { simActive: simParam, runOrder: runParam })
+      : load()
+  if (!resume && !LOCKED_VARIANT && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
     st = {
       ...seed(vParam, { simActive: simParam || !!st.sim?.active, runOrder: runParam }),
       participant: st.participant,
@@ -784,6 +805,7 @@ function initState() {
     }
   }
   if (pidParam) st = { ...st, participant: pidParam }
+  if (resume) st = log(st, 'sim_resumed', { day: st.sim.day, completed: !!st.sim.completed })
 
   // Record session_start on fresh boot
   if (st.events.filter((e) => e.session === st.session).length === 0) {

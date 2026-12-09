@@ -183,11 +183,30 @@ The test website is on **Vercel** (`vercel.json` → `scripts/vercel-build.mjs` 
 The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it into `https://<x>.convex.site/sessions`.
 - Only sessions where the tester saw the recording notice are sent (`shouldRecord`: simulation or a tester ID).
   Don't widen this without adding a notice.
-- `useSessionSync` sends a snapshot 3 s after the last event and a beacon when the page is hidden/closed, so drop-offs
-  are kept. Use `import.meta.env.VITE_…` directly (optional chaining stops Vite from substituting it).
+- The store (`StoreProvider`) sends a snapshot shortly after each event and a beacon when the page is hidden/closed, so
+  drop-offs are kept. Use `import.meta.env.VITE_…` directly (optional chaining stops Vite from substituting it).
+- Tester links `/a` (A) and `/b` (B) are copies of the locked builds that start the 7-day test by themselves
+  (`SIM_PATH` in `store.jsx`). Test sessions use their own storage key (`-sim`) and resume after a reload until the
+  questions are sent; `?reset` starts a new tester.
 - If you add a metric, add it to `buildSessionSummary` and to `SESSION_COLUMNS` in `convex/http.js` (and the CSV list in
   `server/telemetry-server.mjs`). Pushing to `main` redeploys the site and the Convex functions.
 - Keys (`CONVEX_DEPLOY_KEY`, `EXPORT_KEY`) live only in the Vercel / Convex dashboards, never in the repo or TRACKER.md.
+
+## 7-day test: what testers see (09/12/2026, Liam)
+
+Flow: `SimIntro` (3 screens: what Quỹ is and that versions differ → the 7-day challenge → how tasks work + name +
+recording notice → "Bắt đầu") → 7 tasks → `SimSurvey` (congratulations → 5 questions rated 1–10, one per screen →
+optional comment → "Gửi câu trả lời" → thank-you). All in `src/components/Sim*.jsx`; texts in `src/lib/sim.js`.
+- **Task texts:** each day has `task` (short name for the top bar), `story` (situation) and `steps` (numbered; `{ A, B }`
+  when the buttons differ: A says "Góp quỹ" / "Rút / Chuyển", B says "Góp/Rút" → "Góp quỹ" / "Rút quỹ"). Keep B's
+  texts free of A-only features (streak, Freeze). Options and amounts are the experiment: don't change them mid-round.
+- **Large, readable:** top bar "NHIỆM VỤ n/7" + task name + "bấm để xem"; card body ≥16px; buttons ≥54px.
+- **No dead ends:** if no fund can pay a required or chosen item, the card offers "Sang nhiệm vụ tiếp theo" and logs
+  `sim_day_unaffordable`. Day 7 explains that Ví MoMo is 0đ, so money has to be withdrawn from Chi tiêu first.
+- **Questions:** `SURVEY_QUESTIONS` (sim.js) → columns `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`,
+  `rateProtectSavings`, `rateManageBetter`, `surveyComment` (summary, Convex exports incl. `survey.csv`, local server CSV).
+  Same wording in both versions. Events: `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`.
+- This layer only guides testers: **don't change app features to make a task easier.**
 
 ## Design rules
 

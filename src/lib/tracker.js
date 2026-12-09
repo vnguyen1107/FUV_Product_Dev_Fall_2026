@@ -6,6 +6,8 @@
 // - Only sessions where the tester saw the recording notice are sent: the 7-day simulation (?sim=1, start screen) or a
 //   session with a tester ID typed in the demo panel. Everything else stays in this browser only.
 
+import { SURVEY_QUESTIONS } from './sim.js'
+
 const ARCHIVE_KEY = 'quy-momo-sessions-v1'
 
 export function resolveTelemetryEndpoint() {
@@ -121,6 +123,10 @@ export function buildSessionSummary(state, overrideStatus = null) {
 
   const status = overrideStatus || (state.sim?.completed ? 'completed' : 'in_progress')
 
+  // End-of-test questions (1–10), one column per question (see SURVEY_QUESTIONS in sim.js)
+  const survey = state.sim?.survey || null
+  const surveyCols = Object.fromEntries(SURVEY_QUESTIONS.map((q) => [q.col, survey ? (survey[q.key] ?? null) : null]))
+
   return {
     sessionId,
     pid: state.participant || '',
@@ -169,6 +175,11 @@ export function buildSessionSummary(state, overrideStatus = null) {
     actionCount: actionDurations.length,
     avgActionMs,
     medianActionMs,
+    // End-of-test questions
+    surveySubmitted: !!survey?.submittedAt,
+    ...surveyCols,
+    surveyComment: survey?.comment || '',
+    surveySubmittedAt: survey?.submittedAt || '',
     // Extra
     receiptViewedCount,
     eventCount: sessionEvents.length,

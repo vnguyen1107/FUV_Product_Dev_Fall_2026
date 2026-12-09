@@ -4,7 +4,6 @@ import { Toast } from './components/ui.jsx'
 import { SimOverlay } from './components/SimOverlay.jsx'
 import { buildSessionSummary, loadLocalSessions, flushSessionSnapshot, resolveTelemetryEndpoint } from './lib/tracker.js'
 import { nowTime, vnd } from './lib/format.js'
-import { useSessionSync } from './lib/useSessionSync.js'
 import QuyHome from './screens/QuyHome.jsx'
 import CreateQuy from './screens/CreateQuy.jsx'
 import QuyDetail from './screens/QuyDetail.jsx'
@@ -196,8 +195,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
 }
 
 function Stage() {
-  const { state, dispatch } = useStore()
-  useSessionSync(state)
+  const { dispatch } = useStore()
   const [phone, setPhone] = useState(isPhone())
   const [fullscreen, setFullscreen] = useState(() => new URLSearchParams(location.search).get('fullscreen') === '1')
   const [resetKey, setResetKey] = useState(0)

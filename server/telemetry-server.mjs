@@ -51,6 +51,7 @@ const CSV_COLUMNS = [
   'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount',
   'streakStartCount', 'streakEndCount', 'streakQuickContributeCount', 'streakFreezeUsed', 'widgetOpened', 'widgetPinned',
   'actionCount', 'avgActionMs', 'medianActionMs', 'receiptViewedCount', 'eventCount',
+  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment', 'surveySubmittedAt',
 ]
 
 function csvCell(val) {
