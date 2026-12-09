@@ -62,11 +62,10 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
 
   // Day 7: once the tester has acted on the savings fund, bring the task back so they can finish
   const savingQuyForDay7 = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
-  const day7Acted = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end' && (
-    savingQuyForDay7?.streak?.stage === 'win'
-    || savingQuyForDay7?.streak?.stage === 'freeze'
-    || state.events.some((e) => e.session === state.session && e.simDay === 7 && (e.name === 'contribute' || e.name === 'streak_freeze_activated'))
-  ))
+  // Day 7 is the same decision for every tester in both versions: only what they do *today* counts as acting,
+  // not whether the weekly target was already met on Day 1 (that would pre-answer the question for some A testers).
+  const day7Acted = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end'
+    && state.events.some((e) => e.session === state.session && e.simDay === 7 && (e.name === 'contribute' || e.name === 'streak_freeze_activated')))
   useEffect(() => {
     if (day7Acted) dispatch({ type: 'SIM_TOGGLE_CARD', open: true })
   }, [day7Acted, dispatch])
@@ -291,8 +290,14 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
 
               {dayObj.kind === 'streak_end' && (
                 <>
-                  <button className={`sim-btn ${day7Acted ? '' : 'primary'}`} onClick={close}>Vào ứng dụng</button>
-                  <button className={`sim-btn ${day7Acted ? 'primary' : ''}`} onClick={() => dispatch({ type: 'SIM_COMPLETE_DAY', day: 7 })}>
+                  {!day7Acted && <button className="sim-btn" onClick={close}>Vào ứng dụng để góp thêm</button>}
+                  <button
+                    className={`sim-btn ${day7Acted ? 'primary' : ''}`}
+                    onClick={() => {
+                      dispatch({ type: 'LOG', name: 'day7_decision', props: { toppedUp: day7Acted } })
+                      dispatch({ type: 'SIM_COMPLETE_DAY', day: 7 })
+                    }}
+                  >
                     {day7Acted ? 'Hoàn tất 7 ngày ✓' : 'Không góp thêm, hoàn tất'}
                   </button>
                 </>

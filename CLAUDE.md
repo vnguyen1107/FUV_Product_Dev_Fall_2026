@@ -203,6 +203,9 @@ optional comment → "Gửi câu trả lời" → thank-you). All in `src/compon
 - **Large, readable:** top bar "NHIỆM VỤ n/7" + task name + "bấm để xem"; card body ≥16px; buttons ≥54px.
 - **No dead ends:** if no fund can pay a required or chosen item, the card offers "Sang nhiệm vụ tiếp theo" and logs
   `sim_day_unaffordable`. Day 7 explains that Ví MoMo is 0đ, so money has to be withdrawn from Chi tiêu first.
+- **Day 7 is the same choice for everyone** ("Vào ứng dụng để góp thêm" / "Không góp thêm, hoàn tất"), even when an A
+  tester already met the weekly target on Day 1. Only a top-up or Freeze done on Day 7 switches the card to
+  "Hoàn tất 7 ngày ✓". Event `day7_decision` (`toppedUp`).
 - **Questions:** `SURVEY_QUESTIONS` (sim.js) → columns `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`,
   `rateProtectSavings`, `rateManageBetter`, `surveyComment` (summary, Convex exports incl. `survey.csv`, local server CSV).
   Same wording in both versions. Events: `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`.
