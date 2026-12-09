@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
-import { SIM_FLASH_SALE_SECONDS, getSimScript, getSimDay, scriptForVariant, stepsFor } from '../lib/sim.js'
+import { SIM_FLASH_SALE_SECONDS, getSimScript, getSimDay, scriptForVariant, stepsFor, MOVE_MONEY_NOTE } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { SimCheckout } from './SimCheckout.jsx'
 import { SimIntro } from './SimIntro.jsx'
@@ -212,6 +212,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                   </ol>
                 </>
               )}
+              <div className="sim-move">🔁 {rich(MOVE_MONEY_NOTE[state.variant === 'A' ? 'A' : 'B'])}</div>
 
               {dayObj.kind === 'allocate' && (
                 <div className="sim-alloc-box">

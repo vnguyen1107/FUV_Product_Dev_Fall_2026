@@ -78,6 +78,12 @@ export const SURVEY_QUESTIONS = [
 ]
 export const SURVEY_COMMENT = 'Có điều gì làm bạn bối rối hoặc thấy khó dùng không? (không bắt buộc)'
 
+// Shown on every task card: money can be moved at any task, not only on Day 1. Guidance only (no feature change).
+export const MOVE_MONEY_NOTE = {
+  A: 'Ở nhiệm vụ nào (không chỉ nhiệm vụ 1), bạn cũng có thể chuyển tiền giữa **Ví MoMo** và các **Quỹ** bằng nút **Góp quỹ** và **Rút / Chuyển**.',
+  B: 'Ở nhiệm vụ nào (không chỉ nhiệm vụ 1), bạn cũng có thể chuyển tiền giữa **Ví MoMo** và các **Quỹ** bằng nút **Góp/Rút**.',
+}
+
 // Resolve a day's steps for a version.
 export function stepsFor(day, variant) {
   return (day?.steps || []).map((st) => (typeof st === 'string' ? st : st[variant === 'A' ? 'A' : 'B']))

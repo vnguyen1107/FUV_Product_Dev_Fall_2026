@@ -200,6 +200,8 @@ optional comment → "Gửi câu trả lời" → thank-you). All in `src/compon
 - **Task texts:** each day has `task` (short name for the top bar), `story` (situation) and `steps` (numbered; `{ A, B }`
   when the buttons differ: A says "Góp quỹ" / "Rút / Chuyển", B says "Góp/Rút" → "Góp quỹ" / "Rút quỹ"). Keep B's
   texts free of A-only features (streak, Freeze). Options and amounts are the experiment: don't change them mid-round.
+- **Move money any time:** every card shows `MOVE_MONEY_NOTE` (sim.js) under the steps: money can move between Ví MoMo
+  and the Quỹ at any task, not only task 1 (button names per version).
 - **Large, readable:** top bar "NHIỆM VỤ n/7" + task name + "bấm để xem"; card body ≥16px; buttons ≥54px.
 - **No dead ends:** if no fund can pay a required or chosen item, the card offers "Sang nhiệm vụ tiếp theo" and logs
   `sim_day_unaffordable`. Day 7 explains that Ví MoMo is 0đ, so money has to be withdrawn from Chi tiêu first.

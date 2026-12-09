@@ -1165,6 +1165,7 @@ h1, h2, h3 { margin: 0; }
 .sim-steps li { counter-increment: st; position: relative; padding-left: 38px; font-size: 17px; line-height: 1.5; color: #18181B; }
 .sim-steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; background: #18181B; color: #FACC15; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 .sim-hint { margin-top: 14px; padding: 11px 13px; border-radius: 12px; background: #FEF9C3; color: #422006; font-size: 15.5px; line-height: 1.45; }
+.sim-move { margin: 10px 0 4px; padding: 8px 12px; border-radius: 10px; background: #EEF2FF; color: #1E1B4B; font-size: 14.5px; line-height: 1.4; }
 .sim-reopen { margin: 12px 0 8px; font-size: 14px; line-height: 1.45; color: #71717A; }
 .sim-card .sim-alloc-box { margin-top: 14px; padding: 12px 14px; background: #FFF4FA; border: 1.5px solid #F5AEDA; color: #18181B; font-size: 16px; }
 .sim-card .sim-alloc-box b.is-pending { color: var(--pink-text); font-size: 20px; }
