@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** Vercel + Convex hosting code is in `main`; waiting for Liam to create the two free accounts (steps in `HOSTING.md`). Next: user tests.
-- **Touching:** nothing right now (`src/` is free)
-- **Updated:** 2026-12-06 16:26
+- **Status:** Making the 7-day simulation easier for testers: intro screens, clearer + larger task cards, end survey (5 ratings), survey columns in Convex. App features unchanged.
+- **Touching:** `src/components/SimOverlay.jsx`, `src/components/SimCheckout.jsx` (dead-end only), new `SimIntro.jsx` / `SimSurvey.jsx`, `src/lib/sim.js` (task text), `src/lib/store.jsx` (sim actions + resume), `src/lib/tracker.js`, `convex/http.js`, `server/telemetry-server.mjs`, `src/styles.css` (sim section), docs
+- **Updated:** 2026-12-10 02:22
 
 ### Alex
 - **Status:** Synced `PRODUCT_FRAMEWORK.md` with the live Vercel + Convex MVP build (Quick-Start templates, Tự động góp, UX-psychology pass, Clean Legal-Name Receipt, 7-day A/B simulation, and locked pre-test hypotheses H1–H5). Ready for user testing.
