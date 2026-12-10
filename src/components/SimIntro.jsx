@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useStore } from '../lib/store.jsx'
+import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
 import { SIM_START_WALLET, getSimScript, scriptForVariant } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { resolveTelemetryEndpoint } from '../lib/tracker.js'
@@ -17,6 +17,7 @@ export function SimIntro() {
     dispatch({ type: 'LOG', name: 'intro_step', props: { step: n + 1 } })
   }
   const recorded = !!resolveTelemetryEndpoint()
+  const twoRuns = !LOCKED_VARIANT // /1, /2 (and ?sim=1): both versions in a row, questions after each
 
   return (
     <div className="intro" role="dialog" aria-label="Giới thiệu thử nghiệm">
@@ -36,14 +37,21 @@ export function SimIntro() {
               Cảm ơn bạn đã tham gia thử nghiệm. Hôm nay bạn sẽ dùng thử <b>Quỹ</b>: một tính năng của ví điện tử,
               giúp bạn chia tiền thành nhiều "ngăn" riêng, mỗi ngăn cho một mục đích.
             </p>
-            <p className="intro-p">
-              Nhóm đang thử <b>nhiều phiên bản khác nhau</b> của Quỹ. Mỗi người được dùng một phiên bản, nên màn hình của
-              bạn có thể khác với bạn bè.
-            </p>
+            {twoRuns ? (
+              <p className="intro-p">
+                Bạn sẽ thử <b>2 phiên bản khác nhau</b> của Quỹ, lần lượt từng bản. Với mỗi bản, bạn làm một thử thách
+                7 ngày rồi trả lời 5 câu hỏi ngắn về bản đó.
+              </p>
+            ) : (
+              <p className="intro-p">
+                Nhóm đang thử <b>nhiều phiên bản khác nhau</b> của Quỹ. Mỗi người được dùng một phiên bản, nên màn hình của
+                bạn có thể khác với bạn bè.
+              </p>
+            )}
             <div className="intro-facts">
-              <div><span aria-hidden="true">⏱</span>Khoảng 10 phút</div>
-              <div><span aria-hidden="true">🎯</span>7 nhiệm vụ ngắn</div>
-              <div><span aria-hidden="true">💬</span>5 câu hỏi cuối</div>
+              <div><span aria-hidden="true">⏱</span>{twoRuns ? 'Khoảng 20 phút' : 'Khoảng 10 phút'}</div>
+              <div><span aria-hidden="true">🎯</span>{twoRuns ? '2 bản × 7 nhiệm vụ' : '7 nhiệm vụ ngắn'}</div>
+              <div><span aria-hidden="true">💬</span>{twoRuns ? '5 câu hỏi sau mỗi bản' : '5 câu hỏi cuối'}</div>
             </div>
             <p className="intro-small">
               Đây là bản mẫu cho bài tập lớp, không phải ứng dụng thật: không có tiền thật, không cần tài khoản.
@@ -54,7 +62,7 @@ export function SimIntro() {
         {step === 1 && (
           <>
             <div className="intro-emoji" aria-hidden="true">📅</div>
-            <h1 className="intro-h1">Thử thách 7 ngày</h1>
+            <h1 className="intro-h1">{twoRuns ? 'Phiên bản 1: Thử thách 7 ngày' : 'Thử thách 7 ngày'}</h1>
             <p className="intro-p">
               Bạn sẽ sống một tuần giả lập. Mỗi ngày có một tình huống chi tiêu, giống như ngoài đời.
             </p>
@@ -75,6 +83,9 @@ export function SimIntro() {
             <p className="intro-p intro-strong">
               Không có đáp án đúng hay sai. Hãy chọn đúng như bạn vẫn làm ngoài đời thật.
             </p>
+            {twoRuns && (
+              <p className="intro-small">Phiên bản 2 có tình huống tương tự, với một mục tiêu tiết kiệm khác.</p>
+            )}
           </>
         )}
 

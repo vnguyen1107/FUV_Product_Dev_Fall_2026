@@ -185,6 +185,9 @@ The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it int
   Don't widen this without adding a notice.
 - The store (`StoreProvider`) sends a snapshot shortly after each event and a beacon when the page is hidden/closed, so
   drop-offs are kept. Use `import.meta.env.VITE_…` directly (optional chaining stops Vite from substituting it).
+- Both-version links `/1` (B then A) and `/2` (A then B) are copies of the A/B build: `PAIR_ORDER` in `store.jsx` picks
+  the first version, one intro, questions after each version, then `SIM_START_NEXT_RUN` (transition screen in
+  `SimSurvey`). Rows carry `pairOrder` (`BA`/`AB`) and a shared `pairId`; a reload between versions resumes.
 - Tester links `/a` (A) and `/b` (B) are copies of the locked builds that start the 7-day test by themselves
   (`SIM_PATH` in `store.jsx`). Test sessions use their own storage key (`-sim`) and resume after a reload until the
   questions are sent; `?reset` starts a new tester.

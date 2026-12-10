@@ -17,13 +17,19 @@ import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 export const LOCKED_VARIANT = typeof __LOCK_VARIANT__ !== 'undefined' ? __LOCK_VARIANT__ : ''
 // Test links for the 7-day simulation: ?sim=1, or the short paths /a (MVP) and /b (MoMo gốc) on the test website.
 // They keep their own storage, so a showcase page (/mvp, /goc) never opens in the middle of someone's test.
+// /1 and /2 (A/B switch build only) test both versions one after the other: /1 = gốc (B) then MVP (A),
+// /2 = MVP (A) then gốc (B). Questions after each version; one introduction.
+export const PAIR_ORDER = (() => {
+  if (LOCKED_VARIANT) return ''
+  try { const m = location.pathname.match(/^\/([12])\/?$/); return m ? (m[1] === '1' ? 'BA' : 'AB') : '' } catch { return '' }
+})()
 export const SIM_PATH = (() => {
-  try { return /^\/(a|b)\/?$/i.test(location.pathname) } catch { return false }
+  try { return /^\/(a|b)\/?$/i.test(location.pathname) || !!PAIR_ORDER } catch { return false }
 })()
 const SIM_URL = (() => {
   try { return SIM_PATH || new URLSearchParams(location.search).get('sim') === '1' } catch { return false }
 })()
-const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '') + (SIM_URL ? '-sim' : '')
+const KEY = 'quy-momo-ui-v2' + (LOCKED_VARIANT ? '-' + LOCKED_VARIANT : '') + (SIM_URL ? '-sim' : '') + (PAIR_ORDER ? '-' + PAIR_ORDER : '')
 const pickVariant = (v) => LOCKED_VARIANT || (v === 'B' ? 'B' : 'A')
 const categoryFor = (variant, goal, current) => (variant === 'A' && goal ? 'Quỹ tiết kiệm' : (current && current !== 'Quỹ tiết kiệm' ? current : 'Quỹ chi tiêu'))
 export const uid = () => Math.random().toString(36).slice(2, 9)
@@ -148,6 +154,7 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
     variant,
     participant: '',
     session: uid(),
+    pairId: uid(), // links one tester's two runs (kept by SIM_START_NEXT_RUN)
     sessionStartedAt: now,
     wallet: simActive ? SIM_START_WALLET : START_WALLET,
     quys: src.map((q) => seedQuy(q, variant, simActive, scriptId)),
@@ -260,10 +267,11 @@ function reducer(s, a) {
     case 'RESET': {
       finalizeCurrentSession(s)
       const simActive = a.simActive !== undefined ? a.simActive : !!s.sim?.active
-      const scriptId = scriptForVariant(s.variant)
+      const v = PAIR_ORDER ? PAIR_ORDER[0] : s.variant // on /1 and /2 a new tester starts with the link's first version
+      const scriptId = scriptForVariant(v)
       const runOrder = a.runOrder || 1
       const next = {
-        ...seed(s.variant, { simActive, runOrder }),
+        ...seed(v, { simActive, runOrder }),
         participant: a.clearPid ? '' : s.participant,
         events: s.events,
       }
@@ -321,6 +329,7 @@ function reducer(s, a) {
       const next = {
         ...fresh,
         participant: s.participant,
+        pairId: s.pairId || fresh.pairId,
         events: s.events,
         sim: {
           ...fresh.sim,
@@ -790,14 +799,17 @@ function initState() {
   // A tester who reloads or comes back to the test link continues where they were (until they sent the questions).
   // ?reset starts a new tester on the same device.
   const saved = simParam && !shouldReset ? load() : null
-  const resume = !!(saved && saved.sim?.active && saved.sim.started && !saved.sim.survey?.submittedAt)
+  // On /1 and /2 a tester who sent the first version's questions also resumes (on the "next version" screen).
+  const resume = !!(saved && saved.sim?.active && saved.sim.started
+    && (!saved.sim.survey?.submittedAt || (PAIR_ORDER && (saved.sim.runOrder || 1) < 2)))
+  const firstVariant = PAIR_ORDER ? PAIR_ORDER[0] : vParam === 'B' ? 'B' : 'A'
 
   let st = resume
     ? saved
     : shouldReset || simParam
-      ? seed(vParam === 'B' ? 'B' : 'A', { simActive: simParam, runOrder: runParam })
+      ? seed(firstVariant, { simActive: simParam, runOrder: runParam })
       : load()
-  if (!resume && !LOCKED_VARIANT && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
+  if (!resume && !LOCKED_VARIANT && !PAIR_ORDER && (vParam === 'A' || vParam === 'B') && st.variant !== vParam) {
     st = {
       ...seed(vParam, { simActive: simParam || !!st.sim?.active, runOrder: runParam }),
       participant: st.participant,

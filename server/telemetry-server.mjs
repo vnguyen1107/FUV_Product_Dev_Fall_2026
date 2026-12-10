@@ -41,7 +41,7 @@ if (fs.existsSync(SUMMARY_JSON_PATH)) {
 }
 
 const CSV_COLUMNS = [
-  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'status',
+  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'pairOrder', 'pairId', 'status',
   'startedAt', 'updatedAt', 'durationMs', 'lastDayReached',
   'day1SpendingAlloc', 'day1SavingAlloc',
   'savingEndBalance', 'spendingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6', 'totalEndBalance',

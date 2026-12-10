@@ -10,6 +10,10 @@ import { SURVEY_QUESTIONS } from './sim.js'
 
 const ARCHIVE_KEY = 'quy-momo-sessions-v1'
 
+function pairOrderFromPath() {
+  try { const m = window.location.pathname.match(/^\/([12])\/?$/); return m ? (m[1] === '1' ? 'BA' : 'AB') : '' } catch { return '' }
+}
+
 export function resolveTelemetryEndpoint() {
   try {
     const qs = new URLSearchParams(window.location.search)
@@ -134,6 +138,9 @@ export function buildSessionSummary(state, overrideStatus = null) {
     simMode: !!state.sim?.active,
     scriptId: state.sim?.scriptId || 'S1',
     runOrder: state.sim?.runOrder || 1,
+    // /1 = gốc then MVP ('BA'), /2 = MVP then gốc ('AB'); pairId is the same on both of one tester's runs.
+    pairOrder: pairOrderFromPath(),
+    pairId: state.pairId || '',
     status,
     startedAt,
     updatedAt: nowIso,

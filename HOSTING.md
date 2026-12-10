@@ -14,12 +14,18 @@ You only set this up once, in a browser (a phone works). The code is already in 
 |---|---|
 | `https://<project>.vercel.app/a` | **Tester link, version A (MVP).** Intro → 7 tasks → 5 questions. Data is recorded. |
 | `https://<project>.vercel.app/b` | **Tester link, version B (MoMo gốc).** Same flow. Data is recorded. |
+| `https://<project>.vercel.app/1` | **Tester link, both versions: gốc → MVP.** One intro → 7 tasks on B → 5 questions → 7 tasks on A → 5 questions. Two rows per tester. |
+| `https://<project>.vercel.app/2` | **Tester link, both versions: MVP → gốc.** Same flow, A first. |
 | `https://<project>.vercel.app/mvp` | MVP showcase (locked A). Nothing is recorded. |
 | `https://<project>.vercel.app/goc` | MoMo gốc showcase (locked B). Nothing is recorded. |
 | `https://<project>.vercel.app/` | Both versions with the A/B switch in the demo panel (`?variant=A&sim=1` runs the test, then offers lượt 2 on the other version). |
 
 - **Reloading continues the test.** A tester who reloads the page, or comes back later, picks up where they left off until they have sent the questions.
 - **To start a new tester on the same phone:** use the "Người thử tiếp theo" link on the thank-you screen, or add `?reset=1` to the link.
+- **Both-version links (`/1`, `/2`):** each version has its own scenario (gốc: Đà Lạt, MVP: concert) and its own
+  questions. After the first version's questions the tester moves straight on to the second version (a reload keeps
+  them there). Each version is a row; the two rows share `pairId`, and `pairOrder` says the order (`BA` = /1, `AB` = /2),
+  `runOrder` says which came first. Split the 5 ratings by `variant` (and check order effects with `runOrder`).
 - **The test and the showcase pages don't mix.** `/a` and `/b` keep their own storage, so `/mvp` and `/goc` never open mid-test.
 
 A session is sent to Convex only when the tester has seen the recording notice:

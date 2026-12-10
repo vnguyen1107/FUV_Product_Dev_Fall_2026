@@ -17,7 +17,7 @@ const CORS = {
 const MAX_BYTES = 800_000 // Convex documents are capped at 1 MB
 
 const SESSION_COLUMNS = [
-  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'status',
+  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'pairOrder', 'pairId', 'status',
   'startedAt', 'updatedAt', 'durationMs', 'lastDayReached',
   'day1SpendingAlloc', 'day1SavingAlloc',
   'savingEndBalance', 'spendingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6', 'totalEndBalance',
@@ -89,7 +89,7 @@ http.route({
   }),
 })
 
-const SURVEY_COLUMNS = ['sessionId', 'pid', 'variant', 'page', 'runOrder', 'status', 'surveySubmittedAt',
+const SURVEY_COLUMNS = ['sessionId', 'pid', 'variant', 'page', 'pairOrder', 'pairId', 'runOrder', 'status', 'surveySubmittedAt',
   'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment',
   'savingEndBalance', 'spendingEndBalance', 'savingsRaided', 'flashSaleOutcome', 'durationMs']
 

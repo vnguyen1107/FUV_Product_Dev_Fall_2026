@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { StoreProvider, useStore, LOCKED_VARIANT } from './lib/store.jsx'
+import { StoreProvider, useStore, LOCKED_VARIANT, PAIR_ORDER } from './lib/store.jsx'
 import { Toast } from './components/ui.jsx'
 import { SimOverlay } from './components/SimOverlay.jsx'
 import { buildSessionSummary, loadLocalSessions, flushSessionSnapshot, resolveTelemetryEndpoint } from './lib/tracker.js'
@@ -107,10 +107,11 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       <h1>Bản mẫu Quỹ (giao diện MoMo)</h1>
       <p className="dim tiny">Bản mẫu cho lớp học, không phải ứng dụng MoMo thật. Không có tài khoản hay tiền thật; đừng nhập thông tin cá nhân thật.</p>
 
-      {LOCKED_VARIANT ? (
+      {LOCKED_VARIANT || PAIR_ORDER ? (
         <>
-          <h2>Phiên bản</h2>
-          <div className="plock">{LOCKED_VARIANT === 'A' ? 'Bản MVP · có tính năng mới' : 'Bản MoMo gốc · chưa có tính năng mới'}</div>
+          <h2>Phiên bản{PAIR_ORDER ? ` (lượt ${state.sim?.runOrder || 1}/2)` : ''}</h2>
+          <div className="plock">{state.variant === 'A' ? 'Bản MVP · có tính năng mới' : 'Bản MoMo gốc · chưa có tính năng mới'}</div>
+          {PAIR_ORDER && <div className="dim tiny mt8">Link thử cả 2 bản: {PAIR_ORDER === 'BA' ? 'gốc → MVP' : 'MVP → gốc'}.</div>}
         </>
       ) : (
       <>

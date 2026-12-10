@@ -52,7 +52,8 @@ Anything else the real app has (Chuyển tiền, QR, Cài đặt, Đặc quyền
 
 The site is hosted free on **Vercel** and records one row per test session in **Convex**. Setup, links and data
 downloads: **[`HOSTING.md`](HOSTING.md)**. Tester links: **`/a`** (MVP) and **`/b`** (MoMo gốc): an intro, 7 tasks, then
-5 questions rated 1–10. Only test links (which show a recording notice) or sessions with a tester ID are recorded;
+5 questions rated 1–10. **`/1`** (gốc → MVP) and **`/2`** (MVP → gốc) run both versions in a row, with the questions
+after each version. Only test links (which show a recording notice) or sessions with a tester ID are recorded;
 `/mvp` and `/goc` are showcase pages that record nothing.
 
 ## Running a test session

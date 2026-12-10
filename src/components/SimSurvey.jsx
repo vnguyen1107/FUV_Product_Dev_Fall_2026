@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
-import { SURVEY_QUESTIONS, SURVEY_COMMENT } from '../lib/sim.js'
+import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_START_WALLET, getSimScript, scriptForVariant } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 
 // After day 7: congratulations → 5 questions (1–10, one per screen) + optional comment → "Gửi" → thank-you.
@@ -15,7 +15,11 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
 
   const spendQuy = state.quys.find((q) => !q.goal) || state.quys[0]
   const savingQuy = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
-  const canPairNext = !LOCKED_VARIANT && (sim.runOrder || 1) < 2
+  // A/B build (/1, /2, ?sim=1): the tester uses both versions, with questions after each one.
+  const twoRuns = !LOCKED_VARIANT
+  const run = sim.runOrder || 1
+  const canPairNext = twoRuns && run < 2
+  const nextSc = getSimScript(scriptForVariant(state.variant === 'A' ? 'B' : 'A'))
   const total = SURVEY_QUESTIONS.length
 
   const submit = () => {
@@ -28,8 +32,10 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
       <div className="intro intro-center" role="dialog" aria-label="Hoàn thành thử thách">
         <div className="intro-body">
           <div className="intro-emoji big" aria-hidden="true">🎉</div>
-          <h1 className="intro-h1">Chúc mừng bạn!</h1>
-          <p className="intro-p">Bạn đã hoàn thành <b>thử thách 7 ngày</b>. Cảm ơn bạn rất nhiều!</p>
+          <h1 className="intro-h1">{twoRuns ? `Xong phiên bản ${run}/2!` : 'Chúc mừng bạn!'}</h1>
+          <p className="intro-p">
+            Bạn đã hoàn thành <b>thử thách 7 ngày</b>{twoRuns ? <> với phiên bản {run}</> : ''}. Cảm ơn bạn rất nhiều!
+          </p>
           <div className="intro-cards">
             <div className="intro-card">
               <span className="intro-card-ico" aria-hidden="true">{savingQuy?.goal?.emoji || '🎯'}</span>
@@ -41,7 +47,9 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
             </div>
           </div>
           <p className="intro-p">
-            Bước cuối: <b>{total} câu hỏi ngắn</b> về trải nghiệm của bạn. Mỗi câu bạn chấm từ 1 đến 10. Mất khoảng 1 phút.
+            {twoRuns
+              ? <>Tiếp theo: <b>{total} câu hỏi ngắn</b> chỉ về <b>phiên bản bạn vừa dùng</b>. Mỗi câu bạn chấm từ 1 đến 10. Mất khoảng 1 phút.</>
+              : <>Bước cuối: <b>{total} câu hỏi ngắn</b> về trải nghiệm của bạn. Mỗi câu bạn chấm từ 1 đến 10. Mất khoảng 1 phút.</>}
           </p>
         </div>
         <div className="intro-foot">
@@ -64,7 +72,7 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
           <button className="intro-back" onClick={() => setPage(i === 0 ? 'congrats' : `q${i - 1}`)}>‹ Quay lại</button>
         </div>
         <div className="intro-body" key={page}>
-          <div className="survey-kicker">CÂU {i + 1}/{total}</div>
+          <div className="survey-kicker">{twoRuns ? `PHIÊN BẢN ${run}/2 · ` : ''}CÂU {i + 1}/{total}</div>
           <h1 className="survey-q">{q.text}</h1>
           <div className="survey-scale" role="radiogroup" aria-label={q.text}>
             {Array.from({ length: 10 }, (_, k) => k + 1).map((n) => (
@@ -116,33 +124,62 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
     )
   }
 
+  // After the first of two versions: move on to the second one (no closing).
+  if (canPairNext) {
+    return (
+      <div className="intro intro-center" role="dialog" aria-label="Sang phiên bản 2">
+        <div className="intro-body">
+          <div className="intro-emoji big" aria-hidden="true">🔄</div>
+          <h1 className="intro-h1">Tiếp theo: phiên bản 2/2</h1>
+          <p className="intro-p">
+            Câu trả lời cho phiên bản 1 đã được gửi. Giờ bạn sẽ thử <b>một phiên bản Quỹ khác</b>: giao diện và tính năng
+            có thể khác lúc nãy.
+          </p>
+          <div className="intro-cards">
+            <div className="intro-card">
+              <span className="intro-card-ico" aria-hidden="true">💰</span>
+              <div><b>Bắt đầu lại từ đầu</b><br />Lương tuần lại là {vnd(SIM_START_WALLET)}, các quỹ được đặt lại.</div>
+            </div>
+            <div className="intro-card">
+              <span className="intro-card-ico" aria-hidden="true">{nextSc.goalEmoji}</span>
+              <div><b>Mục tiêu mới: Quỹ {nextSc.goalFundName}</b><br />{vnd(nextSc.goalAmount)}: {nextSc.briefGoal}.</div>
+            </div>
+          </div>
+          <p className="intro-p">
+            Vẫn <b>7 nhiệm vụ</b> ở thanh đen trên cùng, rồi <b>{total} câu hỏi</b> như lúc nãy.
+          </p>
+        </div>
+        <div className="intro-foot">
+          <button
+            className="intro-btn"
+            onClick={() => { onFinishSim?.(); dispatch({ type: 'SIM_START_NEXT_RUN' }); onNextRun?.() }}
+          >
+            Bắt đầu phiên bản 2
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // thanks
   return (
     <div className="intro intro-center" role="dialog" aria-label="Cảm ơn">
       <div className="intro-body">
         <div className="intro-emoji big" aria-hidden="true">💖</div>
         <h1 className="intro-h1">Cảm ơn bạn!</h1>
-        <p className="intro-p">Câu trả lời của bạn đã được gửi. Chúng mình rất trân trọng thời gian của bạn.</p>
-        {canPairNext
-          ? <p className="intro-p">Còn một lượt nữa: bạn sẽ dùng <b>một phiên bản Quỹ khác</b> với tình huống tương tự.</p>
-          : <p className="intro-p">Bạn có thể đóng trang này.</p>}
+        <p className="intro-p">
+          {twoRuns ? 'Bạn đã hoàn thành cả 2 phiên bản. ' : ''}Câu trả lời của bạn đã được gửi. Chúng mình rất trân trọng
+          thời gian của bạn.
+        </p>
+        <p className="intro-p">Bạn có thể đóng trang này.</p>
       </div>
       <div className="intro-foot">
-        {canPairNext ? (
-          <button
-            className="intro-btn"
-            onClick={() => { onFinishSim?.(); dispatch({ type: 'SIM_START_NEXT_RUN' }); onNextRun?.() }}
-          >
-            Chơi lượt 2
-          </button>
-        ) : (
-          <button
-            className="intro-link"
-            onClick={() => { onFinishSim?.(); dispatch({ type: 'RESET', simActive: true, runOrder: 1, clearPid: true }); onNextRun?.() }}
-          >
-            Người thử tiếp theo trên máy này ›
-          </button>
-        )}
+        <button
+          className="intro-link"
+          onClick={() => { onFinishSim?.(); dispatch({ type: 'RESET', simActive: true, runOrder: 1, clearPid: true }); onNextRun?.() }}
+        >
+          Người thử tiếp theo trên máy này ›
+        </button>
       </div>
     </div>
   )
