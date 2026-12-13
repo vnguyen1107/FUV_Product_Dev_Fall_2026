@@ -200,7 +200,7 @@ function Stage() {
   const { dispatch } = useStore()
   const [phone, setPhone] = useState(isPhone())
   // Desktop: shrink the framed phone so the whole device (852px + bezel) always fits the window height.
-  const fitScale = () => Math.max(0.6, Math.min(1, (window.innerHeight - 40) / 880))
+  const fitScale = () => Math.max(0.5, Math.min(1, (window.innerHeight - 32) / 878))
   const [phoneScale, setPhoneScale] = useState(fitScale)
   useEffect(() => { const on = () => setPhoneScale(fitScale()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   const [fullscreen, setFullscreen] = useState(() => new URLSearchParams(location.search).get('fullscreen') === '1')

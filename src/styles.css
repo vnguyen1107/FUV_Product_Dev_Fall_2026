@@ -30,7 +30,12 @@ h1, h2, h3 { margin: 0; }
 .phone.framed { width: 393px; height: 852px; border-radius: 55px; isolation: isolate;
   box-shadow: 0 0 0 10px #0c0c0e, 0 0 0 11.5px #45454b, 0 0 0 13px #1b1b1e, 0 40px 90px rgba(0,0,0,.55), 0 12px 30px rgba(0,0,0,.35); }
 /* desktop holder: keeps the phone in view while the demo panel scrolls, and carries the side buttons */
-.phone-holder { position: sticky; top: 20px; padding: 13px; flex: none; }
+.phone-holder { position: relative; padding: 13px; flex: none; }
+/* desktop: the page never scrolls; the phone stays centred with equal margins and the demo panel scrolls on its own */
+@media (min-width: 821px) {
+  .stage:not(.stage-fullscreen) { height: 100dvh; min-height: 0; overflow: hidden; align-items: center; flex-wrap: nowrap; padding: 0 24px; }
+  .stage:not(.stage-fullscreen) > .panel { max-height: calc(100dvh - 32px); overflow-y: auto; scrollbar-width: thin; padding-right: 6px; }
+}
 .phone-holder::before, .phone-holder::after { content: ''; position: absolute; width: 4px; border-radius: 2px; background: #2a2a2f; }
 .phone-holder::before { left: -3px; top: 135px; height: 210px;
   background: linear-gradient(#2a2a2f 0 32px, transparent 32px 62px, #2a2a2f 62px 126px, transparent 126px 146px, #2a2a2f 146px 210px); }

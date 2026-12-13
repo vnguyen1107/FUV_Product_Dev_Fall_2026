@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Desktop frame fix: the page no longer scrolls (≥821px wide); the phone is centred with equal margins and the demo panel scrolls on its own, so the top of the phone can't be cut off.
 - 13/12/2026 · Liam + Claude: Desktop phone frame (both versions): scales to fit the window height (no more cut-off bottom), stays in view while the demo panel scrolls, adds a Dynamic Island (above every layer), side buttons and a slimmer titanium-style bezel. Phones (≤520px) unchanged.
 - 13/12/2026 · Liam + Claude: Version A: balance figure back to the original system font and size (same markup as B); Plus Jakarta stays only on the streak.
 - 13/12/2026 · Liam + Claude: Version A: the Tự động góp card (new white-card style) now also sits under the balance card's three buttons; shared `AutoPullCard` component, still in the Góp quỹ / Rút / Chuyển sheets.
