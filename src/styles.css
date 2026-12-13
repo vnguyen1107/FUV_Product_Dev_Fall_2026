@@ -24,10 +24,19 @@ input, textarea { font: inherit; color: inherit; }
 h1, h2, h3 { margin: 0; }
 
 /* ---------- stage, phone frame ---------- */
-.stage { min-height: 100%; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 24px; flex-wrap: wrap;
+.stage { min-height: 100%; display: flex; align-items: flex-start; justify-content: center; gap: 48px; padding: 20px 24px; flex-wrap: wrap;
   background: radial-gradient(1200px 600px at 30% 0%, #4a2a45, #1f1a24); }
 .phone { position: relative; display: flex; flex-direction: column; background: #fff; overflow: hidden; }
-.phone.framed { width: 393px; height: 852px; border-radius: 54px; box-shadow: 0 0 0 11px #111, 0 0 0 13px #3a3a3a, 0 30px 80px rgba(0,0,0,.55); }
+.phone.framed { width: 393px; height: 852px; border-radius: 55px; isolation: isolate;
+  box-shadow: 0 0 0 10px #0c0c0e, 0 0 0 11.5px #45454b, 0 0 0 13px #1b1b1e, 0 40px 90px rgba(0,0,0,.55), 0 12px 30px rgba(0,0,0,.35); }
+/* desktop holder: keeps the phone in view while the demo panel scrolls, and carries the side buttons */
+.phone-holder { position: sticky; top: 20px; padding: 13px; flex: none; }
+.phone-holder::before, .phone-holder::after { content: ''; position: absolute; width: 4px; border-radius: 2px; background: #2a2a2f; }
+.phone-holder::before { left: -3px; top: 135px; height: 210px;
+  background: linear-gradient(#2a2a2f 0 32px, transparent 32px 62px, #2a2a2f 62px 126px, transparent 126px 146px, #2a2a2f 146px 210px); }
+.phone-holder::after { right: -3px; top: 225px; height: 100px; }
+.sb-island { position: absolute; z-index: 100; pointer-events: none; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; }
+.stage-fullscreen .phone-holder { position: static; }
 .phone.bare { width: 100vw; height: 100dvh; padding-top: env(safe-area-inset-top); }
 .screen { flex: 1; min-height: 0; position: relative; }
 .statusbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; z-index: 30; display: flex; align-items: center; justify-content: space-between;
@@ -851,7 +860,7 @@ h1, h2, h3 { margin: 0; }
 .sim-saved-note { margin-top: 4px; font-size: 12.5px; font-weight: 600; color: #16A34A; text-align: center; }
 
 .stage-fullscreen { padding: 0; gap: 0; height: 100dvh; overflow: hidden; }
-.stage-fullscreen .phone.framed { max-height: calc(100dvh - 24px); }
+.stage-fullscreen { align-items: center; }
 .fs-exit-btn { position: fixed; top: 14px; right: 16px; z-index: 80; padding: 7px 13px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 12.5px; font-weight: 600; backdrop-filter: blur(10px); }
 .fs-exit-btn:hover { background: rgba(255,255,255,.24); }
 

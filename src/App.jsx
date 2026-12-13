@@ -42,6 +42,7 @@ function Phone({ framed, resetKey, widgetJumpKey, onResetNav }) {
   return (
     <div className={`phone ${framed ? 'framed' : 'bare'} ${simTopActive ? 'has-sim-bar' : ''}`}>
       {framed && <StatusBar light={isDarkStatus} />}
+      {framed && <span className="sb-island" aria-hidden="true" />}
       <div className="screen" key={stack.length + top.name + JSON.stringify(top.params)}>
         <Screen nav={nav} params={top.params} />
       </div>
@@ -198,6 +199,10 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
 function Stage() {
   const { dispatch } = useStore()
   const [phone, setPhone] = useState(isPhone())
+  // Desktop: shrink the framed phone so the whole device (852px + bezel) always fits the window height.
+  const fitScale = () => Math.max(0.6, Math.min(1, (window.innerHeight - 40) / 880))
+  const [phoneScale, setPhoneScale] = useState(fitScale)
+  useEffect(() => { const on = () => setPhoneScale(fitScale()); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on) }, [])
   const [fullscreen, setFullscreen] = useState(() => new URLSearchParams(location.search).get('fullscreen') === '1')
   const [resetKey, setResetKey] = useState(0)
   const [widgetJumpKey, setWidgetJumpKey] = useState(0)
@@ -258,12 +263,14 @@ function Stage() {
           ✕ Thoát toàn màn hình
         </button>
       )}
-      <Phone
-        framed
-        resetKey={resetKey}
-        widgetJumpKey={widgetJumpKey}
-        onResetNav={() => setResetKey((k) => k + 1)}
-      />
+      <div className="phone-holder" style={{ zoom: phoneScale }}>
+        <Phone
+          framed
+          resetKey={resetKey}
+          widgetJumpKey={widgetJumpKey}
+          onResetNav={() => setResetKey((k) => k + 1)}
+        />
+      </div>
       {!fullscreen && (
         <DemoPanel
           onReset={reset}
