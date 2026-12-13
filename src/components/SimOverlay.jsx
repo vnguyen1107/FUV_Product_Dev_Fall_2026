@@ -223,7 +223,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                 </div>
               )}
 
-              {dayObj.kind === 'streak_end' && state.variant === 'A' && savingQuy?.streak && (() => {
+              {dayObj.kind === 'streak_end' && state.variant === 'A' && savingQuy?.streak && !savingQuy.streakOff && (() => {
                 const st = savingQuy.streak
                 const paid = st.cyclePaid || 0
                 const target = st.cycleTarget || 400_000
@@ -332,7 +332,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                         🛡️ Đã bảo vệ chuỗi {st?.streakCount ?? 6} tuần
                       </div>
                     )}
-                    {!done && state.variant === 'A' && st?.freezeAvailable > 0 && (
+                    {!done && state.variant === 'A' && st?.freezeAvailable > 0 && !savingQuy?.streakOff && (
                       <button
                         className="sim-btn freeze"
                         onClick={() => dispatch({ type: 'ACTIVATE_FREEZE', id: savingQuy.id, source: 'sim_day_card' })}

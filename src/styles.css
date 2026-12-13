@@ -1331,3 +1331,6 @@ h1, h2, h3 { margin: 0; }
 .buddy-lg .buddy-say { right: -4px; bottom: auto; top: -30px; z-index: 3; max-width: 150px; white-space: normal; text-align: center; line-height: 1.25; }
 .balance.bal-a { font-family: var(--font-num); font-size: 31px; font-weight: 600; letter-spacing: -0.6px; margin: 4px 0 10px; }
 .bal-a .bal-d { font-size: .62em; font-weight: 500; margin-left: 2px; vertical-align: .45em; color: #6e6e73; }
+.streak-off { padding: 4px 4px 8px; font-size: 15.5px; line-height: 1.5; color: #3a3a3c; }
+.streak-off p + p { margin-top: 8px; }
+.streak-off-cancel { display: block; width: 100%; margin-top: 10px; padding: 10px; font-size: 15.5px; font-weight: 600; color: #6e6e73; }

@@ -253,7 +253,7 @@ function rollPeriod(st) {
 // Freeze when one is left; otherwise restart gently. Returns { state, note } where note is extra toast text.
 function skipPeriod(s, quyId, source) {
   const q = s.quys.find((x) => x.id === quyId)
-  if (!q?.streak || s.variant !== 'A') return { state: s, note: '' }
+  if (!q?.streak || q.streakOff || s.variant !== 'A') return { state: s, note: '' }
   let out = mapQuy(s, quyId, (x) => (x.streak.stage === 'win' || x.streak.stage === 'freeze' ? { ...x, streak: rollPeriod(x.streak) } : x))
   const st = out.quys.find((x) => x.id === quyId).streak
   if (st.freezeAvailable > 0) {
@@ -389,7 +389,7 @@ function reducer(s, a) {
         const nextBal = q.balance + add
         const nextRef = q.balance === 0 ? nextBal : Math.max(q.refBalance || 0, nextBal)
         let nextStreak = q.streak
-        if (s.variant === 'A' && q.goal) {
+        if (s.variant === 'A' && q.goal && !q.streakOff) {
           const st = hydrateStreak(q, 'A')
           const nextPaid = (st.cyclePaid || 0) + add
           let nextStage = st.stage
@@ -542,7 +542,7 @@ function reducer(s, a) {
         const nextBal = q.balance + a.amount
         const nextRef = q.balance === 0 ? nextBal : Math.max(q.refBalance || 0, nextBal)
         let nextStreak = q.streak
-        if (s.variant === 'A' && q.goal) {
+        if (s.variant === 'A' && q.goal && !q.streakOff) {
           const st = hydrateStreak(q, 'A')
           const nextPaid = (st.cyclePaid || 0) + a.amount
           let nextStage = st.stage
@@ -614,7 +614,7 @@ function reducer(s, a) {
     case 'STREAK_FREEZE': {
       if (s.variant !== 'A') return s
       const q0 = s.quys.find((q) => q.id === a.id)
-      if (!q0 || !q0.goal) return s
+      if (!q0 || !q0.goal || q0.streakOff) return s
       const st0 = hydrateStreak(q0, 'A')
       if (st0.stage === 'freeze') return { ...s, toast: 'Chuỗi đang được bảo vệ rồi' }
       // the period is already paid in full: nothing to protect, keep the protection for later
@@ -649,6 +649,15 @@ function reducer(s, a) {
         'streak_freeze_activated',
         { quyId: a.id, streakCount: st0.baseStreak ?? st0.streakCount, shortfall, source: a.source || 'detail' },
       )
+    }
+
+    // Tiện ích → "Tắt chuỗi" / "Bật chuỗi" (version A, savings Quỹ). Off hides every streak element of that Quỹ and stops
+    // counting; the streak is kept as it was and comes back unchanged when turned on again.
+    case 'STREAK_TOGGLE': {
+      if (s.variant !== 'A') return s
+      const on = !!a.on
+      const next = mapQuy(s, a.id, (q) => ({ ...q, streakOff: !on, activity: [act(on ? 'streak_on' : 'streak_off'), ...q.activity] }))
+      return log({ ...next, toast: on ? 'Đã bật lại chuỗi góp' : 'Đã tắt chuỗi · bật lại bất cứ lúc nào trong Tiện ích' }, on ? 'streak_turned_on' : 'streak_turned_off', { quyId: a.id })
     }
 
     case 'SET_STREAK_STAGE': {

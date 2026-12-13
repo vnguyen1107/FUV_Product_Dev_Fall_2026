@@ -144,6 +144,9 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
   The Freeze is called **"Bảo vệ chuỗi"** in all UI text (code keeps `freeze` names). The streak card offers the
   "🛡️ Bảo vệ chuỗi · còn N" button in every state; when the period is already paid in full the store keeps the protection
   and says so (event `streak_protect_not_needed`).
+  Tiện ích → **"Tắt chuỗi"** (savings Quỹ, A, after a confirm sheet) sets `q.streakOff`: every streak element of that Quỹ is hidden
+  (balance card, home card, Day 7 streak box) and the streak stops counting; it becomes **"Bật chuỗi"**, which brings the same streak back
+  (action `STREAK_TOGGLE`, events `streak_turned_off` / `streak_turned_on`).
   The illustrated `StreakCard4x2` is only for the iOS widget preview.
 - Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
 - New A utilities go into Tiện ích with a "MỚI" tag.

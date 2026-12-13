@@ -116,7 +116,7 @@ export default function QuyHome({ nav }) {
                       {isSaving && <span className="fc3-of">/ {vnd(q.goal.amount)}</span>}
                     </div>
                     {!isSaving && <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />}
-                    {isSaving && st && (
+                    {isSaving && st && !q.streakOff && (
                       <div className={`fc3-streak-sub ${stWin ? 'is-win' : ''}`}>
                         {stWin
                           ? `🔥 Đủ ${shortK(st.cycleTarget)} tuần này · Chuỗi ${st.streakCount} tuần`
@@ -130,7 +130,7 @@ export default function QuyHome({ nav }) {
                   {isSaving && (
                     <div className="fc3-right">
                       <MiniGoalRing pct={goalPct} />
-                      {st && (
+                      {st && !q.streakOff && (
                         <span className="fc3-streak">
                           <img className="sw-mark-xs" src={st.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
                           {st.streakCount} tuần

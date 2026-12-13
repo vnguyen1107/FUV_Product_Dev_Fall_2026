@@ -55,4 +55,5 @@ export const UPerk = (p) => <S {...p}><path d="M5 11h14v8.5a1 1 0 01-1 1H6a1 1 0
 
 // Version A utilities
 export const UAuto = (p) => <S {...p}><path d="M4.5 10a7.5 7.5 0 0113.3-3.5L20 9" /><path d="M20 4.5V9h-4.5" /><path d="M19.5 14a7.5 7.5 0 01-13.3 3.5L4 15" /><path d="M4 19.5V15h4.5" /><path d="M13.4 10.2c-.3-.4-.8-.7-1.4-.7-.8 0-1.4.4-1.4 1 0 1.5 2.9.8 2.9 2.2 0 .6-.6 1.1-1.5 1.1-.6 0-1.1-.3-1.4-.7M12 8.3v1.2M12 14.5v1.2" /></S>
+export const UStreak = (p) => <S {...p}><path d="M12.5 3c.8 2.6 4.5 4.6 4.5 9a5 5 0 01-10 0c0-2.6 1.5-4.4 3-5.6-.2 1.8.8 2.9 1.6 2.6-.8-2.2.2-4.6.9-6z" /><path d="M4 20.5h16" /></S>
 export const UWidget = (p) => <S {...p}><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><rect x="8.5" y="6" width="7" height="4.5" rx="1" /><rect x="8.5" y="12.5" width="3" height="3" rx=".8" /><rect x="12.5" y="12.5" width="3" height="3" rx=".8" /><path d="M10.5 19h3" /></S>

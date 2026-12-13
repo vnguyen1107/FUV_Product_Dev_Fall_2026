@@ -9,7 +9,7 @@ import { describe as describeAuto } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
-  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk, UAuto, UWidget,
+  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk, UAuto, UWidget, UStreak,
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
 import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
@@ -44,6 +44,8 @@ export default function QuyDetail({ nav, params }) {
     if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
     if (u === 'Thanh toán, Chuyển tiền' && state.variant === 'A') { return openMoney('out', 'transfer') }
     if (u === 'Tự động góp') { setSheet(null); return nav.go('autopull', { id: q.id }) }
+    if (u === 'Tắt chuỗi') return setSheet({ kind: 'streakOff' })
+    if (u === 'Bật chuỗi') { setSheet(null); return dispatch({ type: 'STREAK_TOGGLE', id: q.id, on: true }) }
     if (u === 'Widget iOS') { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'tienich', quyId: q.id } }); return nav.go('widgets') }
     notYet(dispatch, u)
   }
@@ -67,8 +69,8 @@ export default function QuyDetail({ nav, params }) {
             </div>
 
             <div className="detail-body">
-              <div className={`card balance-card ${state.variant === 'A' && q.goal && q.streak ? 'has-streak' : ''}`}>
-                {state.variant === 'A' && q.goal && q.streak && (
+              <div className={`card balance-card ${state.variant === 'A' && q.goal && q.streak && !q.streakOff ? 'has-streak' : ''}`}>
+                {state.variant === 'A' && q.goal && q.streak && !q.streakOff && (
                   <StreakHero
                     q={q}
                     onOpenAuto={() => nav.go('autopull', { id: q.id })}
@@ -202,6 +204,7 @@ export default function QuyDetail({ nav, params }) {
             ['Nhắc\ngóp quỹ', UReminder], ['Yêu cầu\nrút quỹ', UWithdrawReq], ['Đặt\nmục tiêu', UGoal], ['QR\ngóp quỹ', UQR],
             ['Danh sách\ngóp quỹ', UList], ['Thanh toán,\nChuyển tiền', UPay], ['Đặc\nquyền', UPerk],
             ...(state.variant === 'A' ? [['Tự động\ngóp', UAuto, true], ['Widget\niOS', UWidget, true]] : []),
+            ...(state.variant === 'A' && q.goal && q.streak ? [[q.streakOff ? 'Bật\nchuỗi' : 'Tắt\nchuỗi', UStreak, true]] : []),
           ].map(([label, Icon, isNew]) => (
             <button key={label} className="util" onClick={() => openUtil(label.replace('\n', ' '))}>
               <span className="util-ico"><Icon size={44} sw={1.5} color="#EA379B" />{isNew && <span className="util-new">MỚI</span>}</span>
@@ -221,9 +224,20 @@ export default function QuyDetail({ nav, params }) {
           <button onClick={() => { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'detail', quyId: q.id } }); nav.go('widgets') }}><span>📱</span><span className="grow">Xem Widget iOS</span><IChevron size={18} /></button>
           <button onClick={() => dispatch({ type: 'TOGGLE_WIDGET_PIN', id: q.id })}><span>📌</span><span className="grow">{q.streak?.widgetPinned ? `Đã ghim Widget ${q.streak.widgetPinned} · bỏ ghim` : 'Ghim Widget lên màn hình chính'}</span></button>
         </div>
-        <div className="demo-box">
-          <div className="demo-label">Chế độ trình diễn · xem các trạng thái của chuỗi</div>
-          <StreakStagePills activeStage={q.streak?.stage || 'start'} onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })} />
+        {!q.streakOff && (
+          <div className="demo-box">
+            <div className="demo-label">Chế độ trình diễn · xem các trạng thái của chuỗi</div>
+            <StreakStagePills activeStage={q.streak?.stage || 'start'} onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })} />
+          </div>
+        )}
+      </Sheet>
+
+      <Sheet open={sheet?.kind === 'streakOff'} onClose={() => setSheet(null)} title="Tắt chuỗi cho quỹ này?">
+        <div className="streak-off">
+          <p>Phần chuỗi góp sẽ được ẩn khỏi quỹ <b>{q.name}</b> và không tính tiếp nữa.</p>
+          <p>Chuỗi hiện tại{q.streak?.streakCount ? <> (<b>Chuỗi {q.streak.streakCount}</b>)</> : ''} được giữ nguyên. Bạn có thể bật lại bất cứ lúc nào trong <b>Tiện ích</b>.</p>
+          <Btn className="w100 mt16" onClick={() => { setSheet(null); dispatch({ type: 'STREAK_TOGGLE', id: q.id, on: false }) }}>Tắt chuỗi</Btn>
+          <button className="streak-off-cancel" onClick={() => setSheet(null)}>Để sau</button>
         </div>
       </Sheet>
 
@@ -266,6 +280,8 @@ function ActivityCard({ a, q }) {
     in: a.auto ? `đã tự động góp ${vnd(a.amount)} theo lịch` : `đã góp ${vnd(a.amount)}`,
     auto_on: `đã bật tự động góp ${vnd(a.amount)} mỗi kỳ`,
     streak_restart: 'bắt đầu lại chuỗi góp · không sao cả',
+    streak_off: 'đã tắt chuỗi góp',
+    streak_on: 'đã bật lại chuỗi góp',
     auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
     freeze: `đã bảo vệ chuỗi ${a.streakCount || 0}${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang lần góp sau)` : ''}`,
