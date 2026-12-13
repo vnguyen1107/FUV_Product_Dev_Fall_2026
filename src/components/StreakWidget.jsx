@@ -300,7 +300,6 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
   const cyclePct = Math.round((paid / Math.max(1, st.cycleTarget)) * 100)
   const hasCount = st.streakCount > 0 // never frame a fresh start as a zero
   const n = st.streakCount
-  const unit = stage === 'freeze' ? 'chuỗi đang được giữ' : stage === 'win' ? 'chuỗi góp liên tiếp!' : 'chuỗi góp liên tiếp'
   const sub = stage === 'urgent' ? `Còn 6 giờ · thiếu ${shortK(left || Math.round(st.cycleTarget / 2))} để giữ chuỗi`
     : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang lần góp sau, chuỗi vẫn giữ nguyên`
       : stage === 'win' ? `Đã góp đủ ${shortK(st.cycleTarget)} · chuỗi tăng lên ${n} 🎉`
@@ -313,13 +312,12 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
           <img className="shero-mark" src={stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
           {hasCount ? (
             <>
-              <span className="shero-n">{st.streakCount}</span>
-              <span className="shero-unit">{unit}</span>
+              <span className="shero-word">Chuỗi</span>
+              <span className="shero-n">{n}</span>
             </>
           ) : (
             <span className="shero-start">Bắt đầu chuỗi góp</span>
           )}
-          {st.freezeAvailable > 0 && <span className="sinl-freeze" title="Lượt Freeze còn lại">🛡{st.freezeAvailable}</span>}
         </div>
         <div className={`sinl-sub ${stage === 'urgent' ? 'urgent' : ''}`}>{sub}</div>
         {stage !== 'freeze' && (
@@ -335,6 +333,7 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
           )}
           {stage === 'win' && <span className="sinl-done">✓ Chuỗi đã tăng</span>}
           {stage === 'freeze' && <span className="sinl-done ice">Đã giữ chuỗi</span>}
+          {stage !== 'urgent' && st.freezeAvailable > 0 && <span className="shero-freeze" title="Lượt Freeze còn lại">🛡 còn {st.freezeAvailable} Freeze</span>}
         </div>
       </div>
       <MascotBuddy stage={stage} quyId={q.id} big />

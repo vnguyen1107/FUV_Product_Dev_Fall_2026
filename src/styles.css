@@ -1310,15 +1310,17 @@ h1, h2, h3 { margin: 0; }
 .shero { display: flex; align-items: center; gap: 8px; text-align: left; padding: 0 2px 14px; margin-bottom: 14px; border-bottom: 1px solid #F0F0F3; }
 .shero-main { flex: 1; min-width: 0; }
 .shero-count { display: flex; align-items: center; gap: 6px; }
+.shero-word { font-family: var(--font-num); font-size: 24px; font-weight: 700; line-height: 1; color: #1d1d1f; margin-left: 2px; }
+.shero-freeze { font-size: 12.5px; font-weight: 600; color: #2563EB; background: #EEF5FF; padding: 3px 8px; border-radius: 10px; }
 .shero-mark { width: 26px; height: 26px; flex: none; }
 .shero-n { font-family: var(--font-num); font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -1px; color: #1d1d1f; }
 .stage-urgent .shero-n { color: #C2410C; }
 .stage-win .shero-n { color: #16A34A; }
 .stage-freeze .shero-n { color: #2563EB; }
-.shero-unit { font-size: 15px; font-weight: 600; color: #3a3a3c; line-height: 1.15; max-width: 92px; }
 .shero-start { font-size: 18px; font-weight: 700; }
 .shero .sinl-sub { margin-top: 6px; }
-.shero-cta { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.shero-cta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }
+.shero-cta > * { white-space: nowrap; }
 .shero-cta:empty { display: none; }
 .buddy.buddy-lg { position: relative; right: auto; top: auto; flex: none; width: 88px; height: 109px; margin: -10px -2px 0 0; }
 .buddy-lg .buddy-say { right: -4px; bottom: auto; top: -30px; z-index: 3; max-width: 150px; white-space: normal; text-align: center; line-height: 1.25; }
