@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** Tester flow done (intro → 7 clearer tasks → 5 questions). Tester links: `/a` (MVP), `/b` (MoMo gốc). Next: run user tests.
-- **Touching:** nothing right now (`src/` is free)
-- **Updated:** 2026-12-10 02:38
+- **Status:** Building a concept ad video for the final presentation (group chat → version A features → outro) with Remotion, in a new `video/` folder with its own `package.json`. First draft in progress. Tester links unchanged: `/a` (MVP), `/b` (MoMo gốc).
+- **Touching:** `video/` only (new folder). Not touching `src/`, which stays free.
+- **Updated:** 2026-12-13 23:32
 
 ### Alex
 - **Status:** Updated `PRODUCT_FRAMEWORK.md` (and workspace `PROJECT_PLAN.md`) with live Round 2 A/B validation results (`n = 20` clean completed runs), post-game survey analysis, hypothesis verdicts, and Iteration 2 roadmap. Ready for final deck & Iteration 2.
