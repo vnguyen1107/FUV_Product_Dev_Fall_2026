@@ -154,9 +154,14 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 **Low-budget pop-up (A only, 13/12/2026, Liam):** testers ignored the bars, so a payment or withdrawal that pushes a spending
 Quỹ under 20% of its budget (or takes ≥25% at once) opens `LowBalanceDialog` (BudgetGuard.jsx): a centred MoMo-style card with the
 mascot, "Khoan đã nè!", what's left after, "Để mình xem lại" (highlighted) and "Vẫn chuyển/rút/thanh toán X". Used by the Rút / Chuyển
-sheet and the 7-day test's QR checkout. Its tick box "Không hiện lại thông báo này" sets `state.lowWarnOff` until a new session
-(action `LOW_WARN_OFF`). Events: `low_balance_alert_shown/cancelled/proceeded`, `low_balance_dont_show_again`,
-`low_balance_alert_suppressed`; summary columns `alertDontShowAgain`, `alertSuppressedCount`. Liam asked for it to be adorable, so it
+sheet and the 7-day test's QR checkout. Events: `low_balance_alert_shown/cancelled/proceeded` (`alertReason`), `low_balance_dont_show_again`,
+`low_balance_alert_suppressed`; summary columns `alertDontShowAgain`, `alertSuppressedCount`, `alertSettingsSaved`, `alertsOffAtEnd`.
+**Cảnh báo số dư (13/12/2026, Liam):** the alert is a per-Quỹ setting in Tiện ích ("Cảnh báo số dư", MỚI tag, "TẮT" tag when off),
+**on by default**. `LowAlertSheet.jsx`: on/off + when to alert: `pctBase` (left under X% of a number; default the Quỹ's budget, or
+"Số tiền khác"), `pctCurrent` (one payment takes ≥X% of the current balance) or `amount` (left under X đ), with a preview in the Quỹ's
+numbers. Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/reset_tap/saved`). Untouched or reset
+(`custom: false`) = the original 20% / ≥25% rule, so the 7-day test is unchanged. `checkAlert(q, amount)` applies the rule; bar markers
+follow a custom floor (`barTickPct`). The dialog's tick box now turns that Quỹ's alert off (`LOW_WARN_OFF`), with a toast pointing to Tiện ích. Liam asked for it to be adorable, so it
 uses the existing "curious" mascot pose (an agreed exception to "no new mascot appearances").
 
 **Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),

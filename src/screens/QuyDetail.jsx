@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
-import { BudgetBar, BudgetStatusBar, LowBalanceDialog, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
+import { BudgetBar, BudgetStatusBar, LowBalanceDialog, checkAlert, alertRule } from '../components/BudgetGuard.jsx'
+import LowAlertSheet from '../components/LowAlertSheet.jsx'
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
 import { StreakStagePills, StreakHero } from '../components/StreakWidget.jsx'
 import { PlanReadySheet } from '../components/AutoSheets.jsx'
@@ -9,7 +10,7 @@ import { describe as describeAuto, sourceLabel } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
-  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk, UAuto, UWidget, UStreak,
+  IFunds, IHistory, IGift, ISettings, UReminder, UWithdrawReq, UGoal, UQR, UList, UPay, UPerk, UAuto, UWidget, UStreak, UAlert,
 } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar, PinArt } from '../components/art.jsx'
 import { vnd, digits, shortVN, ago, fmtDate } from '../lib/format.js'
@@ -44,6 +45,7 @@ export default function QuyDetail({ nav, params }) {
     if (u === 'Danh sách góp quỹ') { setSheet(null); return setTab('history') }
     if (u === 'Thanh toán, Chuyển tiền' && state.variant === 'A') { return openMoney('out', 'transfer') }
     if (u === 'Tự động góp') { setSheet(null); return nav.go('autopull', { id: q.id }) }
+    if (u === 'Cảnh báo số dư') return setSheet({ kind: 'lowAlert' })
     if (u === 'Tắt chuỗi') return setSheet({ kind: 'streakOff' })
     if (u === 'Bật chuỗi') { setSheet(null); return dispatch({ type: 'STREAK_TOGGLE', id: q.id, on: true }) }
     if (u === 'Widget iOS') { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'tienich', quyId: q.id } }); return nav.go('widgets') }
@@ -88,7 +90,7 @@ export default function QuyDetail({ nav, params }) {
                   <IChevron size={16} sw={2.4} />
                 </button>
                 {state.variant === 'A' && !q.goal && (
-                  <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} />
+                  <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} q={q} />
                 )}
                 <div className="act-row">
                   {state.variant === 'A' ? (
@@ -189,11 +191,11 @@ export default function QuyDetail({ nav, params }) {
           {[
             ['Nhắc\ngóp quỹ', UReminder], ['Yêu cầu\nrút quỹ', UWithdrawReq], ['Đặt\nmục tiêu', UGoal], ['QR\ngóp quỹ', UQR],
             ['Danh sách\ngóp quỹ', UList], ['Thanh toán,\nChuyển tiền', UPay], ['Đặc\nquyền', UPerk],
-            ...(state.variant === 'A' ? [['Tự động\ngóp', UAuto, true], ['Widget\niOS', UWidget, true]] : []),
+            ...(state.variant === 'A' ? [['Tự động\ngóp', UAuto, true], ['Cảnh báo\nsố dư', UAlert, true, !alertRule(q).on], ['Widget\niOS', UWidget, true]] : []),
             ...(state.variant === 'A' && q.goal && q.streak ? [[q.streakOff ? 'Bật\nchuỗi' : 'Tắt\nchuỗi', UStreak, true]] : []),
-          ].map(([label, Icon, isNew]) => (
+          ].map(([label, Icon, isNew, isOff]) => (
             <button key={label} className="util" onClick={() => openUtil(label.replace('\n', ' '))}>
-              <span className="util-ico"><Icon size={44} sw={1.5} color="#EA379B" />{isNew && <span className="util-new">MỚI</span>}</span>
+              <span className="util-ico"><Icon size={44} sw={1.5} color="#EA379B" />{isNew && <span className={`util-new ${isOff ? 'is-off' : ''}`}>{isOff ? 'TẮT' : 'MỚI'}</span>}</span>
               <span>{label}</span>
             </button>
           ))}
@@ -227,6 +229,7 @@ export default function QuyDetail({ nav, params }) {
         </div>
       </Sheet>
 
+      {state.variant === 'A' && <LowAlertSheet q={q} open={sheet?.kind === 'lowAlert'} onClose={() => setSheet(null)} />}
       <GopRutSheetB q={q} open={sheet?.kind === 'gopB'} onClose={() => setSheet(null)} />
       {state.variant === 'A' && state.planReady?.quyId === q.id && <PlanReadySheet q={q} />}
       <GopRutSheet
@@ -382,10 +385,10 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     if (amt > peakAmtRef.current) peakAmtRef.current = amt
   }, [amt])
 
-  const metrics = calcBudgetMetrics(q.balance, q.refBalance, amt)
+  const metrics = checkAlert(q, amt)
 
   useEffect(() => {
-    if (open && isA && mode === 'out' && metrics.isLowAfter && !inlineLogged.current) {
+    if (open && isA && mode === 'out' && metrics.isLowAfter && metrics.rule.on && !inlineLogged.current) {
       inlineLogged.current = true
       dispatch({
         type: 'LOG',
@@ -459,10 +462,10 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
       logActionComplete('gop')
       return onClose()
     }
-    if (isA && metrics.shouldAlert && state.lowWarnOff) {
-      dispatch({ type: 'LOG', name: 'low_balance_alert_suppressed', props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct, txPct: metrics.txPct } })
+    if (isA && metrics.wouldAlert && !metrics.rule.on) {
+      dispatch({ type: 'LOG', name: 'low_balance_alert_suppressed', props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct, txPct: metrics.txPct, alertReason: metrics.reason } })
     }
-    if (isA && metrics.shouldAlert && !state.lowWarnOff) {
+    if (isA && metrics.shouldAlert) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
@@ -472,7 +475,8 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
           dest,
           remainPct: metrics.remainPct,
           txPct: metrics.txPct,
-          alertReason: metrics.isBigSpend ? 'big_spend_25pct' : 'low_balance_20pct',
+          alertReason: metrics.reason,
+          alertMode: metrics.rule.custom ? metrics.rule.mode : 'default',
         },
       })
       setStep('confirm')
@@ -556,7 +560,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
 
             {mode === 'out' && isA ? (
               <>
-                <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} />
+                <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} q={q} />
                 {q.goal && amt > 0 && amt <= q.balance && (
                   <div className="goal-delay">
                     ⏳ Rút {vnd(amt)} sẽ làm <b>{q.goal.name}</b> chậm khoảng <b>{Math.max(1, Math.ceil(amt / Math.max(1, q.streak?.cycleTarget || amt)))} lần góp</b>.
@@ -633,9 +637,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     </Sheet>
     {open && step === 'confirm' && (
       <LowBalanceDialog
-        fundName={q.name}
-        balance={q.balance}
-        refBalance={q.refBalance}
+        q={q}
         amount={amt}
         actionNoun={dest === 'transfer' ? 'Lần chuyển này' : 'Lần rút này'}
         proceedVerb={proceedVerb}

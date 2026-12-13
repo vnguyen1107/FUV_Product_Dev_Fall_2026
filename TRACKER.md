@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: A: Tiện ích → "Cảnh báo số dư" (on by default, per Quỹ): on/off + rule (under X% of budget/another amount, ≥X% of current balance at once, or under X đ). Default keeps the 20%/25% test rule. Pop-up tick box now turns that Quỹ's alert off. New columns `alertSettingsSaved`, `alertsOffAtEnd`.
 - 13/12/2026 · Liam + Claude: Đặt mục tiêu pencil now opens a "Chọn biểu tượng" sheet (48 emojis in 4 groups) instead of cycling the icon; both versions; event `goal_emoji_pick`.
 - 13/12/2026 · Liam + Claude: Version A home: "Chia tiền tự động" banner restyled as a white row card (pink line icon, title "Chia tiền tự động vào N quỹ", wallet balance line, pink chevron), same language as the Tự động góp card. Ratio presets stay inside the split sheet. Behaviour, events and the Day 1 task wording unchanged.
 - 13/12/2026 · Liam + Claude: Version A home cards: goal ring redesigned as a MoMo-pink donut (gradient, blush track, white disc) with each fund's own goal emoji in the middle (🏖️, 🧧 …) instead of the same 🙂, and the % in a small pill ("Đủ ✓" in solid pink at 100%).

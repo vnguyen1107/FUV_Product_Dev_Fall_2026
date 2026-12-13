@@ -113,7 +113,7 @@ export default function QuyHome({ nav }) {
                       <span className="fc3-bal">{vnd(q.balance)}</span>
                       {isSaving && <span className="fc3-of">/ {vnd(q.goal.amount)}</span>}
                     </div>
-                    {!isSaving && <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />}
+                    {!isSaving && <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact q={q} />}
                     {isSaving && st && !q.streakOff && (
                       <div className={`fc3-streak-sub ${stWin ? 'is-win' : ''}`}>
                         {stWin

@@ -3,7 +3,7 @@ import { useStore } from '../lib/store.jsx'
 import { USER } from '../lib/config.js'
 import { vnd } from '../lib/format.js'
 import { Btn } from './ui.jsx'
-import { BudgetBar, LowBalanceDialog, calcBudgetMetrics } from './BudgetGuard.jsx'
+import { BudgetBar, LowBalanceDialog, checkAlert } from './BudgetGuard.jsx'
 import { LegalReceipt } from './LegalReceipt.jsx'
 
 // Simulated MoMo QR Checkout Sheet for the 7-day game.
@@ -33,7 +33,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
   }, [pending])
 
   const fund = orderedQuys.find((q) => q.id === selectedId) || orderedQuys[0]
-  const metrics = fund ? calcBudgetMetrics(fund.balance, fund.refBalance, pending.amount) : null
+  const metrics = fund ? checkAlert(fund, pending.amount) : null
   const canPay = !!fund && fund.balance >= pending.amount
   const canSwitchOption = pending.kind === 'choice'
 
@@ -82,14 +82,14 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     }
   }
 
-  const alertReason = metrics?.isBigSpend ? 'big_spend_25pct' : 'low_balance_20pct'
+  const alertReason = metrics?.reason || null
 
   const handlePayClick = () => {
     if (!fund || !canPay) return
-    if (isA && metrics?.shouldAlert && state.lowWarnOff) {
+    if (isA && metrics?.wouldAlert && !metrics.rule.on) {
       dispatch({ type: 'LOG', name: 'low_balance_alert_suppressed', props: { quyId: fund.id, amount: pending.amount, remainPct: metrics.remainPct, txPct: metrics.txPct, alertReason, day: pending.day } })
     }
-    if (isA && metrics?.shouldAlert && !state.lowWarnOff) {
+    if (isA && metrics?.shouldAlert) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
@@ -201,9 +201,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
         : '← Quay lại kiểm tra'
     return (
       <LowBalanceDialog
-        fundName={fund.name}
-        balance={fund.balance}
-        refBalance={fund.refBalance}
+        q={fund}
         amount={pending.amount}
         actionNoun="Khoản thanh toán này"
         proceedVerb="Vẫn thanh toán"
@@ -256,7 +254,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
 
         {isA && fund && (
           <div className="mt12">
-            <BudgetBar balance={fund.balance} refBalance={fund.refBalance} amount={pending.amount} />
+            <BudgetBar balance={fund.balance} refBalance={fund.refBalance} amount={pending.amount} q={fund} />
           </div>
         )}
 

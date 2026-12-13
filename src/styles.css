@@ -1495,3 +1495,21 @@ h1, h2, h3 { margin: 0; }
 .home-split.is-empty { cursor: default; }
 .home-split.is-empty .apr-ico { background: #F2F2F4; color: #A1A1AA; }
 .home-split.is-empty .chev-pink { background: #F2F2F4; color: #A1A1AA; }
+
+/* Version A: Tiện ích → Cảnh báo số dư (LowAlertSheet) */
+.la-sheet .sheet-body { max-height: 74vh; overflow-y: auto; }
+.la-card { padding: 14px; margin-bottom: 12px; }
+.la-row { display: flex; align-items: center; gap: 12px; }
+.la-opt.on .ap-src-opt { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.la-body { border: 1.5px solid var(--chip-on-line); border-top: 0; border-radius: 0 0 12px 12px; padding: 12px; background: #fff; }
+.la-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.la-lbl { font-size: 14px; color: #6b6b70; }
+.la-input { display: flex; align-items: center; gap: 6px; border: 1.5px solid #E2E2E8; border-radius: 10px; padding: 8px 12px; background: #fff; }
+.la-input:focus-within { border-color: var(--pink); }
+.la-input input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 17px; font-weight: 600; background: transparent; text-align: right; }
+.la-input span { color: #8e8e93; font-weight: 600; }
+.la-input-pct { width: 110px; }
+.la-preview { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #FFF4FA; color: #4a4a4f; font-size: 14px; line-height: 1.45; }
+.la-reset { display: block; margin: 10px auto 0; color: var(--pink-text); font-size: 14px; font-weight: 600; }
+.la-off { color: #6b6b70; font-size: 14px; line-height: 1.45; }
+.util-new.is-off { background: #8E8E93; }

@@ -657,8 +657,25 @@ function reducer(s, a) {
 
     // Tiện ích → "Tắt chuỗi" / "Bật chuỗi" (version A, savings Quỹ). Off hides every streak element of that Quỹ and stops
     // counting; the streak is kept as it was and comes back unchanged when turned on again.
+    // Low-balance pop-up tick box "Không hiện lại thông báo này": turns that Quỹ's alert off (Tiện ích → Cảnh báo số dư
+    // turns it back on). The rest of its rule is kept.
     case 'LOW_WARN_OFF': { if (s.variant !== 'A') return s
-      return log({ ...s, lowWarnOff: true }, 'low_balance_dont_show_again', { quyId: a.id, choice: a.choice }) }
+      const q0 = s.quys.find((x) => x.id === a.id)
+      const next = mapQuy(s, a.id, (q) => ({ ...q, lowAlert: { ...(q.lowAlert || {}), on: false } }))
+      return log({ ...next, toast: `Đã tắt cảnh báo số dư${q0 ? ` cho quỹ ${q0.name}` : ''} · bật lại trong Tiện ích` },
+        'low_balance_dont_show_again', { quyId: a.id, choice: a.choice }) }
+    // Tiện ích → "Cảnh báo số dư" (version A): on/off plus the rule (see alertRule in BudgetGuard.jsx).
+    case 'LOW_ALERT_SET': { if (s.variant !== 'A') return s
+      const r = a.rule || {}
+      const mode = ['pctBase', 'pctCurrent', 'amount'].includes(r.mode) ? r.mode : 'pctBase'
+      const pct = Math.max(1, Math.min(100, Math.round(Number(r.pct) || 0))) || 20
+      const base = Math.max(0, Math.round(Number(r.base) || 0))
+      const amount = Math.max(0, Math.round(Number(r.amount) || 0))
+      const custom = !(mode === 'pctBase' && pct === 20 && !base)
+      const rule = { on: !!r.on, mode, pct, base: mode === 'pctBase' ? base : 0, amount: mode === 'amount' ? amount : 0, custom }
+      const next = mapQuy(s, a.id, (q) => ({ ...q, lowAlert: rule }))
+      return log({ ...next, toast: rule.on ? 'Đã lưu cảnh báo số dư' : 'Đã tắt cảnh báo số dư' },
+        'low_alert_saved', { quyId: a.id, ...rule, source: a.source || 'tienich' }) }
     case 'STREAK_TOGGLE': {
       if (s.variant !== 'A') return s
       const on = !!a.on

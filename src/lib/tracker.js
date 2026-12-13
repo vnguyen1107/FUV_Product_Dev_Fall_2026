@@ -96,6 +96,9 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const selfCorrectedCount = sessionEvents.filter((e) => e.name === 'amount_adjusted_before_submit').length
   const alertDontShowAgain = sessionEvents.some((e) => e.name === 'low_balance_dont_show_again') ? 1 : 0
   const alertSuppressedCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_suppressed').length
+  // Tiện ích → Cảnh báo số dư: how often the rule was saved, and how many Quỹ end the session with the alert off.
+  const alertSettingsSaved = sessionEvents.filter((e) => e.name === 'low_alert_saved').length
+  const alertsOffAtEnd = (state.quys || []).filter((q) => q.lowAlert && q.lowAlert.on === false).length
 
   let flashSaleOutcome = state.sim?.flashSaleOutcome || 'not_reached'
   if (flashSaleOutcome === 'not_reached' && (state.sim?.day || 0) >= 4) {
@@ -175,6 +178,8 @@ export function buildSessionSummary(state, overrideStatus = null) {
     selfCorrectedCount,
     alertDontShowAgain,
     alertSuppressedCount,
+    alertSettingsSaved,
+    alertsOffAtEnd,
     // Metric 4: High-Streak & Freeze
     streakStartCount,
     streakEndCount,

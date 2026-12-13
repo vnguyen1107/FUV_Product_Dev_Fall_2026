@@ -35,19 +35,93 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
   }
 }
 
+// Version A "Cảnh báo số dư" (Tiện ích, 13/12/2026, Liam): every Quỹ has an alert rule, on by default.
+// mode 'pctBase': warn when what's left drops under pct% of a number (base 0 = the Quỹ's budget, i.e. refBalance).
+// mode 'pctCurrent': warn when one payment/withdrawal takes pct% or more of the current balance.
+// mode 'amount': warn when what's left drops under a fixed amount.
+// Untouched (custom false) = the original rule the 7-day test runs on: under 20% of the budget, or ≥25% of it at once.
+export const ALERT_MODES = ['pctBase', 'pctCurrent', 'amount']
+export const DEFAULT_ALERT = { on: true, mode: 'pctBase', pct: LOW_THRESHOLD_PCT, base: 0, amount: 0, custom: false }
+export function alertRule(q) { return { ...DEFAULT_ALERT, ...(q?.lowAlert || {}) } }
+export function isDefaultRule(r) { return r.mode === 'pctBase' && r.pct === LOW_THRESHOLD_PCT && !r.base }
+
+// Floor in đồng for the floor-type rules (null for 'pctCurrent').
+export function alertFloor(rule, ref) {
+  if (rule.mode === 'amount') return Math.max(0, rule.amount || 0)
+  if (rule.mode === 'pctBase') return Math.ceil(((rule.base || ref) * (rule.pct || 0)) / 100)
+  return null
+}
+
+// One-line plain description of a rule, for Tiện ích and the settings sheet.
+export function describeAlert(rule, ref) {
+  if (!rule.on) return 'Đang tắt'
+  if (!rule.custom) return `Khi quỹ còn dưới ${LOW_THRESHOLD_PCT}% ngân sách, hoặc một lần chi từ ${IMPULSE_THRESHOLD_PCT}% ngân sách`
+  if (rule.mode === 'pctCurrent') return `Khi một lần chi từ ${rule.pct}% số dư hiện tại`
+  if (rule.mode === 'amount') return `Khi quỹ còn dưới ${vnd(rule.amount || 0)}`
+  return rule.base
+    ? `Khi quỹ còn dưới ${rule.pct}% của ${vnd(rule.base)} (${vnd(alertFloor(rule, ref))})`
+    : `Khi quỹ còn dưới ${rule.pct}% ngân sách (${vnd(alertFloor(rule, ref))})`
+}
+
+// Applies the Quỹ's rule to a payment/withdrawal of `amount`. `wouldAlert` ignores on/off (for the "suppressed" log).
+export function checkAlert(q, amount) {
+  const m = calcBudgetMetrics(q?.balance || 0, q?.refBalance || 0, amount)
+  const rule = alertRule(q)
+  const balance = q?.balance || 0
+  const valid = amount > 0 && !m.over
+  let wouldAlert = false
+  let reason = null
+  let floor = null
+  if (!rule.custom) {
+    wouldAlert = m.shouldAlert
+    reason = m.isBigSpend && !m.isLowAfter ? 'big_spend_25pct' : 'low_balance_20pct'
+    floor = m.floorAmt
+  } else if (rule.mode === 'pctCurrent') {
+    wouldAlert = valid && balance > 0 && (m.clampedAmt / balance) * 100 >= rule.pct
+    reason = 'custom_pct_current'
+  } else {
+    floor = alertFloor(rule, m.ref)
+    wouldAlert = valid && floor > 0 && m.after < floor
+    reason = rule.mode === 'amount' ? 'custom_amount' : 'custom_pct_base'
+  }
+  const curPct = balance > 0 ? Math.round((m.clampedAmt / balance) * 100) : 0
+  const tickPct = floor != null && m.ref > 0 && floor > 0 && floor <= m.ref ? (floor / m.ref) * 100 : null
+  return { ...m, rule, wouldAlert, shouldAlert: wouldAlert && rule.on, reason: wouldAlert ? reason : null, floor, curPct, tickPct }
+}
+
+// Where the bars draw their marker: the Quỹ's floor when its rule has one, else the usual 20%.
+export function barTickPct(q) {
+  if (!q) return LOW_THRESHOLD_PCT
+  const r = alertRule(q)
+  if (!r.on || !r.custom) return LOW_THRESHOLD_PCT
+  const ref = Math.max(q.refBalance || 0, q.balance || 0)
+  const f = alertFloor(r, ref)
+  return f != null && ref > 0 && f > 0 && f <= ref ? (f / ref) * 100 : null
+}
+
+function Tick({ pct }) {
+  if (pct == null) return null
+  return <><div className="bg-tick" style={{ left: `${pct}%` }} /></>
+}
+function TickLabel({ pct }) {
+  if (pct == null) return null
+  return <span className="bg-tick-lbl" style={{ left: `${Math.min(pct, 93)}%` }}>{Math.round(pct)}%</span>
+}
+
 // Passive remaining-budget bar for spending funds on Home & Detail cards (Variant A only).
-export function BudgetStatusBar({ balance, refBalance, compact = false }) {
+export function BudgetStatusBar({ balance, refBalance, compact = false, q = null }) {
   const ref = Math.max(refBalance || 0, balance || 0)
   if (ref <= 0) return null
   const pct = Math.max(0, Math.min(100, Math.round((balance / ref) * 100)))
-  const low = pct < LOW_THRESHOLD_PCT
+  const tick = barTickPct(q)
+  const low = pct < (tick ?? LOW_THRESHOLD_PCT)
 
   if (compact) {
     return (
       <div className={`bstat-compact ${low ? 'is-low' : ''}`}>
         <div className="bstat-track bstat-track-sm">
           {pct > 0 && <div className={`bstat-fill ${low ? 'low' : ''}`} style={{ width: `${pct}%` }} />}
-          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+          <Tick pct={tick} />
         </div>
         <span className="bstat-pct">{pct}%</span>
       </div>
@@ -66,9 +140,9 @@ export function BudgetStatusBar({ balance, refBalance, compact = false }) {
       <div className="bg-track-wrap">
         <div className="bstat-track">
           {pct > 0 && <div className={`bstat-fill ${low ? 'low' : ''}`} style={{ width: `${pct}%` }} />}
-          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+          <Tick pct={tick} />
         </div>
-        <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
+        <TickLabel pct={tick} />
       </div>
     </div>
   )
@@ -76,13 +150,16 @@ export function BudgetStatusBar({ balance, refBalance, compact = false }) {
 
 // Live horizontal budget visualization bar (Variant A only).
 // High-contrast, glanceable, zero layout shift while typing on the keypad.
-export function BudgetBar({ balance, refBalance, amount }) {
-  const m = calcBudgetMetrics(balance, refBalance, amount)
+export function BudgetBar({ balance, refBalance, amount, q = null }) {
+  const m = q ? checkAlert(q, amount) : calcBudgetMetrics(balance, refBalance, amount)
   if (m.ref <= 0) return null
+  const tick = q ? barTickPct(q) : LOW_THRESHOLD_PCT
+  const lowAfter = q ? (m.wouldAlert && m.reason !== 'big_spend_25pct' && m.reason !== 'custom_pct_current') : m.isLowAfter
+  const bigSpend = q ? (m.wouldAlert && !lowAfter) : m.isBigSpend
 
   const remWidth = (m.after / m.ref) * 100
   const txWidth = (m.clampedAmt / m.ref) * 100
-  const danger = m.over || m.shouldAlert || (amount === 0 && m.isAlreadyLow)
+  const danger = m.over || (q ? m.wouldAlert : m.shouldAlert) || (amount === 0 && m.isAlreadyLow)
 
   let leftText = `Còn ${vnd(balance)}`
   let rightText = `${Math.round((balance / m.ref) * 100)}%`
@@ -91,9 +168,9 @@ export function BudgetBar({ balance, refBalance, amount }) {
     leftText = 'Vượt số dư'
     rightText = ''
   } else if (amount > 0) {
-    leftText = m.isLowAfter
+    leftText = lowAfter
       ? `Còn ${vnd(m.after)} (${m.remainPct}%)`
-      : m.isBigSpend
+      : bigSpend
         ? `Khoản chi lớn · còn ${vnd(m.after)}`
         : `Còn ${vnd(m.after)}`
     rightText = `−${m.txPct}%`
@@ -126,9 +203,9 @@ export function BudgetBar({ balance, refBalance, amount }) {
               style={{ width: `${txWidth}%` }}
             />
           )}
-          <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+          <Tick pct={tick} />
         </div>
-        <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
+        <TickLabel pct={tick} />
       </div>
     </div>
   )
@@ -136,11 +213,10 @@ export function BudgetBar({ balance, refBalance, amount }) {
 
 // Version A: the low-budget pop-up (13/12/2026). Shows when a payment/withdrawal pushes a spending fund under 20%
 // of its budget (or takes ≥25% at once). "Để mình xem lại" is the easy, highlighted choice; continuing stays one tap away.
-// The tick box "Không hiện lại thông báo này" turns these pop-ups off for the rest of the session (store: lowWarnOff).
+// It follows the Quỹ's own rule (Tiện ích → Cảnh báo số dư). The tick box "Không hiện lại thông báo này" turns that
+// Quỹ's alert off (store: LOW_WARN_OFF → q.lowAlert.on = false); it can be turned back on in Tiện ích.
 export function LowBalanceDialog({
-  fundName,
-  balance,
-  refBalance,
+  q,
   amount,
   actionNoun = 'Lần chuyển này',
   proceedVerb = 'Vẫn chuyển',
@@ -149,10 +225,11 @@ export function LowBalanceDialog({
   onProceed,
 }) {
   const [dontShow, setDontShow] = useState(false)
-  const m = calcBudgetMetrics(balance, refBalance, amount)
+  const m = checkAlert(q, amount)
+  const fundName = q.name
+  const r = m.rule
   const remWidth = m.ref > 0 ? (m.after / m.ref) * 100 : 0
   const txWidth = m.ref > 0 ? (m.clampedAmt / m.ref) * 100 : 0
-  const isImpulseOnly = m.isBigSpend && !m.isLowAfter
   const cleanEdit = editLabel.replace(/^←\s*/, '')
 
   return (
@@ -164,9 +241,15 @@ export function LowBalanceDialog({
         </div>
         <h3 id="lbd-title" className="lbd-title">Khoan đã nè!</h3>
         <p id="lbd-msg" className="lbd-msg">
-          {isImpulseOnly
+          {m.reason === 'big_spend_25pct'
             ? <>{actionNoun} chiếm tới <b>{m.txPct}%</b> ngân sách của quỹ <b>{fundName}</b>.</>
-            : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
+            : m.reason === 'custom_pct_current'
+              ? <>{actionNoun} lấy tới <b className="lbd-hl">{m.curPct}%</b> số dư hiện tại của quỹ <b>{fundName}</b>.</>
+              : m.reason === 'custom_amount'
+                ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {vnd(m.floor)}</b>.</>
+                : m.reason === 'custom_pct_base' && r.base
+                  ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% của {vnd(r.base)}</b> ({vnd(m.floor)}).</>
+                  : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.custom ? r.pct : LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
           {' '}Giữ lại một chút cho những ngày tới nha 💗
         </p>
 
@@ -179,9 +262,9 @@ export function LowBalanceDialog({
             <div className="bg-track">
               {remWidth > 0 && <div className="bg-rem low" style={{ width: `${remWidth}%` }} />}
               {txWidth > 0 && <div className={`bg-tx low ${remWidth > 0 ? 'has-sep' : ''}`} style={{ width: `${txWidth}%` }} />}
-              <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+              <Tick pct={m.tickPct} />
             </div>
-            <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>{LOW_THRESHOLD_PCT}%</span>
+            <TickLabel pct={m.tickPct} />
           </div>
         </div>
 
