@@ -248,6 +248,22 @@ optional comment → "Gửi câu trả lời" → thank-you). All in `src/compon
   Same wording in both versions. Events: `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`.
 - This layer only guides testers: **don't change app features to make a task easier.**
 
+## Concept ad video (`video/`, 14/12/2026, Liam)
+
+A separate Remotion project with its own `package.json`; nothing in it touches `src/` or the website build. It renders a 56 s,
+1920×1080 concept video for the final presentation: a group chat with money complaints → version A answers each one
+(Bắt đầu nhanh, Tự động góp + nhắc trước 1 ngày, Khoan đã nè!) → goal reached → end card with sources. See `video/README.md`.
+- **Never commit MP4s** (public repo). Render locally and send the file to Liam.
+- **App screens are real:** `npm run capture` photographs `prototype-mvp.html` (locked A) into `video/public/app/`, with element
+  positions in `video/src/data/app.json`. The video only moves, crops and highlights them. Re-capture after the prototype
+  changes, then check that the zooms still land.
+- `video/src/timeline.mjs` is the single source for the chat script, captions, cuts and sound cues (bars and beats at 120 BPM).
+  `video/audio/make_audio.py` generates the sound effects and a **temporary** beat; Liam picks the real royalty-free track.
+- **Liam's choices:** show only version A, as if it were MoMo's own product (no A/B comparison, no QR/CTA, no big evidence card);
+  16:9 with the phone on a styled background; 4 friends with nicknames only, Gen Z teencode; the point of view is the friend with
+  the money problem; each complaint comes back beside the feature that answers it and gets a ❤️; sources as small text on the
+  end card; the concept label stays. Only show what version A really does and only sourced numbers.
+
 ## Design rules
 
 - Match the real app: colours sampled from the screenshots (primary `#EC2F95`, page `#F2F1F6`, selected chip

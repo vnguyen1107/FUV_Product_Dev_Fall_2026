@@ -40,9 +40,9 @@ Add your own row at the end of the table.
 Each person keeps one block. Edit only your own; rename a placeholder heading to your name.
 
 ### Liam
-- **Status:** Building a concept ad video for the final presentation (group chat → version A features → outro) with Remotion, in a new `video/` folder with its own `package.json`. First draft in progress. Tester links unchanged: `/a` (MVP), `/b` (MoMo gốc).
-- **Touching:** `video/` only (new folder). Not touching `src/`, which stays free.
-- **Updated:** 2026-12-13 23:32
+- **Status:** First draft of the concept ad video is rendered (56 s, 1920×1080, with sound) and sent to Liam for review; the MP4 is not in the repo. Source is in `video/` (own `package.json`, Remotion; see `video/README.md`). The music is a placeholder beat until Liam picks a track. Tester links unchanged: `/a` (MVP), `/b` (MoMo gốc).
+- **Touching:** `video/` only. Not touching `src/`, which stays free.
+- **Updated:** 2026-12-14 00:28
 
 ### Alex
 - **Status:** Updated `PRODUCT_FRAMEWORK.md` (and workspace `PROJECT_PLAN.md`) with live Round 2 A/B validation results (`n = 20` clean completed runs), post-game survey analysis, hypothesis verdicts, and Iteration 2 roadmap. Ready for final deck & Iteration 2.
@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 14/12/2026 · Liam + Claude: New `video/` folder (own `package.json`, Remotion): first draft of a 56 s concept ad video for the final presentation. Group chat with money complaints, then version A answers each one (Bắt đầu nhanh, Tự động góp + nhắc trước 1 ngày, Khoan đã nè! + rút quỹ Tết warning), goal reached, end card with sources. App screens are real captures of `prototype-mvp.html`; sound effects and a temporary beat are generated in code. MP4s stay out of the repo; CLAUDE.md has a short section on it. No `src/` changes.
 - 13/12/2026 · Liam + Claude: Added `RESEARCH.md` (problems, P1–P8 verdicts, sourced numbers, alternatives, ranking, constraints, assumptions + success criteria, interview guide, slide pain-point fixes, references) from the team's research report and slide draft; CLAUDE.md points to it. Doc-only, no src/ changes.
 - 13/12/2026 · Liam + Claude: Low-balance pop-up: when the Quỹ is already under the rule's limit before the spend, it now says "đang ở mức thấp rồi … Bạn vẫn muốn chuyển thêm X chứ?" instead of "sẽ làm quỹ còn dưới …"; `alreadyLow` logged.
 - 13/12/2026 · Liam + Claude: Cảnh báo số dư: % option now uses the Quỹ's live balance ("Số dư hiện tại · X", follows every change) instead of the period budget; new explicit "Mặc định" option keeps the 20%/25% test rule; sheet shows "Quỹ đang có X".

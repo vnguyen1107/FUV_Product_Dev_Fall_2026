@@ -1,0 +1,25 @@
+{
+  "name": "quy-momo-ad-video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Concept ad video for the Quỹ MoMo MVP (Fulbright × MoMo class project). Built with Remotion.",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "capture": "node scripts/capture.cjs",
+    "cues": "node scripts/export-cues.mjs",
+    "audio": "node scripts/export-cues.mjs && python3 audio/make_audio.py",
+    "render": "remotion render src/index.jsx Ad out/quy-momo-ad.mp4",
+    "still": "remotion still src/index.jsx Ad out/still.png"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.5",
+    "@fontsource/dancing-script": "^5.2.5",
+    "@fontsource/inter": "^5.2.5",
+    "@remotion/bundler": "4.0.549",
+    "@remotion/cli": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.549"
+  }
+}
