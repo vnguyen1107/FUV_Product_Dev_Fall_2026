@@ -52,6 +52,7 @@ export const UQR = (p) => <S {...p}><rect x="4" y="4" width="6" height="6" rx="1
 export const UList = (p) => <S {...p}><path d="M5.5 12a7 7 0 107-7 7 7 0 00-6 3.4" /><path d="M5 4.5v4h4" /><path d="M12.5 8.5V12l2.5 2" /><path d="M5.8 15.2c-.3-.4-.7-.6-1.2-.6" /></S>
 export const IBankSrc = (p) => <S {...p}><path d="M3.5 9.5L12 4.5l8.5 5" /><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7" /><path d="M3.5 19.5h17" /></S>
 export const ITuiThanTai = (p) => <S {...p}><path d="M8.5 7.5h7" /><path d="M9.5 7.5L8 4.5h8l-1.5 3" /><path d="M8.5 7.5C5 10 4 13.5 4.8 16.4 5.5 19 8 20.5 12 20.5s6.5-1.5 7.2-4.1C20 13.5 19 10 15.5 7.5" /><path d="M13.6 11.6c-.3-.5-.9-.8-1.6-.8-.9 0-1.6.5-1.6 1.2 0 1.6 3.3.9 3.3 2.5 0 .7-.7 1.2-1.7 1.2-.7 0-1.3-.3-1.6-.8M12 9.9v.9M12 15.7v.9" /></S>
+export const ISplit = (p) => <S {...p}><circle cx="12" cy="5.5" r="3" /><path d="M12 8.5v3.5M12 12H5.5v3M12 12h6.5v3M12 12v3" /><rect x="3" y="15.5" width="5" height="5" rx="1.3" /><rect x="9.5" y="15.5" width="5" height="5" rx="1.3" /><rect x="16" y="15.5" width="5" height="5" rx="1.3" /></S>
 export const UPay = (p) => <S {...p}><rect x="3.5" y="5.5" width="17" height="12" rx="2" /><path d="M3.5 9.5h17M7 14h4" /><circle cx="17" cy="17" r="3.5" fill="#fff" /><path d="M15.5 17l1 1 2-2" /></S>
 export const UPerk = (p) => <S {...p}><path d="M5 11h14v8.5a1 1 0 01-1 1H6a1 1 0 01-1-1z" /><path d="M4 8h16v3H4zM12 8v12.5M9 4.5c1.2 0 3 1.6 3 3.5M15 4.5c-1.2 0-3 1.6-3 3.5" /><path d="M3 14.5c2 0 4 .8 5 2" /></S>
 

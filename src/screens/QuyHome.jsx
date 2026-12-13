@@ -1,7 +1,7 @@
 import React, { useId, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, BottomNav } from '../components/ui.jsx'
-import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity, IChevron } from '../components/icons.jsx'
+import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity, IChevron, ISplit } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
 import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
 import { MARKS, shortK } from '../components/StreakAssets.js'
@@ -62,20 +62,18 @@ export default function QuyHome({ nav }) {
           {isA && state.quys.length > 0 && (
             <button
               type="button"
-              className={`home-split-banner ${state.wallet <= 0 ? 'is-empty' : ''}`}
+              className={`card home-split ${state.wallet <= 0 ? 'is-empty' : ''}`}
               disabled={state.wallet <= 0}
               onClick={() => setSplitOpen(true)}
             >
-              <span className="home-split-ico" aria-hidden="true">⚡</span>
-              <span className="home-split-txt">
-                <b>Chia tiền tự động vào {state.quys.length} quỹ</b>
-                <span>
-                  {state.wallet > 0
-                    ? `Ví MoMo đang có ${vnd(state.wallet)} · 70/30, 80/20, 60/40`
-                    : 'Ví MoMo đang 0đ · Nạp tiền vào Ví để chia tự động'}
+              <span className="apr-ico" aria-hidden="true"><ISplit size={22} /></span>
+              <span className="apr-body">
+                <span className="apr-title">Chia tiền tự động vào {state.quys.length} quỹ</span>
+                <span className="apr-sub">
+                  {state.wallet > 0 ? <>Ví MoMo đang có <b>{vnd(state.wallet)}</b></> : 'Ví MoMo đang 0đ · nạp tiền để chia'}
                 </span>
               </span>
-              {state.wallet > 0 && <span className="home-split-cta">Chia ngay</span>}
+              <span className="chev-pink" aria-hidden="true"><IChevron size={18} sw={2.4} /></span>
             </button>
           )}
 
