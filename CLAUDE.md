@@ -142,8 +142,8 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
   same widgets as B (goal gauge + "Ghim thêm"). A's balance figure and streak number use Plus Jakarta Sans (`--font-num`); B keeps the system font.
   Streak wording says **"chuỗi"**, never "kỳ" ("Chuỗi 4", "Góp đủ 500k để chuỗi lên 5", "giữ chuỗi"); the number always follows "Chuỗi".
   The Freeze is called **"Bảo vệ chuỗi"** in all UI text (code keeps `freeze` names). The streak card offers the
-  "🛡️ Bảo vệ chuỗi · còn N" button in every state; when the period is already paid in full the store keeps the protection
-  and says so (event `streak_protect_not_needed`).
+  "🛡️ Bảo vệ chuỗi · còn N" button until this period is paid in full; once it is (or the streak went up), the button disappears.
+  The store still refuses an unneeded protection (event `streak_protect_not_needed`).
   Tiện ích → **"Tắt chuỗi"** (savings Quỹ, A, after a confirm sheet) sets `q.streakOff`: every streak element of that Quỹ is hidden
   (balance card, home card, Day 7 streak box) and the streak stops counting; it becomes **"Bật chuỗi"**, which brings the same streak back
   (action `STREAK_TOGGLE`, events `streak_turned_off` / `streak_turned_on`).

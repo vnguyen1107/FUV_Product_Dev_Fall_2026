@@ -294,6 +294,7 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
   const sub = stage === 'urgent' ? `Còn 6 giờ · thiếu ${shortK(left || Math.round(st.cycleTarget / 2))} để giữ chuỗi`
     : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang lần góp sau, chuỗi vẫn giữ nguyên`
       : stage === 'win' ? `Đã góp đủ ${shortK(st.cycleTarget)} · chuỗi tăng lên ${n} 🎉`
+        : left <= 0 ? `Đã góp đủ ${shortK(st.cycleTarget)} lần này · chuỗi ${n} an toàn`
         : paid > 0 ? `Đã góp ${shortK(paid)} / ${shortK(st.cycleTarget)} · còn ${shortK(left)} để chuỗi lên ${n + 1}`
           : `Góp đủ ${shortK(st.cycleTarget)} để chuỗi lên ${n + 1}`
   return (
@@ -316,14 +317,15 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
         )}
         <OnTrack q={q} onOpenAuto={onOpenAuto} />
         <div className="shero-cta">
-          {(stage === 'start' || stage === 'mid' || stage === 'urgent') && (
+          {(stage === 'start' || stage === 'mid' || stage === 'urgent') && left > 0 && (
             <button className="sinl-btn" onClick={() => onContribute(left || st.cycleTarget)}>Góp {shortK(left || st.cycleTarget)}</button>
           )}
           {stage === 'win' && <span className="sinl-done">✓ Chuỗi đã tăng</span>}
-          {/* "Bảo vệ chuỗi" (the Freeze) is offered in every state; the store explains when it isn't needed */}
+          {stage !== 'win' && stage !== 'freeze' && left <= 0 && <span className="sinl-done">✓ Đã góp đủ</span>}
+          {/* "Bảo vệ chuỗi" (the Freeze) is offered until this period is paid in full; then it isn't needed, so it disappears */}
           {stage === 'freeze' ? (
             <span className="shero-protect is-on"><img className="shero-shield" src={MARKS.freeze} alt="" />Chuỗi đang được bảo vệ</span>
-          ) : (
+          ) : (stage === 'win' || left <= 0) ? null : (
             <button className="shero-protect" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>
               <img className="shero-shield" src={MARKS.freeze} alt="" />{st.freezeAvailable > 0 ? `Bảo vệ chuỗi · còn ${st.freezeAvailable}` : 'Đã hết lượt bảo vệ'}
             </button>
