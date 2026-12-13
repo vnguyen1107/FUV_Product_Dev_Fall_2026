@@ -1,5 +1,5 @@
 import React from 'react'
-import { SCENES, MARKS, MASCOTS, STREAK_STAGES, shortK } from './StreakAssets.js'
+import { MARKS, MASCOTS, STREAK_STAGES, shortK } from './StreakAssets.js'
 import { vnd, fmtDate } from '../lib/format.js'
 import { projectGoal } from '../lib/autopull.js'
 import { periodTargetFor } from '../lib/store.jsx'
@@ -74,7 +74,6 @@ export function StreakCard4x2({
 
   // Determine scene, palette, mascot, badge & copy per stage & surface
   const isDark = stage === 'urgent' || stage === 'win' || stage === 'freeze'
-  let sceneUrl = SCENES.sunrise
   let fillClass = ''
   let badgeClass = ''
   let mascotSrc = MASCOTS.wave
@@ -84,7 +83,6 @@ export function StreakCard4x2({
   let statusText = `Góp ${shortK(st.cycleTarget)} để chuỗi lên ${st.streakCount + 1}`
 
   if (surface === 'inapp' && stage === 'start') {
-    sceneUrl = SCENES.vault
     mascotSrc = MASCOTS.poseWave
     mascotAlt = 'Trợ thủ MoMo vẫy tay giữ nhịp'
     badgeIcon = MARKS.freeze
@@ -92,12 +90,10 @@ export function StreakCard4x2({
     badgeText = `${st.freezeAvailable} lượt bảo vệ`
     statusText = `Còn ${remainingCycles} lần góp × ${shortK(st.cycleTarget)}`
   } else if (stage === 'start') {
-    sceneUrl = st.theme === 'tet' ? SCENES.tet : SCENES.sunrise
     mascotSrc = st.theme === 'tet' ? MASCOTS.cheer : MASCOTS.wave
     mascotAlt = 'Trợ thủ MoMo vẫy tay, sẵn sàng nối dài chuỗi'
     statusText = `Góp ${shortK(st.cycleTarget)} để chuỗi lên ${st.streakCount + 1}`
   } else if (stage === 'mid') {
-    sceneUrl = SCENES.meadow
     fillClass = 'emerald'
     badgeClass = 'meadow'
     mascotSrc = MASCOTS.joy
@@ -105,7 +101,6 @@ export function StreakCard4x2({
     badgeText = `Chuỗi ${st.streakCount} · đã góp một nửa`
     statusText = `Còn ${shortK(remaining)} để chuỗi lên ${st.streakCount + 1}`
   } else if (stage === 'urgent') {
-    sceneUrl = SCENES.sunset
     fillClass = 'gold'
     badgeClass = 'urgent'
     badgeIcon = null
@@ -114,7 +109,6 @@ export function StreakCard4x2({
     badgeText = `⏳ Còn 6h · giữ chuỗi ${st.streakCount}`
     statusText = `Thiếu ${shortK(remaining || Math.round(st.cycleTarget / 2))}`
   } else if (stage === 'win') {
-    sceneUrl = SCENES.galaxy
     fillClass = 'gold'
     badgeClass = 'win'
     mascotSrc = MASCOTS.jump
@@ -122,7 +116,6 @@ export function StreakCard4x2({
     badgeText = `Chuỗi ${st.streakCount}!`
     statusText = `Chuỗi đã tăng · Mốc ${pct}%!`
   } else if (stage === 'freeze') {
-    sceneUrl = SCENES.arctic
     fillClass = 'ice'
     badgeClass = 'ice'
     badgeIcon = MARKS.freeze
@@ -138,7 +131,6 @@ export function StreakCard4x2({
   return (
     <div
       className={`sw-4x2 stage-${stage} ${isDark ? 'is-dark' : ''} ${surface === 'inapp' ? 'is-inapp' : ''}`}
-      style={{ backgroundImage: `url(${sceneUrl})` }}
       onClick={cardClickable ? onCardClick : undefined}
       role={cardClickable ? 'button' : undefined}
       tabIndex={cardClickable ? 0 : undefined}
@@ -260,7 +252,6 @@ export function StreakCard2x2({ q, onClick }) {
     <button
       type="button"
       className="sw-2x2"
-      style={{ backgroundImage: `url(${SCENES.tet})` }}
       onClick={onClick}
     >
       <div className="sw-2x2-top">

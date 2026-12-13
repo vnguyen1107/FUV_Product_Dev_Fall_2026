@@ -1,14 +1,5 @@
 // Static ES imports for Vite + vite-plugin-singlefile compatibility.
 // All SVGs and PNGs are bundled/inlined automatically into dist/index.html & prototype.html.
-
-import sceneSunrise from '../assets/scenes/scene-01-sunrise.svg'
-import sceneMeadow from '../assets/scenes/scene-02-meadow.svg'
-import sceneSunset from '../assets/scenes/scene-03-sunset-fire.svg'
-import sceneGalaxy from '../assets/scenes/scene-04-galaxy-win.svg'
-import sceneArctic from '../assets/scenes/scene-05-arctic-freeze.svg'
-import sceneTetGold from '../assets/scenes/scene-06-tet-gold.svg'
-import sceneInAppVault from '../assets/scenes/scene-07-inapp-vault.svg'
-
 import streakFlame from '../assets/marks/streak-flame.svg'
 import protectShield from '../assets/marks/streak-shield.svg' // "Bảo vệ chuỗi" (the Freeze)
 
@@ -20,16 +11,6 @@ import mascotRun from '../assets/momo-grain-run.png'
 import mascotJump from '../assets/momo-pose-jump.png'
 import mascotCurious from '../assets/momo-pose-curious.png'
 import mascotCheer from '../assets/momo-pose-cheer.png'
-
-export const SCENES = {
-  sunrise: sceneSunrise,
-  meadow: sceneMeadow,
-  sunset: sceneSunset,
-  galaxy: sceneGalaxy,
-  arctic: sceneArctic,
-  tet: sceneTetGold,
-  vault: sceneInAppVault,
-}
 
 export const MARKS = {
   flame: streakFlame,
