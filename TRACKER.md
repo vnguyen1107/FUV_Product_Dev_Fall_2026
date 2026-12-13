@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Version A budget bars (home card, balance card, Rút / Chuyển + checkout live bar, low-balance confirm) restyled in MoMo colours: blush track, pink gradient fill, rose-red when <20%, light pink stripes for the amount being spent, white notch + quiet label at 20%.
 - 13/12/2026 · Liam + Claude: Desktop frame fix: the page no longer scrolls (≥821px wide); the phone is centred with equal margins and the demo panel scrolls on its own, so the top of the phone can't be cut off.
 - 13/12/2026 · Liam + Claude: Desktop phone frame (both versions): scales to fit the window height (no more cut-off bottom), stays in view while the demo panel scrolls, adds a Dynamic Island (above every layer), side buttons and a slimmer titanium-style bezel. Phones (≤520px) unchanged.
 - 13/12/2026 · Liam + Claude: Version A: balance figure back to the original system font and size (same markup as B); Plus Jakarta stays only on the streak.

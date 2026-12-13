@@ -1408,3 +1408,28 @@ h1, h2, h3 { margin: 0; }
 .apr-pill.paused { background: #FFF4E0; color: #A15C00; }
 /* on the balance card it sits under the three buttons, flush with them */
 .act-row + .apr-card { margin-top: 12px; }
+
+/* ---------- Budget bars, MoMo look (13/12/2026): blush track, pink fill, rose when low, soft notch at 20% ---------- */
+.bstat-meta, .bg-meta { font-size: 13.5px; font-weight: 600; color: #3a3a3c; }
+.bstat-val, .bg-right, .bstat-pct { color: var(--pink-text); font-weight: 700; }
+.bstat.is-low .bstat-lbl, .bstat.is-low .bstat-val, .bstat-compact.is-low .bstat-pct,
+.bg-wrap.is-low .bg-left, .bg-wrap.is-low .bg-right, .lba-red { color: #E5364F; }
+.bg-dot { width: 7px; height: 7px; background: #E5364F; box-shadow: 0 0 0 3px rgba(229, 54, 79, .16); }
+
+.bstat-track, .bg-track { height: 10px; background: #FBE3EF; box-shadow: none; }
+.bstat-track-sm { height: 7px; }
+.bg-track-lg { height: 12px; }
+.bstat-fill, .bg-rem { position: relative; background: linear-gradient(90deg, #FF82BF 0%, #EC2F95 100%); border-radius: 999px; }
+.bstat-fill::after, .bg-rem::after { content: ''; position: absolute; left: 4px; right: 4px; top: 2px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
+.bstat-track-sm .bstat-fill::after { display: none; }
+.bstat-fill.low, .bg-rem.low { background: linear-gradient(90deg, #FF8A8A 0%, #E5364F 100%); }
+/* the part this payment takes: light stripes in the same colour family */
+.bg-tx { background: repeating-linear-gradient(-45deg, #F7A9D0 0 4px, #FCD6E9 4px 8px); }
+.bg-tx.low { background: repeating-linear-gradient(-45deg, #F6A3AE 0 4px, #FDDDE1 4px 8px); }
+.bg-tx.has-sep { box-shadow: inset 2px 0 0 #fff; }
+.bg-rem + .bg-tx { margin-left: 0; }
+/* 20% safety mark: a white notch in the track + a quiet label */
+.bg-tick { width: 2px; background: #fff; box-shadow: none; }
+.bg-track-wrap { padding-bottom: 15px; }
+.bg-tick-lbl { font-size: 10.5px; font-weight: 600; color: #A1A1AA; }
+.bg-tick-lbl::before { content: ''; position: absolute; left: 50%; top: -5px; width: 1px; height: 3px; background: #C9C9CF; }
