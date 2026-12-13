@@ -66,6 +66,15 @@ export function describe({ amount, freq, day }) {
 
 export const nextLabel = (iso) => fmtDate(iso)
 
+// Where a scheduled transfer takes money from. `wallet` is the default (and what older schedules mean).
+export const SOURCES = [
+  { key: 'wallet', label: 'Ví MoMo' },
+  { key: 'bank', label: 'Ngân hàng liên kết' },
+  { key: 'ttt', label: 'Túi Thần Tài' },
+]
+export const sourceLabel = (key) => (SOURCES.find((x) => x.key === key) || SOURCES[0]).label
+export const sourceBalance = (state, key) => (key === 'ttt' ? state.ttt ?? 0 : key === 'bank' ? state.bank ?? 0 : state.wallet)
+
 // Monthly cost of a schedule, for the home summary.
 // Rounded to 10.000đ because it is shown as an estimate ("khoảng …/tháng").
 export const perMonth = ({ amount, freq }) => (freq === 'monthly' ? amount : Math.round(((freq === 'weekly' ? amount * 52 : amount * 26) / 12) / 10_000) * 10_000)

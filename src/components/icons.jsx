@@ -50,6 +50,8 @@ export const UWithdrawReq = (p) => <S {...p}><path d="M6 16.5V11a6 6 0 0112 0v5.
 export const UGoal = (p) => <S {...p}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><path d="M12 9.8l.7 1.4 1.5.2-1.1 1 .3 1.5-1.4-.7-1.4.7.3-1.5-1.1-1 1.5-.2z" fill="currentColor" /></S>
 export const UQR = (p) => <S {...p}><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M16 16h2v2" /><path d="M6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z" fill="currentColor" /></S>
 export const UList = (p) => <S {...p}><path d="M5.5 12a7 7 0 107-7 7 7 0 00-6 3.4" /><path d="M5 4.5v4h4" /><path d="M12.5 8.5V12l2.5 2" /><path d="M5.8 15.2c-.3-.4-.7-.6-1.2-.6" /></S>
+export const IBankSrc = (p) => <S {...p}><path d="M3.5 9.5L12 4.5l8.5 5" /><path d="M5 10v7M9.5 10v7M14.5 10v7M19 10v7" /><path d="M3.5 19.5h17" /></S>
+export const ITuiThanTai = (p) => <S {...p}><path d="M8.5 7.5h7" /><path d="M9.5 7.5L8 4.5h8l-1.5 3" /><path d="M8.5 7.5C5 10 4 13.5 4.8 16.4 5.5 19 8 20.5 12 20.5s6.5-1.5 7.2-4.1C20 13.5 19 10 15.5 7.5" /><path d="M13.6 11.6c-.3-.5-.9-.8-1.6-.8-.9 0-1.6.5-1.6 1.2 0 1.6 3.3.9 3.3 2.5 0 .7-.7 1.2-1.7 1.2-.7 0-1.3-.3-1.6-.8M12 9.9v.9M12 15.7v.9" /></S>
 export const UPay = (p) => <S {...p}><rect x="3.5" y="5.5" width="17" height="12" rx="2" /><path d="M3.5 9.5h17M7 14h4" /><circle cx="17" cy="17" r="3.5" fill="#fff" /><path d="M15.5 17l1 1 2-2" /></S>
 export const UPerk = (p) => <S {...p}><path d="M5 11h14v8.5a1 1 0 01-1 1H6a1 1 0 01-1-1z" /><path d="M4 8h16v3H4zM12 8v12.5M9 4.5c1.2 0 3 1.6 3 3.5M15 4.5c-1.2 0-3 1.6-3 3.5" /><path d="M3 14.5c2 0 4 .8 5 2" /></S>
 

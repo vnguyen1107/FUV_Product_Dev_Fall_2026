@@ -4,7 +4,8 @@ import { Header, Field, Chip, Btn, Keypad, applyKey, Toggle } from '../component
 import { IClearCircle } from '../components/icons.jsx'
 import { MoneyBadge } from '../components/art.jsx'
 import { digits, vnd, fmtDate } from '../lib/format.js'
-import { FREQS, WEEKDAYS, firstRun, suggestAmount, describe, projectGoal, perMonth } from '../lib/autopull.js'
+import { FREQS, WEEKDAYS, firstRun, suggestAmount, describe, projectGoal, perMonth, SOURCES, sourceLabel } from '../lib/autopull.js'
+import { IBankSrc, ITuiThanTai } from '../components/icons.jsx'
 
 // "Tự động góp" setup (version A only). Styled like "Đặt mục tiêu" so it feels native to Quỹ.
 export default function AutoPull({ nav, params }) {
@@ -19,6 +20,7 @@ export default function AutoPull({ nav, params }) {
   const setAmount = (v) => { setFollowPlan(false); setAmountRaw(typeof v === 'function' ? v(amount) : v) }
   const [untilGoal, setUntilGoal] = useState(cur ? !!cur.untilGoal : true)
   const [remind, setRemind] = useState(cur ? !!cur.remind : true)
+  const [from, setFrom] = useState(cur?.from || 'wallet')
   const [focus, setFocus] = useState(false)
   const amountRef = useRef(null)
   useEffect(() => { dispatch({ type: 'LOG', name: 'auto_pull_open', props: { quyId: params.id, existing: !!cur } }) }, []) // eslint-disable-line
@@ -39,7 +41,7 @@ export default function AutoPull({ nav, params }) {
   const pickFreq = (f) => { const d = f === 'monthly' ? 5 : 1; setFreq(f); setDay(d); follow(f, d) }
   const pickDay = (d) => { setDay(d); follow(freq, d) }
   const save = () => {
-    dispatch({ type: 'AUTO_PULL_SAVE', id: q.id, schedule: { amount, freq, day, untilGoal: !!q.goal && untilGoal, remind } })
+    dispatch({ type: 'AUTO_PULL_SAVE', id: q.id, schedule: { amount, freq, day, untilGoal: !!q.goal && untilGoal, remind, from } })
     nav.back()
   }
 
@@ -53,7 +55,7 @@ export default function AutoPull({ nav, params }) {
           <div className="card goal-card ap-intro">
             <div className="ap-icon" aria-hidden="true">🔁</div>
             {params.fromCreate && <div className="ap-step">✓ Đã tạo quỹ và mục tiêu · Bước cuối</div>}
-            <div className="ap-title">Tự chuyển tiền từ Ví MoMo vào <b>{q.name}</b></div>
+            <div className="ap-title">Tự chuyển tiền từ {sourceLabel(from)} vào <b>{q.name}</b></div>
             <div className="muted small">Không cần chia tiền thủ công mỗi lần nhận lương. Bạn có thể tạm dừng hoặc tắt bất cứ lúc nào.</div>
           </div>
 
@@ -101,9 +103,26 @@ export default function AutoPull({ nav, params }) {
           </div>
 
           <div className="card goal-card ap-settings" onClick={(e) => e.stopPropagation()}>
-            <div className="ap-row">
-              <MoneyBadge size={22} />
-              <div className="grow"><div className="bold">Nguồn tiền</div><div className="muted small">Ví MoMo · số dư {vnd(state.wallet)}</div></div>
+            <div className="ap-src">
+              <div className="bold">Nguồn tiền</div>
+              <div className="ap-src-list" role="radiogroup" aria-label="Nguồn tiền">
+                {SOURCES.map((src) => {
+                  const on = from === src.key
+                  const sub = src.key === 'wallet' ? `Số dư ${vnd(state.wallet)}`
+                    : src.key === 'ttt' ? `Số dư ${vnd(state.ttt ?? 0)}`
+                      : 'Trừ thẳng từ tài khoản đã liên kết'
+                  return (
+                    <button key={src.key} type="button" role="radio" aria-checked={on} className={`ap-src-opt ${on ? 'on' : ''}`}
+                      onClick={() => { setFrom(src.key); dispatch({ type: 'LOG', name: 'auto_pull_source_pick', props: { quyId: q.id, from: src.key } }) }}>
+                      <span className={`ap-src-ico is-${src.key}`} aria-hidden="true">
+                        {src.key === 'wallet' ? <MoneyBadge size={22} /> : src.key === 'bank' ? <IBankSrc size={20} /> : <ITuiThanTai size={20} />}
+                      </span>
+                      <span className="grow"><span className="ap-src-name">{src.label}</span><span className="ap-src-sub">{sub}</span></span>
+                      <span className="ap-radio" aria-hidden="true" />
+                    </button>
+                  )
+                })}
+              </div>
             </div>
             {q.goal && (
               <div className="ap-row">
@@ -119,8 +138,8 @@ export default function AutoPull({ nav, params }) {
 
           {amount > 0 && (
             <div className="ap-summary">
-              Mỗi lần <b>{describe(sched).when}</b>, chuyển <b>{vnd(amount)}</b> từ Ví MoMo vào <b>{q.name}</b>.
-              Lần đầu: <b>{fmtDate(first)}</b>. Nếu Ví MoMo không đủ tiền, lần đó sẽ được bỏ qua và bạn sẽ nhận thông báo.
+              Mỗi lần <b>{describe(sched).when}</b>, chuyển <b>{vnd(amount)}</b> từ <b>{sourceLabel(from)}</b> vào <b>{q.name}</b>.
+              Lần đầu: <b>{fmtDate(first)}</b>. Nếu {sourceLabel(from)} không đủ tiền, lần đó sẽ được bỏ qua và bạn sẽ nhận thông báo.
               {proj && (
                 <div className={`ap-proj ${proj.onTime ? 'ok' : 'warn'}`}>
                   {proj.onTime

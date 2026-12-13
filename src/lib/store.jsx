@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
-import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
-import { firstRun, followingRun } from './autopull.js'
+import { USER, START_WALLET, START_TTT, START_BANK, SEED_QUYS, SEED_QUYS_A } from './config.js'
+import { firstRun, followingRun, sourceLabel, sourceBalance } from './autopull.js'
 import { SIM_START_WALLET, SIM_CYCLE_TARGET, SIM_TOTAL_DAYS, getSimScript, getSimDay, scriptForVariant } from './sim.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
@@ -157,6 +157,8 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
     pairId: uid(), // links one tester's two runs (kept by SIM_START_NEXT_RUN)
     sessionStartedAt: now,
     wallet: simActive ? SIM_START_WALLET : START_WALLET,
+    ttt: START_TTT,
+    bank: START_BANK,
     quys: src.map((q) => seedQuy(q, variant, simActive, scriptId)),
     sim: emptySim(simActive, scriptId, runOrder),
     dismissed: simActive ? { payOrder: true } : {},
@@ -536,7 +538,9 @@ function reducer(s, a) {
     }
 
     case 'GOP': {
-      if (a.amount > s.wallet) return { ...s, toast: 'Số dư Ví MoMo không đủ' }
+      const from = a.from || 'wallet' // Tự động góp can take money from Ví MoMo, the linked bank or Túi Thần Tài
+      const s0 = { ...s, ttt: s.ttt ?? START_TTT, bank: s.bank ?? START_BANK }
+      if (a.amount > sourceBalance(s0, from)) return { ...s, toast: `Số dư ${sourceLabel(from)} không đủ` }
       let toastText = 'Góp quỹ thành công'
       const next = mapQuy(s, a.id, (q) => {
         const nextBal = q.balance + a.amount
@@ -566,12 +570,12 @@ function reducer(s, a) {
         return {
           ...q, balance: nextBal, refBalance: nextRef,
           ...(nextStreak ? { streak: nextStreak } : {}),
-          tx: [{ id: uid(), at: nowISO(), kind: 'in', amount: a.amount, note: a.note || 'Góp quỹ từ Ví MoMo', by: USER.name }, ...q.tx],
-          activity: [act('in', { amount: a.amount, auto: a.source === 'auto' }), ...q.activity],
+          tx: [{ id: uid(), at: nowISO(), kind: 'in', amount: a.amount, note: a.note || `Góp quỹ từ ${sourceLabel(from)}`, by: USER.name }, ...q.tx],
+          activity: [act('in', { amount: a.amount, auto: a.source === 'auto', from }), ...q.activity],
         }
       })
-      const nextWallet = s.wallet - a.amount
-      let out = log({ ...next, wallet: nextWallet, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount })
+      const paid = from === 'ttt' ? { ttt: s0.ttt - a.amount } : from === 'bank' ? { bank: s0.bank - a.amount } : { wallet: s.wallet - a.amount }
+      let out = log({ ...next, ...paid, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount, from })
       // Version A: paced feedback. Big celebration only for moments that matter (goal reached, first period,
       // streak milestones 3/5/10…); other progress gets a small speech bubble from the mascot (no habituation).
       if (s.variant === 'A') {
@@ -741,7 +745,7 @@ function reducer(s, a) {
       // first time: show the "plan ready" moment instead of a toast (see components/AutoSheets.jsx)
       return log({ ...next, toast: isNew ? null : 'Đã lưu thay đổi', planReady: isNew ? { quyId: a.id } : s.planReady },
         isNew ? 'auto_pull_created' : 'auto_pull_updated',
-        { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind })
+        { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind, from: sched.from || 'wallet' })
     }
     case 'PLAN_READY_DONE':
       return { ...s, planReady: null }
@@ -791,7 +795,7 @@ function reducer(s, a) {
       }
       // Trust: when "Nhắc trước 1 ngày" is on, show the heads-up first (the user can still skip this time)
       if (!a.confirmed && dueQuys.some((q) => q.autoPull.remind)) {
-        const items = dueQuys.map((q) => ({ quyId: q.id, name: q.name, emoji: q.goal?.emoji || '💰', amount: amountFor(q) }))
+        const items = dueQuys.map((q) => ({ quyId: q.id, name: q.name, emoji: q.goal?.emoji || '💰', amount: amountFor(q), from: q.autoPull.from || 'wallet' }))
         const total = items.reduce((t, it) => t + it.amount, 0)
         return log({ ...s, autoNotice: { date: due, items, total } }, 'auto_pull_notice_shown', { date: due, count: items.length, total })
       }
@@ -799,30 +803,35 @@ function reducer(s, a) {
       let done = 0, total = 0, skipped = 0
       let firstRunQuy = null
       let skipNote = ''
+      let skipFrom = ''
       for (const q of dueQuys) {
         // a new scheduled transfer starts a new period when the last one is finished (or frozen)
         out = mapQuy(out, q.id, (x) => (x.streak && (x.streak.stage === 'win' || x.streak.stage === 'freeze') ? { ...x, streak: rollPeriod(x.streak) } : x))
         const cur = out.quys.find((x) => x.id === q.id)
         const amount = amountFor(cur)
-        if (amount > 0 && amount <= out.wallet) {
-          out = reducer(out, { type: 'GOP', id: q.id, amount, source: 'auto', note: `Tự động góp theo lịch (${dmy(due)})` })
+        const from = cur.autoPull.from || 'wallet'
+        const avail = sourceBalance({ ...out, ttt: out.ttt ?? START_TTT, bank: out.bank ?? START_BANK }, from)
+        const ran = amount > 0 && amount <= avail
+        if (ran) {
+          out = reducer(out, { type: 'GOP', id: q.id, amount, from, source: 'auto', note: `Tự động góp theo lịch từ ${sourceLabel(from)} (${dmy(due)})` })
           done++; total += amount
           if (!(cur.autoPull.runs > 0) && !firstRunQuy) firstRunQuy = { name: cur.name, amount }
         } else if (amount > 0) {
           skipped++
-          out = mapQuy(out, q.id, (x) => ({ ...x, activity: [act('auto_skip', { amount }), ...x.activity] }))
+          skipFrom = skipFrom || sourceLabel(from)
+          out = mapQuy(out, q.id, (x) => ({ ...x, activity: [act('auto_skip', { amount, from }), ...x.activity] }))
           const r = skipPeriod(out, q.id, 'auto_wallet_short')
           out = r.state
           skipNote = skipNote || r.note
         }
         out = mapQuy(out, q.id, (x) => {
           const reached = x.autoPull.untilGoal && x.goal && x.balance >= x.goal.amount
-          return { ...x, autoPull: { ...x.autoPull, runs: (x.autoPull.runs || 0) + (amount > 0 && amount <= s.wallet ? 1 : 0), nextRun: followingRun(x.autoPull, due), active: reached ? false : x.autoPull.active, doneAt: reached ? due : x.autoPull.doneAt } }
+          return { ...x, autoPull: { ...x.autoPull, runs: (x.autoPull.runs || 0) + (ran ? 1 : 0), nextRun: followingRun(x.autoPull, due), active: reached ? false : x.autoPull.active, doneAt: reached ? due : x.autoPull.doneAt } }
         })
       }
       const money = (n) => n.toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'
       const toast = skipped
-        ? `${dmy(due)}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì Ví MoMo không đủ${skipNote}`
+        ? `${dmy(due)}: đã góp ${done} quỹ, bỏ qua ${skipped} quỹ vì ${skipFrom || 'nguồn tiền'} không đủ${skipNote}`
         : `${dmy(due)}: đã tự động góp ${money(total)} vào ${done} quỹ`
       // Celebrate only moments that matter: the very first automatic transfer (it works, nothing to do) —
       // goal and streak milestones are celebrated inside GOP. Routine runs get a quiet toast.

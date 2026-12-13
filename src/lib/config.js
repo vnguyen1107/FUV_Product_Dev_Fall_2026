@@ -7,6 +7,11 @@ export const USER = { name: 'Minh Anh', legalName: 'NGUYỄN MINH ANH', initials
 // Simulated MoMo wallet balance that "Góp quỹ" takes money from.
 export const START_WALLET = 5_000_000
 
+// Version A, Tự động góp sources (13/12/2026). Simulated balances only. The bank is generic ("Ngân hàng liên kết"):
+// no bank name, account number or card is ever shown, and its balance stays hidden like in the real app.
+export const START_TTT = 2_000_000 // Túi Thần Tài (shown)
+export const START_BANK = 20_000_000 // linked bank (not shown, only used to decide if a run can go through)
+
 // Variant B (faithful MoMo Quỹ control) seed funds — DO NOT ALTER.
 export const SEED_QUYS = [
   {

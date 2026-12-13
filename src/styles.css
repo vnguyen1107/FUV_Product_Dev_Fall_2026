@@ -1469,3 +1469,17 @@ h1, h2, h3 { margin: 0; }
 .lbd-go { width: 100%; margin-top: 8px; height: 46px; border-radius: 12px; background: #FEE9F2; color: var(--pink-text); font-size: 15.5px; font-weight: 600; }
 .lbd-go:active { background: #FCD6E9; }
 @media (prefers-reduced-motion: reduce) { .lbd, .lbd-mascot, .lbd-spark { animation: none !important; } }
+
+/* Tự động góp: Nguồn tiền picker (A, 13/12/2026) */
+.ap-src { padding: 12px 0; border-bottom: 1px solid #F0F0F2; }
+.ap-src-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.ap-src-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #ECECF0; background: #fff; text-align: left; transition: border-color .15s, background .15s; }
+.ap-src-opt.on { border-color: var(--chip-on-line); background: var(--chip-on-bg); }
+.ap-src-ico { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #F5F5F7; }
+.ap-src-ico.is-bank { background: #EAF2FE; color: #1F6FE0; }
+.ap-src-ico.is-ttt { background: #FFF3D6; color: #B7791F; }
+.ap-src-name { display: block; font-size: 15px; font-weight: 600; color: #1d1d1f; }
+.ap-src-sub { display: block; font-size: 13px; color: #8e8e93; margin-top: 1px; }
+.ap-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.6px solid #C9C9CF; background: #fff; position: relative; }
+.ap-src-opt.on .ap-radio { border-color: var(--pink); }
+.ap-src-opt.on .ap-radio::after { content: ''; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--pink); }

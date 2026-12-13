@@ -5,7 +5,7 @@ import { BudgetBar, BudgetStatusBar, LowBalanceDialog, calcBudgetMetrics } from 
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
 import { StreakStagePills, StreakHero } from '../components/StreakWidget.jsx'
 import { PlanReadySheet } from '../components/AutoSheets.jsx'
-import { describe as describeAuto } from '../lib/autopull.js'
+import { describe as describeAuto, sourceLabel } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
 import {
   IEdit, IImage, IChevron, IGopRut, ITransfer, IMoneyIn, IMoneyOut, IGrid, IClose, IDots, IChat, IHeartChat, ILike,
@@ -264,12 +264,12 @@ function ActivityCard({ a, q }) {
   const text = {
     created: 'đã tạo quỹ',
     goal: `đã đặt mục tiêu "${a.text}"`,
-    in: a.auto ? `đã tự động góp ${vnd(a.amount)} theo lịch` : `đã góp ${vnd(a.amount)}`,
+    in: a.auto ? `đã tự động góp ${vnd(a.amount)} theo lịch${a.from && a.from !== 'wallet' ? ` từ ${sourceLabel(a.from)}` : ''}` : `đã góp ${vnd(a.amount)}`,
     auto_on: `đã bật tự động góp ${vnd(a.amount)} mỗi kỳ`,
     streak_restart: 'bắt đầu lại chuỗi góp · không sao cả',
     streak_off: 'đã tắt chuỗi góp',
     streak_on: 'đã bật lại chuỗi góp',
-    auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
+    auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì ${sourceLabel(a.from || 'wallet')} không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
     freeze: `đã bảo vệ chuỗi ${a.streakCount || 0}${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang lần góp sau)` : ''}`,
   }[a.kind]
@@ -340,7 +340,7 @@ function AutoPullCard({ q, from, onOpen }) {
         {!ap && <span className="apr-sub">{from === 'out' ? 'Tự góp bù lại theo lịch bạn đặt' : 'Góp theo lịch, không cần nhớ'}</span>}
         {ap?.active && <>
           <span className="apr-sub">{describeAuto(ap).short}</span>
-          <span className="apr-next">Lần tới {fmtDate(ap.nextRun)}</span>
+          <span className="apr-next">Lần tới {fmtDate(ap.nextRun)} · từ {sourceLabel(ap.from || 'wallet')}</span>
         </>}
         {ap && !ap.active && <span className="apr-sub">{ap.doneAt ? 'Đã đủ mục tiêu' : 'Bật lại bất cứ lúc nào'}</span>}
       </span>

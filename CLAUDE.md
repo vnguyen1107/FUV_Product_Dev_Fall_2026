@@ -161,7 +161,10 @@ uses the existing "curious" mascot pose (an agreed exception to "no new mascot a
 
 **Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),
 store actions AUTO_PULL_SAVE / AUTO_PULL_PAUSE / AUTO_PULL_DELETE / AUTO_PULL_RUN_NEXT. A schedule lives on the Quỹ as
-`q.autoPull`. Runs go through GOP, so they count towards the streak. Skips (with a notice) when the wallet is short;
+`q.autoPull`. Runs go through GOP, so they count towards the streak. **Nguồn tiền** (`q.autoPull.from`, 13/12/2026): `wallet` (Ví MoMo,
+default), `bank` ("Ngân hàng liên kết": generic, no bank name/number, hidden simulated balance `state.bank`) or `ttt` (Túi Thần Tài,
+`state.ttt`); amounts in `config.js` (`START_TTT`, `START_BANK`), helpers `SOURCES/sourceLabel/sourceBalance` in autopull.js, event
+`auto_pull_source_pick`, `from` on `contribute`/`auto_pull_created`. Skips (with a notice) when the chosen source is short;
 optional "Dừng khi đủ mục tiêu". Entry point: the `AutoPullCard` (white card, "Đang bật"/"Tạm dừng" pill) under the balance card's three buttons,
 also inside the Góp quỹ and Rút / Chuyển sheets (event `auto_pull_entry_tap`, `from`: balance/gop/out). Demo: home schedule row → "Lịch tự động góp" sheet → "Chế độ trình diễn" (or the
 demo panel) runs the next scheduled date; with "Nhắc trước 1 ngày" on, a heads-up sheet comes first.

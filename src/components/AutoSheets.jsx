@@ -3,7 +3,7 @@ import { useStore } from '../lib/store.jsx'
 import { Sheet, Btn, Chip } from './ui.jsx'
 import { IChevron } from './icons.jsx'
 import { vnd, digits, fmtDate } from '../lib/format.js'
-import { describe, projectGoal, perMonth } from '../lib/autopull.js'
+import { describe, projectGoal, perMonth, sourceLabel, sourceBalance } from '../lib/autopull.js'
 
 // Version A sheets for "Tự động góp", designed around the user's state of mind:
 //  - PlanReadySheet: the end of setup should feel like a finish line (peak-end), restate the plan as a
@@ -70,11 +70,16 @@ export function AutoNoticeSheet({ nav }) {
   const { state, dispatch } = useStore()
   const n = state.autoNotice
   if (!n || state.variant !== 'A') return null
-  const short = n.total > state.wallet
+  // money comes from each schedule's own source (Ví MoMo, linked bank, Túi Thần Tài)
+  const bySrc = {}
+  n.items.forEach((it) => { const k = it.from || 'wallet'; bySrc[k] = (bySrc[k] || 0) + it.amount })
+  const srcKeys = Object.keys(bySrc)
+  const shortKeys = srcKeys.filter((k) => bySrc[k] > sourceBalance(state, k))
+  const short = shortKeys.length > 0
   return (
     <Sheet open onClose={() => dispatch({ type: 'AUTO_NOTICE_DISMISS' })} title="Nhắc trước · Tự động góp" className="sheet-gray">
       <div className="an">
-        <div className="an-when">🔔 Ngày mai, <b>{fmtDate(n.date)}</b>, MoMo sẽ chuyển từ Ví MoMo:</div>
+        <div className="an-when">🔔 Ngày mai, <b>{fmtDate(n.date)}</b>, MoMo sẽ chuyển từ {srcKeys.map(sourceLabel).join(', ')}:</div>
         <div className="card an-list">
           {n.items.map((it) => (
             <button key={it.quyId} className="an-item" onClick={() => { dispatch({ type: 'AUTO_NOTICE_DISMISS' }); nav.go('autopull', { id: it.quyId }) }}>
@@ -84,7 +89,8 @@ export function AutoNoticeSheet({ nav }) {
           <div className="an-total"><span className="grow">Tổng</span><b>{vnd(n.total)}</b></div>
         </div>
         <div className={`an-wallet ${short ? 'warn' : ''}`}>
-          Ví MoMo hiện có {vnd(state.wallet)}.{short ? ' Chưa đủ: hãy nạp thêm trước ngày mai, nếu không lần này sẽ được bỏ qua và chuỗi được bảo vệ nếu còn lượt.' : ' Đủ cho lần chuyển này.'}
+          {srcKeys.filter((k) => k !== 'bank').map((k) => `${sourceLabel(k)} hiện có ${vnd(sourceBalance(state, k))}. `).join('')}
+          {short ? `Chưa đủ ở ${shortKeys.map(sourceLabel).join(', ')}: hãy nạp thêm trước ngày mai, nếu không lần này sẽ được bỏ qua và chuỗi được bảo vệ nếu còn lượt.` : 'Đủ cho lần chuyển này.'}
         </div>
         <Btn className="w100" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT', confirmed: true })}>Để nguyên, chuyển như lịch</Btn>
         <Btn kind="outline" className="w100 mt8" onClick={() => dispatch({ type: 'AUTO_PULL_SKIP_DUE' })}>Bỏ qua lần này</Btn>
