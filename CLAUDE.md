@@ -126,7 +126,7 @@ app and the prototype side by side. It is today's Quỹ (the control); new featu
 - `archive/v1/`: the first prototype. Its starter kit, per-payday calculation (`perPaySuggestion`), 1-tap payday split,
   soft-friction withdraw and due-date screen are the features to port back. See `archive/v1/README.md`.
 
-**Screens copied vs guessed:** the Góp/Rút sheet has no screenshot yet, so its layout is a guess (marked in the code).
+**Screens copied vs guessed:** the Góp/Rút sheet and the goal icon picker (pencil on Đặt mục tiêu → "Chọn biểu tượng" sheet, both versions, event `goal_emoji_pick`) have no screenshot yet, so their layouts are guesses (marked in the code).
 Replace it, and add Cài đặt / Chuyển tiền / QR, once someone screenshots them. Keep new screenshots' file names
 descriptive (e.g. `gop_rut_sheet.jpg`).
 

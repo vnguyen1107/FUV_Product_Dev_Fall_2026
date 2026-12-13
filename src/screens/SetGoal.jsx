@@ -1,12 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
-import { Header, Field, Chip, Btn, Keypad, applyKey } from '../components/ui.jsx'
+import { Header, Field, Chip, Btn, Keypad, Sheet, applyKey } from '../components/ui.jsx'
 import { IPencil, ICalendar, IClearCircle } from '../components/icons.jsx'
 import { GOAL_SUGGESTIONS } from '../lib/config.js'
 import { digits, fmtDate, todayISO, addMonths } from '../lib/format.js'
 
 // "Đặt mục tiêu" (screenshots: dat_muc_tieu_interface, …_when_typing).
 const PERIODS = [['3 tháng', 3], ['6 tháng', 6], ['1 năm', 12]]
+
+// Icon picker behind the pencil. No screenshot of the real picker yet, so this layout is a guess.
+const EMOJI_GROUPS = [
+  ['Mua sắm & ăn uống', ['🛍️', '👗', '👟', '💄', '📱', '💻', '🎧', '📷', '🍽️', '🧋', '🍜', '🎂']],
+  ['Đi chơi & sự kiện', ['🏖️', '✈️', '🏕️', '🚌', '🎡', '🎤', '🎁', '💍', '🧧', '🎉', '🎮', '⚽']],
+  ['Học tập & nhà cửa', ['📚', '🎓', '✏️', '💼', '🏠', '🛋️', '🛵', '🚗', '🐶', '🪴', '💡', '🧾']],
+  ['Tiết kiệm & dự phòng', ['🎯', '🐷', '💰', '🛟', '🏥', '💊', '👶', '❤️', '⭐', '🌱', '🏆', '💎']],
+]
 
 export default function SetGoal({ nav, params }) {
   const { state, dispatch } = useStore()
@@ -17,6 +25,7 @@ export default function SetGoal({ nav, params }) {
   const [amount, setAmount] = useState(g?.amount || 0)
   const [due, setDue] = useState(g?.due || addMonths(todayISO(), 12))
   const [focus, setFocus] = useState(null) // 'name' | 'amount'
+  const [picker, setPicker] = useState(false)
   const dateRef = useRef(null)
   const amountRef = useRef(null)
   // keep the amount field visible above the keypad, like the system keyboard does
@@ -42,8 +51,8 @@ export default function SetGoal({ nav, params }) {
               <span>{emoji}</span>
               <button className="goal-icon-edit" aria-label="Đổi biểu tượng" onClick={(e) => {
                 e.stopPropagation()
-                const i = GOAL_SUGGESTIONS.findIndex((s) => s.emoji === emoji)
-                setEmoji(GOAL_SUGGESTIONS[(i + 1) % GOAL_SUGGESTIONS.length].emoji)
+                setFocus(null)
+                setPicker(true)
               }}><IPencil size={18} /></button>
             </div>
             <Field label="Tên mục tiêu" required count={name.length} max={30} focused={focus === 'name'} onClick={(e) => e.stopPropagation()}>
@@ -84,6 +93,27 @@ export default function SetGoal({ nav, params }) {
       <div className="page-footer" onClick={(e) => e.stopPropagation()}>
         <Btn className="w100" disabled={!valid} onClick={save}>Đặt mục tiêu</Btn>
       </div>
+      {picker && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Sheet open onClose={() => setPicker(false)} title="Chọn biểu tượng" className="emoji-sheet">
+            {EMOJI_GROUPS.map(([label, list]) => (
+              <div key={label} className="emoji-group">
+                <div className="muted mb8">{label}</div>
+                <div className="emoji-grid">
+                  {list.map((em) => (
+                    <button key={em} className={`emoji-cell ${em === emoji ? 'on' : ''}`} aria-label={`Chọn ${em}`} aria-pressed={em === emoji}
+                      onClick={() => {
+                        setEmoji(em)
+                        setPicker(false)
+                        dispatch({ type: 'LOG', name: 'goal_emoji_pick', props: { quyId: q.id, emoji: em } })
+                      }}>{em}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </Sheet>
+        </div>
+      )}
       {focus === 'amount' && (
         <div onClick={(e) => e.stopPropagation()}>
           <Keypad onKey={(k) => setAmount((v) => applyKey(v, k))} />

@@ -368,6 +368,11 @@ h1, h2, h3 { margin: 0; }
 .goal-card { padding: 16px 14px 20px; margin-bottom: 12px; }
 .goal-card .field:first-of-type { margin-top: 4px; }
 .goal-icon { position: relative; width: 92px; height: 92px; margin: -60px auto 18px; border-radius: 50%; background: #fff; border: 8px solid #EEF5FD; display: flex; align-items: center; justify-content: center; font-size: 42px; }
+.emoji-sheet .sheet-body { max-height: 62vh; overflow-y: auto; }
+.emoji-group + .emoji-group { margin-top: 16px; }
+.emoji-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.emoji-cell { aspect-ratio: 1; border-radius: 14px; background: #F6F6F8; border: 1.5px solid transparent; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+.emoji-cell.on { background: var(--chip-on-bg); border-color: var(--chip-on-line); }
 .goal-icon-edit { position: absolute; right: -10px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); display: flex; align-items: center; justify-content: center; }
 .amount-display { font-size: 28px; font-weight: 700; letter-spacing: .5px; padding: 2px 0; display: flex; align-items: center; cursor: text; }
 .amount-display.ph { color: #C4C4C8; }
