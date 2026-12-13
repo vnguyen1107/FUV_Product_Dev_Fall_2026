@@ -331,10 +331,10 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
           {stage === 'win' && <span className="sinl-done">✓ Chuỗi đã tăng</span>}
           {/* "Bảo vệ chuỗi" (the Freeze) is offered in every state; the store explains when it isn't needed */}
           {stage === 'freeze' ? (
-            <span className="shero-protect is-on">🛡️ Chuỗi đang được bảo vệ</span>
+            <span className="shero-protect is-on"><img className="shero-shield" src={MARKS.freeze} alt="" />Chuỗi đang được bảo vệ</span>
           ) : (
             <button className="shero-protect" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>
-              🛡️ {st.freezeAvailable > 0 ? `Bảo vệ chuỗi · còn ${st.freezeAvailable}` : 'Đã hết lượt bảo vệ'}
+              <img className="shero-shield" src={MARKS.freeze} alt="" />{st.freezeAvailable > 0 ? `Bảo vệ chuỗi · còn ${st.freezeAvailable}` : 'Đã hết lượt bảo vệ'}
             </button>
           )}
         </div>

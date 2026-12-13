@@ -1314,6 +1314,9 @@ h1, h2, h3 { margin: 0; }
 .shero-protect { font-size: 13.5px; font-weight: 700; color: #2563EB; background: #EEF5FF; border: 1px solid #C7DBFF; padding: 7px 12px; border-radius: 18px; }
 .shero-protect:disabled { color: #9a9aa0; background: #F4F4F6; border-color: #E5E5EA; }
 .shero-protect.is-on { border-color: transparent; }
+.shero-protect { display: inline-flex; align-items: center; gap: 5px; }
+.shero-shield { width: 16px; height: 16px; flex: none; }
+.shero-protect:disabled .shero-shield { filter: grayscale(1); opacity: .5; }
 .shero-mark { width: 26px; height: 26px; flex: none; }
 .shero-n { font-family: var(--font-num); font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -1px; color: #1d1d1f; }
 .stage-urgent .shero-n { color: #C2410C; }

@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='256' height='256' role='img' aria-labelledby='title'>
+  <title id='title'>Streak Protection Shield Mark (original)</title>
+  <defs>
+    <linearGradient id='sg' x1='48' y1='20' x2='208' y2='236' gradientUnits='userSpaceOnUse'>
+      <stop offset='0' stop-color='#60A5FA'/>
+      <stop offset='1' stop-color='#1D4ED8'/>
+    </linearGradient>
+  </defs>
+  <g id='symbol'>
+    <path fill='url(#sg)' d='M128 18 L218 52 V118 C218 174 180 216 128 238 C76 216 38 174 38 118 V52 Z'/>
+    <path fill='#E8F1FF' d='M128 46 L192 70 V120 C192 160 166 191 128 208 C90 191 64 160 64 120 V70 Z'/>
+    <path fill='none' stroke='#1D4ED8' stroke-width='20' stroke-linecap='round' stroke-linejoin='round' d='M94 128 L118 152 L164 104'/>
+  </g>
+</svg>

@@ -10,7 +10,7 @@ import sceneTetGold from '../assets/scenes/scene-06-tet-gold.svg'
 import sceneInAppVault from '../assets/scenes/scene-07-inapp-vault.svg'
 
 import streakFlame from '../assets/marks/streak-flame.svg'
-import freezeCrystal from '../assets/marks/freeze-crystal.svg'
+import protectShield from '../assets/marks/streak-shield.svg' // "Bảo vệ chuỗi" (the Freeze)
 
 import momoLogo from '../assets/momo-logo-clean.png'
 import mascotWave from '../assets/momo-grain-wave.png'
@@ -33,7 +33,7 @@ export const SCENES = {
 
 export const MARKS = {
   flame: streakFlame,
-  freeze: freezeCrystal,
+  freeze: protectShield,
   logo: momoLogo,
 }
 
