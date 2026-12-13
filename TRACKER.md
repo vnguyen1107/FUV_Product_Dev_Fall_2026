@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Added `RESEARCH.md` (problems, P1–P8 verdicts, sourced numbers, alternatives, ranking, constraints, assumptions + success criteria, interview guide, slide pain-point fixes, references) from the team's research report and slide draft; CLAUDE.md points to it. Doc-only, no src/ changes.
 - 13/12/2026 · Liam + Claude: Low-balance pop-up: when the Quỹ is already under the rule's limit before the spend, it now says "đang ở mức thấp rồi … Bạn vẫn muốn chuyển thêm X chứ?" instead of "sẽ làm quỹ còn dưới …"; `alreadyLow` logged.
 - 13/12/2026 · Liam + Claude: Cảnh báo số dư: % option now uses the Quỹ's live balance ("Số dư hiện tại · X", follows every change) instead of the period budget; new explicit "Mặc định" option keeps the 20%/25% test rule; sheet shows "Quỹ đang có X".
 - 13/12/2026 · Liam + Claude: A: Tiện ích → "Cảnh báo số dư" (on by default, per Quỹ): on/off + rule (under X% of budget/another amount, ≥X% of current balance at once, or under X đ). Default keeps the 20%/25% test rule. Pop-up tick box now turns that Quỹ's alert off. New columns `alertSettingsSaved`, `alertsOffAtEnd`.

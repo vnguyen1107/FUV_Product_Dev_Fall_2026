@@ -22,6 +22,9 @@ This repo is the clickable prototype the team uses for user testing and the fina
 
 ## Source documents (not in this repo; ask Liam if needed)
 
+**`RESEARCH.md` is the in-repo summary**: problems, hypotheses P1–P8, sourced numbers, alternatives, ranking,
+constraints, assumptions to validate, interview guide and references. Use it (and cite its sources) when writing slides or copy.
+
 1. **Assignment brief**: "Fulbright final project - Quỹ MoMo". It contains MoMo case data, persona B,
    and the list of existing Quỹ capabilities.
 2. **Research report**: "Báo cáo vấn đề trọng tâm Quỹ cá nhân" (8 pages, the team's evidence base).
@@ -84,8 +87,8 @@ due-date screen, "tạo lại cho năm sau".
 
 - Its title and To-Be journey are built on daily budgeting, which the report ranks #4 with counter-evidence.
 - It says "không cạnh tranh khoản > 5tr như học phí", which contradicts the report.
-- Pain point codes: "C & P8" should be P2 & P8. "C" and "Trust" are never defined.
-  N1–N6 are never defined in the report.
+- Pain point codes: "C & P8" should be P2 & P8 (P2 = manual steps are tiring, P8 = losing motivation; see RESEARCH.md §3).
+  "Trust" is never defined. N1–N6 are never defined in the report.
 - "52 tiếng nói người dùng (UGC)" and the counts 9/10/10/13 have no source.
 - The 4.5% yield rate and the "rút 5s" claim are unsourced.
   Yield and Action Center themselves are existing capabilities.
