@@ -99,6 +99,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
           remainPct: metrics.remainPct,
           txPct: metrics.txPct,
           alertReason,
+          alreadyLow: !!metrics?.alreadyLow,
           day: pending.day,
         },
       })

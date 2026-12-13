@@ -94,8 +94,10 @@ export function checkAlert(q, amount) {
     reason = rule.mode === 'amount' ? 'custom_amount' : 'custom_pct_base'
   }
   const curPct = balance > 0 ? Math.round((m.clampedAmt / balance) * 100) : 0
+  // The Quỹ is already under its floor before this spend (floor-type rules only), so the pop-up says so instead of "sẽ làm … còn dưới".
+  const alreadyLow = wouldAlert && floor != null && floor > 0 && balance < floor
   const tickPct = floor != null && m.ref > 0 && floor > 0 && floor <= m.ref ? (floor / m.ref) * 100 : null
-  return { ...m, rule, wouldAlert, shouldAlert: wouldAlert && rule.on, reason: wouldAlert ? reason : null, floor, curPct, tickPct }
+  return { ...m, rule, wouldAlert, shouldAlert: wouldAlert && rule.on, reason: wouldAlert ? reason : null, floor, curPct, tickPct, alreadyLow }
 }
 
 // Where the bars draw their marker: the Quỹ's floor when its rule has one, else the usual 20%.
@@ -237,6 +239,11 @@ export function LowBalanceDialog({
   const m = checkAlert(q, amount)
   const fundName = q.name
   const r = m.rule
+  const balance = q.balance || 0
+  const verb = proceedVerb.replace(/^Vẫn\s*/, '')
+  const lowLabel = r.mode === 'amount' ? vnd(m.floor)
+    : r.mode === 'pctBase' ? (r.base ? `${r.pct}% của ${vnd(r.base)} (${vnd(m.floor)})` : `${r.pct}% số dư (${vnd(m.floor)})`)
+      : `${LOW_THRESHOLD_PCT}% ngân sách (${vnd(m.floor)})`
   const remWidth = m.ref > 0 ? (m.after / m.ref) * 100 : 0
   const txWidth = m.ref > 0 ? (m.clampedAmt / m.ref) * 100 : 0
   const cleanEdit = editLabel.replace(/^←\s*/, '')
@@ -250,7 +257,10 @@ export function LowBalanceDialog({
         </div>
         <h3 id="lbd-title" className="lbd-title">Khoan đã nè!</h3>
         <p id="lbd-msg" className="lbd-msg">
-          {m.reason === 'big_spend_25pct'
+          {m.alreadyLow
+            ? <>Quỹ <b>{fundName}</b> đang ở mức thấp rồi: chỉ còn <b>{vnd(balance)}</b>, <b className="lbd-hl">dưới {lowLabel}</b>.
+                {' '}Bạn vẫn muốn {verb} thêm <b>{vnd(amount)}</b> chứ?</>
+            : m.reason === 'big_spend_25pct'
             ? <>{actionNoun} chiếm tới <b>{m.txPct}%</b> ngân sách của quỹ <b>{fundName}</b>.</>
             : m.reason === 'custom_pct_current'
               ? <>{actionNoun} lấy tới <b className="lbd-hl">{m.curPct}%</b> số dư hiện tại của quỹ <b>{fundName}</b>.</>
@@ -261,7 +271,7 @@ export function LowBalanceDialog({
                       ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% của {vnd(r.base)}</b> ({vnd(m.floor)}).</>
                       : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% số dư hiện tại</b> ({vnd(m.floor)}).</>)
                   : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
-          {' '}Giữ lại một chút cho những ngày tới nha 💗
+          {!m.alreadyLow && <>{' '}Giữ lại một chút cho những ngày tới nha 💗</>}
         </p>
 
         <div className="lbd-left">

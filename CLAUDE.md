@@ -161,7 +161,9 @@ sheet and the 7-day test's QR checkout. Events: `low_balance_alert_shown/cancell
 `refBalance` rule, so the 7-day test is unchanged), `pctBase` (left under X% of the Quỹ's **live balance** at the moment of paying, or of
 "Số tiền khác"), `pctCurrent` (one payment takes ≥X% of the live balance) or `amount` (left under X đ). The sheet shows "Quỹ đang có X" and
 a preview in the Quỹ's live numbers; nothing is copied, every number is read from `q.balance` / `q.refBalance` when shown.
-Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/saved`). `checkAlert(q, amount)` applies the rule; bar markers
+Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/saved`).
+If the Quỹ is already under a floor rule's limit before the spend, the pop-up says so instead ("đang ở mức thấp rồi: chỉ còn X, dưới …
+Bạn vẫn muốn chuyển thêm Y chứ?"); `checkAlert().alreadyLow`, logged as `alreadyLow` on `low_balance_alert_shown`. `checkAlert(q, amount)` applies the rule; bar markers
 follow a custom floor (`barTickPct`). The dialog's tick box now turns that Quỹ's alert off (`LOW_WARN_OFF`), with a toast pointing to Tiện ích. Liam asked for it to be adorable, so it
 uses the existing "curious" mascot pose (an agreed exception to "no new mascot appearances").
 

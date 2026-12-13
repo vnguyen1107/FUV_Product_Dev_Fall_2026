@@ -476,6 +476,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
           remainPct: metrics.remainPct,
           txPct: metrics.txPct,
           alertReason: metrics.reason,
+          alreadyLow: metrics.alreadyLow,
           alertMode: metrics.rule.custom ? metrics.rule.mode : 'default',
         },
       })
