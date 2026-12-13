@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, SEED_QUYS, SEED_QUYS_A } from './config.js'
 import { firstRun, followingRun } from './autopull.js'
-import { SIM_START_WALLET, SIM_CYCLE_TARGET, getSimScript, scriptForVariant } from './sim.js'
+import { SIM_START_WALLET, SIM_CYCLE_TARGET, SIM_TOTAL_DAYS, getSimScript, getSimDay, scriptForVariant } from './sim.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
 // ---------------------------------------------------------------------------
@@ -84,7 +84,7 @@ function seedQuy(q, variant, simActive = false, scriptId = 'S1') {
   let streakSeed = q.streak
   let isSimGoal = false
 
-  // In 7-day simulation mode, both Quỹ start at 0đ so testers allocate their 1,000,000đ weekly salary on Day 1.
+  // In simulation mode, both Quỹ start at 0đ while 1.000.000đ weekly salary sits in Ví MoMo for Day 1 split.
   if (simActive) {
     bal = 0
     if (q.name.includes('Đà Lạt')) {
@@ -145,7 +145,7 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
   const variant = pickVariant(v)
   const scriptId = scriptForVariant(variant)
   const rawSrc = variant === 'A' ? SEED_QUYS_A : SEED_QUYS
-  // In 7-day simulation mode, strictly keep 2 Quỹ: 1 Spending + 1 Savings Goal
+  // In simulation mode, strictly keep 2 Quỹ (both start at 0đ; 1.000.000đ in Ví MoMo for Day 1 allocation)
   const src = simActive
     ? rawSrc.filter((q) => !q.goal || q.name.includes('Đà Lạt'))
     : rawSrc
@@ -159,7 +159,7 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
     wallet: simActive ? SIM_START_WALLET : START_WALLET,
     quys: src.map((q) => seedQuy(q, variant, simActive, scriptId)),
     sim: emptySim(simActive, scriptId, runOrder),
-    dismissed: {},
+    dismissed: simActive ? { payOrder: true } : {},
     starred: false,
     toast: null,
     celebrate: null,
@@ -170,9 +170,11 @@ export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
   }
 }
 
+const getStorage = () => (SIM_URL ? sessionStorage : localStorage)
+
 function load() {
   try {
-    const raw = localStorage.getItem(KEY)
+    const raw = getStorage().getItem(KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       const variant = pickVariant(parsed.variant)
@@ -367,11 +369,80 @@ function reducer(s, a) {
       if (!s.sim?.active || s.sim.flashSaleOutcome) return s
       let next = log({ ...s, sim: { ...s.sim, flashSaleOutcome: a.outcome } }, 'flash_sale_outcome', { outcome: a.outcome })
       if (a.advance) {
-        const nextDay = Math.min(7, (next.sim.day || 4) + 1)
+        const nextDay = Math.min(SIM_TOTAL_DAYS, (next.sim.day || 4) + 1)
         next = { ...next, sim: { ...next.sim, day: nextDay, cardOpen: true, lastBackout: null } }
         next = log(next, 'sim_day_start', { day: nextDay, scriptId: next.sim.scriptId })
       }
       return next
+    }
+    case 'AUTO_SPLIT': {
+      const items = (a.allocations || []).filter((it) => it.amount > 0)
+      const total = items.reduce((acc, it) => acc + it.amount, 0)
+      if (!items.length || total <= 0 || total > s.wallet) {
+        return { ...s, toast: 'Số dư Ví MoMo không đủ' }
+      }
+      const amtById = Object.fromEntries(items.map((it) => [it.id, it.amount]))
+      let hitWinStreak = null
+      const nextQuys = s.quys.map((q) => {
+        const add = amtById[q.id] || 0
+        if (add <= 0) return q
+        const nextBal = q.balance + add
+        const nextRef = q.balance === 0 ? nextBal : Math.max(q.refBalance || 0, nextBal)
+        let nextStreak = q.streak
+        if (s.variant === 'A' && q.goal) {
+          const st = hydrateStreak(q, 'A')
+          const nextPaid = (st.cyclePaid || 0) + add
+          let nextStage = st.stage
+          let nextCount = st.streakCount
+          if (nextPaid >= st.cycleTarget) {
+            if (st.stage !== 'win') {
+              nextCount = (st.baseStreak ?? st.streakCount) + 1
+            }
+            nextStage = 'win'
+            hitWinStreak = nextCount
+          } else if (nextPaid > 0) {
+            nextStage = 'mid'
+          }
+          nextStreak = {
+            ...st,
+            cyclePaid: nextPaid,
+            stage: nextStage,
+            streakCount: nextCount,
+          }
+        }
+        return {
+          ...q,
+          balance: nextBal,
+          refBalance: nextRef,
+          ...(nextStreak ? { streak: nextStreak } : {}),
+          tx: [{ id: uid(), at: nowISO(), kind: 'in', amount: add, note: 'Chia lương tự động', by: USER.name }, ...q.tx],
+          activity: [act('in', { amount: add, auto: true }), ...q.activity],
+        }
+      })
+      const nextWallet = Math.max(0, s.wallet - total)
+      const toastText = hitWinStreak
+        ? `⚡ Đã chia tự động · Lên chuỗi ${hitWinStreak} tuần 🔥!`
+        : `⚡ Đã chia tự động vào ${items.length} quỹ!`
+      let out = log(
+        { ...s, quys: nextQuys, wallet: nextWallet, toast: toastText },
+        'auto_split_used',
+        { preset: a.preset || 'custom', source: a.source || 'day1_card', quyCount: items.length, total },
+      )
+      if (out.sim?.active && out.sim.started && !out.sim.completed && getSimDay(out.sim.scriptId, out.sim.day)?.kind === 'allocate' && nextWallet === 0) {
+        const spendQ = out.quys.find((q) => !q.goal) || out.quys[0]
+        const saveQ = out.quys.find((q) => q.goal && q.isSimGoal) || out.quys.find((q) => q.goal)
+        const alloc = { spending: spendQ?.balance || 0, saving: saveQ?.balance || 0 }
+        out = {
+          ...out,
+          toast: hitWinStreak
+            ? `⚡ Đã chia xong · Lên chuỗi ${hitWinStreak} tuần 🔥!`
+            : '⚡ Đã chia xong lương tuần! Sang Ngày 2 ›',
+          sim: { ...out.sim, day1Alloc: alloc, day: 2, cardOpen: true },
+        }
+        out = log(out, 'day1_allocated', { ...alloc, method: 'auto_split', preset: a.preset || 'custom' })
+        out = log(out, 'sim_day_start', { day: 2, scriptId: out.sim.scriptId })
+      }
+      return out
     }
     case 'SIM_COMPLETE_DAY':
     case 'SIM_NEXT_DAY': {
@@ -402,14 +473,14 @@ function reducer(s, a) {
         }
       }
 
-      if (cur >= 7) {
+      if (cur >= SIM_TOTAL_DAYS) {
         next = { ...next, sim: { ...next.sim, completed: true, cardOpen: false, lastBackout: null } }
-        return log(next, 'sim_completed', { day: 7, scriptId: next.sim.scriptId, runOrder: next.sim.runOrder })
+        return log(next, 'sim_completed', { day: SIM_TOTAL_DAYS, scriptId: next.sim.scriptId, runOrder: next.sim.runOrder })
       }
 
       const nextDay = cur + 1
       let quys = next.quys
-      if (nextDay === 7 && next.variant === 'A') {
+      if (nextDay === SIM_TOTAL_DAYS && next.variant === 'A') {
         quys = next.quys.map((q) => {
           if (!q.goal || !q.isSimGoal) return q
           const st = hydrateStreak(q, 'A')
@@ -523,8 +594,8 @@ function reducer(s, a) {
       if (a.source === 'streak' || a.source === 'widget') {
         out = log(out, 'streak_quick_contribute', { quyId: a.id, amount: a.amount, source: a.source })
       }
-      // Day 1 auto-advance: once all 1,000,000đ salary is moved from Ví MoMo into the 2 Quỹ, move straight to Day 2
-      if (out.sim?.active && out.sim.started && !out.sim.completed && out.sim.day === 1 && nextWallet === 0) {
+      // Only auto-advance if the active task is an 'allocate' task (not used in pre-funded MVP 2)
+      if (out.sim?.active && out.sim.started && !out.sim.completed && getSimDay(out.sim.scriptId, out.sim.day)?.kind === 'allocate' && nextWallet === 0) {
         const spendQ = out.quys.find((q) => !q.goal) || out.quys[0]
         const saveQ = out.quys.find((q) => q.goal && q.isSimGoal) || out.quys.find((q) => q.goal)
         const alloc = { spending: spendQ?.balance || 0, saving: saveQ?.balance || 0 }
@@ -765,7 +836,7 @@ function reducer(s, a) {
       const ref = Math.max(q0.refBalance || q0.balance, q0.balance, 1)
       const remainPct = Math.round(((q0.balance - a.amount) / ref) * 100)
       let nextSim = s.sim
-      if (s.sim?.active && s.sim.day === 4 && !s.sim.flashSaleOutcome) {
+      if (s.sim?.active && getSimDay(s.sim.scriptId, s.sim.day)?.kind === 'flash_sale' && !s.sim.flashSaleOutcome) {
         nextSim = { ...s.sim, flashSaleOutcome: a.afterAlert ? 'bought_after_alert' : 'bought_no_alert' }
       }
       return log(
@@ -838,7 +909,7 @@ export function StoreProvider({ children }) {
   latestStateRef.current = state
 
   useEffect(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* ignore */ }
+    try { getStorage().setItem(KEY, JSON.stringify(state)) } catch { /* ignore */ }
   }, [state])
 
   // Debounced live session snapshot flush (captures partial sessions even if cut midway)

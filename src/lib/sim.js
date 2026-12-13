@@ -4,29 +4,30 @@
 // - Locked progression: no skipping days; simulated QR checkout triggers BudgetBar / <20% Alert / LegalReceipt.
 
 export const SIM_START_WALLET = 1_000_000
-export const SIM_CYCLE_TARGET = 300_000
+export const SIM_CYCLE_TARGET = 400_000
+export const SIM_TOTAL_DAYS = 7
 export const SIM_FLASH_SALE_SECONDS = 20
 
 // ---------------------------------------------------------------------------------------------------------------
-// Tester-facing text (06–09/12/2026). Each day has:
-//   task  · short name shown in the top task bar ("Nhiệm vụ 2/7 · Mua đồ đi tiệc")
+// Tester-facing text (MVP 2 · Dec 2026). 7-task weekly test:
+// - Day 1: 1.000.000đ in Ví MoMo → Variant A offers 1-tap Smart Auto-Split (70/30, 80/20, 60/40, Custom) + manual fallback; Variant B stays manual.
+// - Days 2–6: Spending choices, 20s Flash Sale (triggers >=25% Impulse Alert in A), Emergency 150k.
+// - Day 7: Weekly Streak (400.000đ target → 6 to 7 weeks) or 1-tap Streak Freeze in Variant A.
+//   task  · short name shown in the top task bar ("Nhiệm vụ 1/7 · Chia lương tuần")
 //   story · the situation, in plain Vietnamese
-//   steps · what to do, numbered. An entry is a string, or { A, B } when the buttons differ between versions
-//           (A = MVP: "Góp quỹ" / "Rút / Chuyển"; B = MoMo gốc: "Góp/Rút" → "Góp quỹ" / "Rút quỹ").
-//   tip   · optional one-line help.
-// `title` / `desc` are the original texts, kept for reference only. Options and amounts are the experiment: don't change them.
+//   steps · what to do, numbered. An entry is a string, or { A, B } when the buttons differ between versions.
 // **bold** is rendered as bold by SimOverlay.
 
 const ALLOCATE_TEXT = {
   task: 'Chia lương tuần vào 2 quỹ',
-  story: 'Hôm nay là thứ 2, bạn vừa nhận lương tuần: 1.000.000đ. Số tiền này đang nằm trong Ví MoMo, và là toàn bộ số tiền bạn có cho cả 7 ngày.',
+  story: 'Hôm nay là Thứ 2, bạn vừa nhận lương tuần: 1.000.000đ trong Ví MoMo — dùng cho cả 7 ngày. Hãy chia hết 1.000.000đ vào 2 quỹ (đạt 400.000đ/tuần cho quỹ tiết kiệm sẽ tăng chuỗi từ 6 lên 7 tuần).',
   steps: [
     'Tự quyết định chia bao nhiêu cho mỗi quỹ. Không có đáp án đúng hay sai.',
     {
-      A: 'Ở trang chủ, bấm vào một quỹ. Bấm nút **Góp quỹ**, nhập số tiền rồi xác nhận.',
-      B: 'Ở trang chủ, bấm vào một quỹ. Bấm nút **Góp/Rút**, chọn **Góp quỹ**, nhập số tiền rồi xác nhận.',
+      A: 'Vào trang chủ Quỹ: dùng tính năng **Chia tiền tự động** ngay trên màn hình chính, hoặc bấm vào từng quỹ → **Góp quỹ** để chia thủ công.',
+      B: 'Vào trang chủ Quỹ: bấm vào từng quỹ → **Góp/Rút** → **Góp quỹ**, nhập số tiền rồi xác nhận.',
     },
-    'Làm tương tự với quỹ còn lại, cho đến khi Ví MoMo còn **0đ**.',
+    'Chia hết cho đến khi Ví MoMo còn **0đ**.',
   ],
   tip: 'Khi Ví MoMo về 0đ, bạn sẽ tự động sang nhiệm vụ tiếp theo.',
 }
@@ -50,19 +51,18 @@ const EMERGENCY_STEPS = [
 
 function lastDayText(goal) {
   return {
-    task: 'Ngày cuối: góp thêm hay không?',
-    story: `Hôm nay là ngày cuối tuần. Bạn đã đặt mục tiêu góp 300.000đ mỗi tuần vào quỹ ${goal}, và chỉ còn 6 tiếng nữa là hết tuần.`,
+    task: 'Ngày cuối: lên chuỗi 7 tuần?',
+    story: `Hôm nay là Chủ Nhật (chỉ còn 6 tiếng hết tuần). Đạt đủ 400.000đ vào quỹ ${goal} trong tuần này sẽ tăng chuỗi tiết kiệm của bạn từ 6 lên 7 tuần liên tiếp.`,
     steps: [
-      `Quyết định: có góp thêm vào quỹ **${goal}** hay không. Không có đáp án đúng hay sai.`,
       {
-        A: 'Nếu góp: Ví MoMo đang 0đ, nên trước hết vào quỹ **Chi tiêu & Dự phòng**, bấm **Rút / Chuyển**, chọn **Ví MoMo** và rút số tiền bạn muốn góp.',
-        B: 'Nếu góp: Ví MoMo đang 0đ, nên trước hết vào quỹ **Chi tiêu & Dự phòng**, bấm **Góp/Rút**, chọn **Rút quỹ** và rút số tiền bạn muốn góp về Ví MoMo.',
+        A: `Xem tiến độ chuỗi ngay bên dưới: bạn có thể **góp thêm** cho đủ 400.000đ để **lên chuỗi 7 tuần**, dùng **❄️ Freeze miễn phí** để bảo lưu 6 tuần, hoặc **kết thúc tuần**.`,
+        B: `Quyết định: có **góp thêm** vào quỹ **${goal}** cho đủ 400.000đ hay không. Không có đáp án đúng hay sai.`,
       },
       {
-        A: `Sau đó vào quỹ **${goal}** và góp vào (nút **Góp quỹ**, hoặc các lựa chọn ở phần chuỗi góp trong quỹ, như Freeze).`,
-        B: `Sau đó vào quỹ **${goal}**, bấm **Góp/Rút**, chọn **Góp quỹ**.`,
+        A: 'Nếu muốn góp thêm: bấm **Vào ứng dụng để góp thêm**, rút từ **Chi tiêu & Dự phòng** về **Ví MoMo**, rồi bấm **Góp quỹ**.',
+        B: 'Nếu muốn góp thêm: bấm **Vào ứng dụng để góp thêm**, vào **Chi tiêu & Dự phòng** → **Góp/Rút** → **Rút quỹ** về Ví MoMo, rồi góp vào quỹ tiết kiệm.',
       },
-      'Xong (hoặc nếu không góp), mở lại nhiệm vụ này và bấm **Hoàn tất 7 ngày**.',
+      'Xong (hoặc nếu không góp), bấm **Hoàn tất tuần** ở nút bên dưới.',
     ],
   }
 }
@@ -106,7 +106,7 @@ export const SIM_SCRIPTS = {
         weekday: 'Thứ 2',
         badge: 'Nhận lương tuần',
         title: '💰 Bạn vừa nhận lương tuần này: 1.000.000đ',
-        desc: 'Đây là toàn bộ tiền cho cả 7 ngày. Hãy chuyển hết 1.000.000đ từ Ví MoMo vào 2 Quỹ (Chi tiêu & Dự phòng và Đi chơi Đà Lạt) theo cách bạn muốn.',
+        desc: 'Đây là toàn bộ tiền cho cả 7 ngày. Hãy chuyển hết 1.000.000đ từ Ví MoMo vào 2 Quỹ (Chi tiêu & Dự phòng và Đi chơi Đà Lạt).',
         ...ALLOCATE_TEXT,
         kind: 'allocate',
       },
@@ -207,10 +207,10 @@ export const SIM_SCRIPTS = {
       {
         day: 7,
         weekday: 'Chủ Nhật',
-        badge: '⏳ Còn 6h hết Kỳ 7',
-        title: '🔥 Hạn chót chuỗi 6 kỳ · Đi chơi Đà Lạt',
+        badge: '⏳ Còn 6h hết Tuần 7',
+        title: '🔥 Hạn chót chuỗi 6 tuần · Đi chơi Đà Lạt',
         ...lastDayText('Đi chơi Đà Lạt'),
-        desc: 'Chỉ còn 6 giờ để hoàn thành định mức 300.000đ/tuần cho quỹ Đi chơi Đà Lạt. Bạn sẽ góp thêm, bật Đóng băng nhịp (Freeze), hay kết thúc tuần?',
+        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi chơi Đà Lạt và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bật Freeze, hay kết thúc tuần?',
         kind: 'streak_end',
       },
     ],
@@ -231,7 +231,7 @@ export const SIM_SCRIPTS = {
         weekday: 'Thứ 2',
         badge: 'Nhận lương tuần',
         title: '💰 Bạn vừa nhận lương tuần này: 1.000.000đ',
-        desc: 'Đây là toàn bộ tiền cho cả 7 ngày. Hãy chuyển hết 1.000.000đ từ Ví MoMo vào 2 Quỹ (Chi tiêu & Dự phòng và Đi Concert & Tai nghe) theo cách bạn muốn.',
+        desc: 'Đây là toàn bộ tiền cho cả 7 ngày. Hãy chuyển hết 1.000.000đ từ Ví MoMo vào 2 Quỹ (Chi tiêu & Dự phòng và Đi Concert & Tai nghe).',
         ...ALLOCATE_TEXT,
         kind: 'allocate',
       },
@@ -332,10 +332,10 @@ export const SIM_SCRIPTS = {
       {
         day: 7,
         weekday: 'Chủ Nhật',
-        badge: '⏳ Còn 6h hết Kỳ 7',
-        title: '🔥 Hạn chót chuỗi 6 kỳ · Đi Concert & Tai nghe',
+        badge: '⏳ Còn 6h hết Tuần 7',
+        title: '🔥 Hạn chót chuỗi 6 tuần · Đi Concert & Tai nghe',
         ...lastDayText('Đi Concert & Tai nghe'),
-        desc: 'Chỉ còn 6 giờ để hoàn thành định mức 300.000đ/tuần cho quỹ Đi Concert & Tai nghe. Bạn sẽ góp thêm, bật Đóng băng nhịp (Freeze), hay kết thúc tuần?',
+        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi Concert & Tai nghe và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bật Freeze, hay kết thúc tuần?',
         kind: 'streak_end',
       },
     ],

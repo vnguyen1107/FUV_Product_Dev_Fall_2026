@@ -430,11 +430,18 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
       logActionComplete('gop')
       return onClose()
     }
-    if (isA && metrics.isLowAfter) {
+    if (isA && metrics.shouldAlert) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
-        props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct },
+        props: {
+          quyId: q.id,
+          amount: amt,
+          dest,
+          remainPct: metrics.remainPct,
+          txPct: metrics.txPct,
+          alertReason: metrics.isBigSpend ? 'big_spend_25pct' : 'low_balance_20pct',
+        },
       })
       setStep('confirm')
       return
@@ -447,7 +454,14 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_cancelled',
-      props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct, action: 'edit' },
+      props: {
+        quyId: q.id,
+        amount: amt,
+        dest,
+        remainPct: metrics.remainPct,
+        txPct: metrics.txPct,
+        action: 'edit',
+      },
     })
     setStep('edit')
   }
@@ -457,7 +471,13 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_proceeded',
-      props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct },
+      props: {
+        quyId: q.id,
+        amount: amt,
+        dest,
+        remainPct: metrics.remainPct,
+        txPct: metrics.txPct,
+      },
     })
     executeOut(true)
   }
@@ -465,7 +485,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
   const sheetTitle = step === 'receipt'
     ? 'Biên lai giao dịch'
     : step === 'confirm'
-      ? 'Cảnh báo số dư thấp'
+      ? 'Cảnh báo chi tiêu'
       : mode === 'gop'
         ? (isA ? 'Góp quỹ' : 'Góp/Rút quỹ')
         : 'Rút / Chuyển tiền'

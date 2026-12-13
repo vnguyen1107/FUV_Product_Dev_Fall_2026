@@ -70,11 +70,11 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const savingsRaidCount = raidEvents.length
   const savingsRaidAmount = raidEvents.reduce((acc, e) => acc + (e.amount || 0), 0)
 
-  // Metric 1: Buffer survived Day 6
+  // Metric 1: Buffer survived emergency task (Day 6 of 7)
   const day6Reached = (state.sim?.day || 0) >= 6 || state.sim?.completed
   const bufferSurvivedDay6 = day6Reached ? !savingsRaided : null
 
-  // Metric 3: Tiered choices & UI-driven downgrades (saw BudgetBar or <20% Alert -> switched to cheaper option)
+  // Metric 3: Tiered choices & UI-driven downgrades (saw BudgetBar or >=25% / <20% Alert -> switched to cheaper option)
   const choicesMap = state.sim?.choices || {}
   const choiceEntries = Object.entries(choicesMap).sort((a, b) => Number(a[0]) - Number(b[0]))
   const totalChoiceSpend = choiceEntries.reduce((acc, [, c]) => acc + (c.amount || 0), 0)
@@ -97,11 +97,11 @@ export function buildSessionSummary(state, overrideStatus = null) {
 
   let flashSaleOutcome = state.sim?.flashSaleOutcome || 'not_reached'
   if (flashSaleOutcome === 'not_reached' && (state.sim?.day || 0) >= 4) {
-    const day4Buy = sessionEvents.find((e) => e.name === 'money_out' && e.simDay === 4)
-    const day4Cancel = sessionEvents.find((e) => e.name === 'low_balance_alert_cancelled' && e.simDay === 4)
-    if (day4Buy) {
+    const flashBuy = sessionEvents.find((e) => e.name === 'money_out' && e.simDay === 4)
+    const flashCancel = sessionEvents.find((e) => e.name === 'low_balance_alert_cancelled' && e.simDay === 4)
+    if (flashBuy) {
       flashSaleOutcome = alertProceededCount > 0 ? 'bought_after_alert' : 'bought_no_alert'
-    } else if (day4Cancel) {
+    } else if (flashCancel) {
       flashSaleOutcome = 'cancelled_at_alert'
     }
   }

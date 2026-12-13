@@ -4,9 +4,10 @@ import { Header, BottomNav } from '../components/ui.jsx'
 import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity, IChevron } from '../components/icons.jsx'
 import { QuyArt, MoneyBadge, Avatar } from '../components/art.jsx'
 import { BudgetStatusBar } from '../components/BudgetGuard.jsx'
-import { MARKS } from '../components/StreakAssets.js'
+import { MARKS, shortK } from '../components/StreakAssets.js'
 import { perMonth } from '../lib/autopull.js'
 import { AutoOverviewSheet } from '../components/AutoSheets.jsx'
+import { AutoSplitSheet } from '../components/AutoSplitSheet.jsx'
 import { vnd, fmtDate } from '../lib/format.js'
 
 // "Quỹ" landing page (screenshot: quy_feature_homepage_interface).
@@ -14,6 +15,7 @@ export default function QuyHome({ nav }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
   const [overview, setOverview] = useState(false)
+  const [splitOpen, setSplitOpen] = useState(false)
   return (
     <div className="page page-home">
       <div className="page-scroll">
@@ -57,6 +59,26 @@ export default function QuyHome({ nav }) {
             </div>
           </div>
 
+          {isA && state.quys.length > 0 && (
+            <button
+              type="button"
+              className={`home-split-banner ${state.wallet <= 0 ? 'is-empty' : ''}`}
+              disabled={state.wallet <= 0}
+              onClick={() => setSplitOpen(true)}
+            >
+              <span className="home-split-ico" aria-hidden="true">⚡</span>
+              <span className="home-split-txt">
+                <b>Chia tiền tự động vào {state.quys.length} quỹ</b>
+                <span>
+                  {state.wallet > 0
+                    ? `Ví MoMo đang có ${vnd(state.wallet)} · 70/30, 80/20, 60/40`
+                    : 'Ví MoMo đang 0đ · Nạp tiền vào Ví để chia tự động'}
+                </span>
+              </span>
+              {state.wallet > 0 && <span className="home-split-cta">Chia ngay</span>}
+            </button>
+          )}
+
           {state.quys.length === 0 && (
             <div className="empty-funds">Bạn chưa có quỹ nào. Bấm <b>Tạo quỹ</b> để bắt đầu.</div>
           )}
@@ -76,13 +98,15 @@ export default function QuyHome({ nav }) {
             }
             const isSaving = !!q.goal
             const goalPct = isSaving ? Math.min(100, Math.round((q.balance / q.goal.amount) * 100)) : 0
+            const st = isSaving ? q.streak : null
+            const stWin = st && (st.stage === 'win' || (st.cyclePaid || 0) >= (st.cycleTarget || 400_000))
             return (
               <button key={q.id} className="fund-card fc-v3" onClick={() => nav.go('quy', { id: q.id })}>
                 <QuyArt art={q.art} className="fund-card-art" />
                 <div className="fc-veil" />
                 <div className="fc3-top">
                   <div className="fc3-name">{q.name}</div>
-                  {q.role && <span className="fc3-role">★ {q.role}</span>}
+                  {q.role && (q.members?.length || 1) > 1 && <span className="fc3-role">★ {q.role}</span>}
                 </div>
                 <div className="fc3-bottom">
                   <div className="fc3-left">
@@ -92,15 +116,24 @@ export default function QuyHome({ nav }) {
                       {isSaving && <span className="fc3-of">/ {vnd(q.goal.amount)}</span>}
                     </div>
                     {!isSaving && <BudgetStatusBar balance={q.balance} refBalance={q.refBalance} compact />}
+                    {isSaving && st && (
+                      <div className={`fc3-streak-sub ${stWin ? 'is-win' : ''}`}>
+                        {stWin
+                          ? `🔥 Đủ ${shortK(st.cycleTarget)} tuần này · Chuỗi ${st.streakCount} tuần`
+                          : st.stage === 'freeze'
+                            ? `❄️ Đã bảo lưu chuỗi ${st.streakCount} tuần`
+                            : `Tuần này: ${shortK(st.cyclePaid || 0)}/${shortK(st.cycleTarget)} → lên ${(st.baseStreak ?? st.streakCount) + 1} tuần`}
+                      </div>
+                    )}
                     {q.autoPull?.active && <div className="fc3-auto">🔁 Tự động góp đang bật</div>}
                   </div>
                   {isSaving && (
                     <div className="fc3-right">
                       <MiniGoalRing pct={goalPct} />
-                      {q.streak && (
+                      {st && (
                         <span className="fc3-streak">
-                          <img className="sw-mark-xs" src={q.streak.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
-                          {q.streak.streakCount}
+                          <img className="sw-mark-xs" src={st.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
+                          {st.streakCount} tuần
                         </span>
                       )}
                     </div>
@@ -172,6 +205,7 @@ export default function QuyHome({ nav }) {
         center={{ label: 'Quét là hoàn', icon: <IScan size={30} sw={2.2} />, onClick: () => notYet(dispatch, 'Quét mã QR') }}
       />
       {isA && <AutoOverviewSheet open={overview} onClose={() => setOverview(false)} nav={nav} />}
+      {isA && <AutoSplitSheet open={splitOpen} onClose={() => setSplitOpen(false)} source="home_banner" />}
     </div>
   )
 }

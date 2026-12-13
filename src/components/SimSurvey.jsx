@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
-import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_START_WALLET, getSimScript, scriptForVariant } from '../lib/sim.js'
+import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_START_WALLET, SIM_TOTAL_DAYS, getSimScript, scriptForVariant } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 
-// After day 7: congratulations → 5 questions (1–10, one per screen) + optional comment → "Gửi" → thank-you.
+// After the final task: congratulations → 5 questions (1–10, one per screen) + optional comment → "Gửi" → thank-you.
 // Answers are stored on state.sim.survey and sent with the session (columns rateTaskSupport … surveyComment).
 export function SimSurvey({ onFinishSim, onNextRun }) {
   const { state, dispatch } = useStore()
@@ -34,7 +34,7 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
           <div className="intro-emoji big" aria-hidden="true">🎉</div>
           <h1 className="intro-h1">{twoRuns ? `Xong phiên bản ${run}/2!` : 'Chúc mừng bạn!'}</h1>
           <p className="intro-p">
-            Bạn đã hoàn thành <b>thử thách 7 ngày</b>{twoRuns ? <> với phiên bản {run}</> : ''}. Cảm ơn bạn rất nhiều!
+            Bạn đã hoàn thành <b>thử thách 1 tuần ({SIM_TOTAL_DAYS} nhiệm vụ)</b>{twoRuns ? <> với phiên bản {run}</> : ''}. Cảm ơn bạn rất nhiều!
           </p>
           <div className="intro-cards">
             <div className="intro-card">
@@ -138,7 +138,7 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
           <div className="intro-cards">
             <div className="intro-card">
               <span className="intro-card-ico" aria-hidden="true">💰</span>
-              <div><b>Bắt đầu lại từ đầu</b><br />Lương tuần lại là {vnd(SIM_START_WALLET)}, các quỹ được đặt lại.</div>
+              <div><b>Bắt đầu lại từ đầu</b><br />Lương tuần {vnd(SIM_START_WALLET)} đang chờ trong Ví MoMo để bạn chia vào 2 quỹ.</div>
             </div>
             <div className="intro-card">
               <span className="intro-card-ico" aria-hidden="true">{nextSc.goalEmoji}</span>
@@ -146,7 +146,7 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
             </div>
           </div>
           <p className="intro-p">
-            Vẫn <b>7 nhiệm vụ</b> ở thanh đen trên cùng, rồi <b>{total} câu hỏi</b> như lúc nãy.
+            Vẫn <b>{SIM_TOTAL_DAYS} nhiệm vụ</b> ở thanh đen trên cùng, rồi <b>{total} câu hỏi</b> như lúc nãy.
           </p>
         </div>
         <div className="intro-foot">

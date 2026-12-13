@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
-import { SIM_FLASH_SALE_SECONDS, getSimScript, getSimDay, scriptForVariant, stepsFor, MOVE_MONEY_NOTE } from '../lib/sim.js'
+import { SIM_FLASH_SALE_SECONDS, SIM_TOTAL_DAYS, getSimScript, getSimDay, scriptForVariant, stepsFor, MOVE_MONEY_NOTE } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { SimCheckout } from './SimCheckout.jsx'
 import { SimIntro } from './SimIntro.jsx'
@@ -60,12 +60,12 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
     return () => clearTimeout(id)
   }, [isFlashSale, timeLeft, pendingCheckout, transition, dispatch])
 
-  // Day 7: once the tester has acted on the savings fund, bring the task back so they can finish
+  // Final task: once the tester has acted on the savings fund (contribute or inline Freeze), bring the task card back
   const savingQuyForDay7 = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
-  // Day 7 is the same decision for every tester in both versions: only what they do *today* counts as acting,
-  // not whether the weekly target was already met on Day 1 (that would pre-answer the question for some A testers).
   const day7Acted = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end'
-    && state.events.some((e) => e.session === state.session && e.simDay === 7 && (e.name === 'contribute' || e.name === 'streak_freeze_activated')))
+    && state.events.some((e) => e.session === state.session && e.simDay === dayObj.day && (e.name === 'contribute' || e.name === 'streak_freeze_activated')))
+  const day7Frozen = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end'
+    && state.events.some((e) => e.session === state.session && e.simDay === dayObj.day && e.name === 'streak_freeze_activated'))
   useEffect(() => {
     if (day7Acted) dispatch({ type: 'SIM_TOGGLE_CARD', open: true })
   }, [day7Acted, dispatch])
@@ -88,7 +88,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
           <div className="day-splash-done">Xong nhiệm vụ {transition.fromDay}!</div>
           <div className="day-splash-divider" />
           <div className="day-splash-next-kicker">TIẾP THEO</div>
-          <div className="day-splash-next">Nhiệm vụ {transition.toDay}/7 · {transition.weekday}</div>
+          <div className="day-splash-next">Nhiệm vụ {transition.toDay}/{SIM_TOTAL_DAYS} · {transition.weekday}</div>
           <div className="day-splash-badge">{nextInfo?.task}</div>
         </div>
       </div>
@@ -173,7 +173,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
         >
           <span className="sim-pill-day">
             <span className="sim-pill-kicker">NHIỆM VỤ</span>
-            <span className="sim-pill-num">{dayObj.day}/7</span>
+            <span className="sim-pill-num">{dayObj.day}/{SIM_TOTAL_DAYS}</span>
           </span>
           <span className="sim-pill-main">
             <span className="sim-pill-title">{dayObj.task}</span>
@@ -189,9 +189,11 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
           <div className="sim-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Nhiệm vụ ${dayObj.day}`}>
             <div className="sim-card-head">
               <div>
-                <div className="sim-card-kicker">NHIỆM VỤ {dayObj.day}/7 · {dayObj.weekday.toUpperCase()}</div>
+                <div className="sim-card-kicker">NHIỆM VỤ {dayObj.day}/{SIM_TOTAL_DAYS} · {dayObj.weekday.toUpperCase()}</div>
                 <div className="sim-progress" aria-hidden="true">
-                  {[1, 2, 3, 4, 5, 6, 7].map((n) => <span key={n} className={n < dayObj.day ? 'done' : n === dayObj.day ? 'now' : ''} />)}
+                  {Array.from({ length: SIM_TOTAL_DAYS }, (_, idx) => idx + 1).map((n) => (
+                    <span key={n} className={n < dayObj.day ? 'done' : n === dayObj.day ? 'now' : ''} />
+                  ))}
                 </div>
               </div>
               <button className="sim-card-x" onClick={close} aria-label="Thu gọn nhiệm vụ">Thu gọn ▴</button>
@@ -220,6 +222,35 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                   <b className={state.wallet > 0 ? 'is-pending' : 'is-done'}>{vnd(state.wallet)}</b>
                 </div>
               )}
+
+              {dayObj.kind === 'streak_end' && state.variant === 'A' && savingQuy?.streak && (() => {
+                const st = savingQuy.streak
+                const paid = st.cyclePaid || 0
+                const target = st.cycleTarget || 400_000
+                const pct = Math.min(100, Math.round((paid / Math.max(1, target)) * 100))
+                const shortfall = Math.max(0, target - paid)
+                const isWin = st.stage === 'win' || paid >= target
+                const isFrozen = st.stage === 'freeze'
+                const nextStreak = (st.baseStreak ?? st.streakCount) + 1
+                return (
+                  <div className={`sim-streak-box ${isWin ? 'is-win' : isFrozen ? 'is-freeze' : 'is-short'}`}>
+                    <div className="sim-streak-top">
+                      <span>{isWin ? `🎉 Lên chuỗi ${st.streakCount} tuần!` : isFrozen ? `❄️ Đã bảo lưu ${st.streakCount} tuần` : `🔥 Chuỗi hiện tại: ${st.streakCount} tuần`}</span>
+                      <b>{vnd(paid)} / {vnd(target)}</b>
+                    </div>
+                    <div className="sim-streak-track">
+                      <div className="sim-streak-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                    <div className="sim-streak-note">
+                      {isWin
+                        ? `Bạn đã đạt mục tiêu ${vnd(target)}/tuần — chuỗi tăng lên ${st.streakCount} tuần liên tiếp!`
+                        : isFrozen
+                          ? `Đã dùng 1 lượt Freeze miễn phí — chuỗi ${st.streakCount} tuần được giữ nguyên.`
+                          : `Góp thêm ${vnd(shortfall)} để đạt ${vnd(target)} và tăng chuỗi lên ${nextStreak} tuần 🔥.`}
+                    </div>
+                  </div>
+                )
+              })()}
 
               {dayObj.kind === 'choice' && !stuck && (
                 <div className="sim-opt-list">
@@ -289,20 +320,45 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                 </button>
               )}
 
-              {dayObj.kind === 'streak_end' && (
-                <>
-                  {!day7Acted && <button className="sim-btn" onClick={close}>Vào ứng dụng để góp thêm</button>}
-                  <button
-                    className={`sim-btn ${day7Acted ? 'primary' : ''}`}
-                    onClick={() => {
-                      dispatch({ type: 'LOG', name: 'day7_decision', props: { toppedUp: day7Acted } })
-                      dispatch({ type: 'SIM_COMPLETE_DAY', day: 7 })
-                    }}
-                  >
-                    {day7Acted ? 'Hoàn tất 7 ngày ✓' : 'Không góp thêm, hoàn tất'}
-                  </button>
-                </>
-              )}
+              {dayObj.kind === 'streak_end' && (() => {
+                const st = savingQuy?.streak
+                const isWin = state.variant === 'A' && st && (st.stage === 'win' || (st.cyclePaid || 0) >= (st.cycleTarget || 400_000))
+                const shortfall = st ? Math.max(0, (st.cycleTarget || 400_000) - (st.cyclePaid || 0)) : 0
+                const done = day7Acted || isWin
+                return (
+                  <>
+                    {day7Frozen && (
+                      <div className="sim-freeze-done">
+                        ❄️ Đã bật Đóng băng nhịp · Bảo lưu chuỗi {st?.streakCount ?? 6} tuần
+                      </div>
+                    )}
+                    {!done && state.variant === 'A' && st?.freezeAvailable > 0 && (
+                      <button
+                        className="sim-btn freeze"
+                        onClick={() => dispatch({ type: 'ACTIVATE_FREEZE', id: savingQuy.id, source: 'sim_day_card' })}
+                      >
+                        ❄️ Dùng Freeze miễn phí (còn {st.freezeAvailable}) · giữ chuỗi {st.streakCount} tuần
+                      </button>
+                    )}
+                    {!done && (
+                      <button className="sim-btn" onClick={close}>
+                        {state.variant === 'A' && shortfall > 0
+                          ? `💰 Vào ứng dụng góp thêm ${vnd(shortfall)}`
+                          : 'Vào ứng dụng để góp thêm'}
+                      </button>
+                    )}
+                    <button
+                      className={`sim-btn ${done ? 'primary' : ''}`}
+                      onClick={() => {
+                        dispatch({ type: 'LOG', name: 'day7_decision', props: { toppedUp: (day7Acted && !day7Frozen) || isWin, frozen: day7Frozen } })
+                        dispatch({ type: 'SIM_COMPLETE_DAY', day: dayObj.day })
+                      }}
+                    >
+                      {done ? 'Hoàn tất tuần ✓' : 'Không góp thêm, hoàn tất'}
+                    </button>
+                  </>
+                )
+              })()}
             </div>
           </div>
         </div>

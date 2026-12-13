@@ -3,6 +3,7 @@ import { vnd } from '../lib/format.js'
 import { Btn } from './ui.jsx'
 
 export const LOW_THRESHOLD_PCT = 20
+export const IMPULSE_THRESHOLD_PCT = 25
 
 export function calcBudgetMetrics(balance, refBalance, amount) {
   const ref = Math.max(refBalance || 0, balance || 0)
@@ -14,6 +15,8 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
   const floorAmt = Math.ceil(ref * (LOW_THRESHOLD_PCT / 100))
   const isAlreadyLow = ref > 0 && balance > 0 && (balance / ref) * 100 < LOW_THRESHOLD_PCT
   const isLowAfter = ref > 0 && amount > 0 && !over && (after / ref) * 100 < LOW_THRESHOLD_PCT
+  const isBigSpend = ref > 0 && amount > 0 && !over && (clampedAmt / ref) * 100 >= IMPULSE_THRESHOLD_PCT
+  const shouldAlert = isBigSpend || isLowAfter
   const maxSafeAmt = Math.max(0, balance - floorAmt)
   return {
     ref,
@@ -25,6 +28,8 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
     floorAmt,
     isAlreadyLow,
     isLowAfter,
+    isBigSpend,
+    shouldAlert,
     maxSafeAmt,
   }
 }
@@ -76,7 +81,7 @@ export function BudgetBar({ balance, refBalance, amount }) {
 
   const remWidth = (m.after / m.ref) * 100
   const txWidth = (m.clampedAmt / m.ref) * 100
-  const danger = m.over || m.isLowAfter || (amount === 0 && m.isAlreadyLow)
+  const danger = m.over || m.shouldAlert || (amount === 0 && m.isAlreadyLow)
 
   let leftText = `Còn ${vnd(balance)}`
   let rightText = `${Math.round((balance / m.ref) * 100)}%`
@@ -87,7 +92,9 @@ export function BudgetBar({ balance, refBalance, amount }) {
   } else if (amount > 0) {
     leftText = m.isLowAfter
       ? `Còn ${vnd(m.after)} (${m.remainPct}%)`
-      : `Còn ${vnd(m.after)}`
+      : m.isBigSpend
+        ? `Khoản chi lớn · còn ${vnd(m.after)}`
+        : `Còn ${vnd(m.after)}`
     rightText = `−${m.txPct}%`
   }
 
@@ -126,30 +133,41 @@ export function BudgetBar({ balance, refBalance, amount }) {
   )
 }
 
-// Concise, 2-option in-place confirmation when remaining balance drops below 20% (Variant A only).
+// Calm impulse & low-balance pause confirmation (Variant A only):
+// Fires when a single transaction takes >= 25% of budget OR pushes remaining balance < 20%.
 export function LowBalanceConfirm({
   balance,
   refBalance,
   amount,
   proceedVerb = 'Vẫn chuyển',
+  editLabel = '← Quay lại chọn mức thấp hơn',
   onEdit,
   onProceed,
 }) {
   const m = calcBudgetMetrics(balance, refBalance, amount)
   const remWidth = m.ref > 0 ? (m.after / m.ref) * 100 : 0
   const txWidth = m.ref > 0 ? (m.clampedAmt / m.ref) * 100 : 0
+  const isImpulseOnly = m.isBigSpend && !m.isLowAfter
 
   return (
     <div className="lba-box">
       <div className="lba-hero">
         <span className="lba-ico" aria-hidden="true">!</span>
-        <div className="lba-title">Quỹ chỉ còn {vnd(m.after)} ({m.remainPct}%)</div>
-        <div className="muted small">Dưới mức an toàn {LOW_THRESHOLD_PCT}%</div>
+        <div className="lba-title">
+          {isImpulseOnly
+            ? `Khoản chi lớn: chiếm ${m.txPct}% ngân sách`
+            : `Quỹ chỉ còn ${vnd(m.after)} (${m.remainPct}%)`}
+        </div>
+        <div className="lba-conseq">
+          {isImpulseOnly
+            ? `Chi ${vnd(amount)} sẽ chỉ còn ${vnd(m.after)} (${m.remainPct}%) cho cả tuần — dễ thiếu tiền nếu có việc bất ngờ.`
+            : `Khoản chi này chiếm ${m.txPct}% ngân sách và đẩy quỹ xuống dưới mức an toàn ${LOW_THRESHOLD_PCT}% — dễ phải rút quỹ tiết kiệm nếu có sự cố.`}
+        </div>
       </div>
 
       <div className="lba-bar-card">
         <div className="bg-meta">
-          <span className="bg-left lba-red">Còn {m.remainPct}%</span>
+          <span className="bg-left lba-red">Còn {vnd(m.after)} ({m.remainPct}%)</span>
           <span className="bg-right lba-red">−{m.txPct}%</span>
         </div>
         <div className="bg-track-wrap">
@@ -163,10 +181,10 @@ export function LowBalanceConfirm({
       </div>
 
       <div className="lba-actions">
-        <Btn className="w100" onClick={onEdit}>Chỉnh lại số tiền</Btn>
-        <Btn kind="outline" className="w100" onClick={onProceed}>
+        <Btn className="w100" onClick={onEdit}>{editLabel}</Btn>
+        <button type="button" className="lba-proceed-subtle" onClick={onProceed}>
           {proceedVerb} {vnd(amount)}
-        </Btn>
+        </button>
       </div>
     </div>
   )

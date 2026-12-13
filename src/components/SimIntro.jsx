@@ -1,12 +1,11 @@
 import React, { useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
-import { SIM_START_WALLET, getSimScript, scriptForVariant } from '../lib/sim.js'
+import { SIM_START_WALLET, SIM_CYCLE_TARGET, SIM_TOTAL_DAYS, getSimScript, scriptForVariant } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { resolveTelemetryEndpoint } from '../lib/tracker.js'
 
-// Full-screen introduction before the 7-day test (3 short screens, then "Bắt đầu").
-// Testers see what Quỹ is, what the challenge is and how tasks work before they see the app.
-// The wording is the same in both versions, apart from the savings goal's name (the two scripts differ).
+// Full-screen introduction before the 7-task weekly test (3 short screens, then "Bắt đầu").
+// Testers see what Quỹ is, their 1.000.000đ weekly salary + 400k weekly streak target, and must enter a name/code to begin.
 export function SimIntro() {
   const { state, dispatch } = useStore()
   const sc = getSimScript(scriptForVariant(state.variant))
@@ -18,6 +17,7 @@ export function SimIntro() {
   }
   const recorded = !!resolveTelemetryEndpoint()
   const twoRuns = !LOCKED_VARIANT // /1, /2 (and ?sim=1): both versions in a row, questions after each
+  const cleanName = name.trim()
 
   return (
     <div className="intro" role="dialog" aria-label="Giới thiệu thử nghiệm">
@@ -40,7 +40,7 @@ export function SimIntro() {
             {twoRuns ? (
               <p className="intro-p">
                 Bạn sẽ thử <b>2 phiên bản khác nhau</b> của Quỹ, lần lượt từng bản. Với mỗi bản, bạn làm một thử thách
-                7 ngày rồi trả lời 5 câu hỏi ngắn về bản đó.
+                1 tuần ({SIM_TOTAL_DAYS} nhiệm vụ) rồi trả lời 5 câu hỏi ngắn về bản đó.
               </p>
             ) : (
               <p className="intro-p">
@@ -49,8 +49,8 @@ export function SimIntro() {
               </p>
             )}
             <div className="intro-facts">
-              <div><span aria-hidden="true">⏱</span>{twoRuns ? 'Khoảng 20 phút' : 'Khoảng 10 phút'}</div>
-              <div><span aria-hidden="true">🎯</span>{twoRuns ? '2 bản × 7 nhiệm vụ' : '7 nhiệm vụ ngắn'}</div>
+              <div><span aria-hidden="true">⏱</span>{twoRuns ? 'Khoảng 10–15 phút' : 'Khoảng 5–7 phút'}</div>
+              <div><span aria-hidden="true">🎯</span>{twoRuns ? `2 bản × ${SIM_TOTAL_DAYS} nhiệm vụ` : `${SIM_TOTAL_DAYS} nhiệm vụ ngắn`}</div>
               <div><span aria-hidden="true">💬</span>{twoRuns ? '5 câu hỏi sau mỗi bản' : '5 câu hỏi cuối'}</div>
             </div>
             <p className="intro-small">
@@ -62,22 +62,19 @@ export function SimIntro() {
         {step === 1 && (
           <>
             <div className="intro-emoji" aria-hidden="true">📅</div>
-            <h1 className="intro-h1">{twoRuns ? 'Phiên bản 1: Thử thách 7 ngày' : 'Thử thách 7 ngày'}</h1>
+            <h1 className="intro-h1">{twoRuns ? 'Phiên bản 1: Thử thách 1 tuần' : 'Thử thách 1 tuần'}</h1>
             <p className="intro-p">
-              Bạn sẽ sống một tuần giả lập. Mỗi ngày có một tình huống chi tiêu, giống như ngoài đời.
+              Đầu tuần bạn vừa nhận lương <b>{vnd(SIM_START_WALLET)}</b> trong Ví MoMo — dùng cho cả 7 ngày, không có thêm thu nhập.
+              Bạn sẽ chia số tiền này vào 2 quỹ:
             </p>
             <div className="intro-cards">
               <div className="intro-card">
-                <span className="intro-card-ico" aria-hidden="true">💰</span>
-                <div><b>Lương tuần: {vnd(SIM_START_WALLET)}</b><br />Dùng cho cả 7 ngày, không có thêm thu nhập.</div>
-              </div>
-              <div className="intro-card">
                 <span className="intro-card-ico" aria-hidden="true">💳</span>
-                <div><b>Quỹ Chi tiêu &amp; Dự phòng</b><br />Cho ăn uống, mua sắm và các khoản hằng ngày.</div>
+                <div><b>Quỹ Chi tiêu &amp; Dự phòng</b><br />Cho ăn uống, mua sắm và các khoản phát sinh trong tuần.</div>
               </div>
               <div className="intro-card">
                 <span className="intro-card-ico" aria-hidden="true">{sc.goalEmoji}</span>
-                <div><b>Quỹ {sc.goalFundName}</b><br />Tiết kiệm cho mục tiêu {vnd(sc.goalAmount)}: {sc.briefGoal}.</div>
+                <div><b>Quỹ {sc.goalFundName}</b><br />Mục tiêu {vnd(sc.goalAmount)} · Góp đủ <b>{vnd(SIM_CYCLE_TARGET)}/tuần</b> để tăng chuỗi tiết kiệm từ <b>6 lên 7 tuần 🔥</b>.</div>
               </div>
             </div>
             <p className="intro-p intro-strong">
@@ -94,24 +91,25 @@ export function SimIntro() {
             <div className="intro-emoji" aria-hidden="true">🧭</div>
             <h1 className="intro-h1">Cách làm nhiệm vụ</h1>
             <div className="intro-demo" aria-hidden="true">
-              <span className="intro-demo-tag">NHIỆM VỤ 1/7</span>
-              <span className="intro-demo-title">Chia lương tuần vào 2 quỹ</span>
+              <span className="intro-demo-tag">NHIỆM VỤ 1/{SIM_TOTAL_DAYS}</span>
+              <span className="intro-demo-title">{sc.days[0]?.task || 'Mua đồ đi tiệc'}</span>
               <span className="intro-demo-cta">Bấm để xem ▾</span>
             </div>
             <ol className="intro-steps">
               <li>Nhiệm vụ của mỗi ngày nằm trong <b>thanh đen ở trên cùng</b> màn hình, như hình trên.</li>
-              <li>Đọc nhiệm vụ, rồi làm trong ứng dụng như bạn vẫn dùng điện thoại.</li>
+              <li>Đọc nhiệm vụ, rồi chọn và thanh toán như bạn vẫn dùng điện thoại.</li>
               <li>Làm xong, bạn tự động sang nhiệm vụ tiếp theo.</li>
               <li>Lỡ đóng nhiệm vụ? Bấm vào thanh đen trên cùng để mở lại.</li>
             </ol>
-            <label className="intro-lbl" htmlFor="intro-name">Tên gọi hoặc mã người thử</label>
+            <label className="intro-lbl" htmlFor="intro-name">Tên gọi hoặc mã người thử <span className="lba-red">*</span></label>
             <input
               id="intro-name"
               className="intro-input"
-              placeholder="VD: Minh hoặc P01"
+              placeholder="Bắt buộc — VD: Minh hoặc P01"
               value={name}
               onChange={(e) => setName(e.target.value)}
               autoComplete="off"
+              required
             />
             {recorded && (
               <p className="intro-small">
@@ -127,7 +125,13 @@ export function SimIntro() {
         {step < 2 ? (
           <button className="intro-btn" onClick={() => go(step + 1)}>Tiếp tục</button>
         ) : (
-          <button className="intro-btn" onClick={() => dispatch({ type: 'SIM_BEGIN', pid: name.trim() })}>Bắt đầu</button>
+          <button
+            className="intro-btn"
+            disabled={!cleanName}
+            onClick={() => cleanName && dispatch({ type: 'SIM_BEGIN', pid: cleanName })}
+          >
+            {cleanName ? 'Bắt đầu thử nghiệm' : 'Nhập tên hoặc mã để bắt đầu'}
+          </button>
         )}
       </div>
     </div>

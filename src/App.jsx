@@ -126,14 +126,14 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       </div>
       <div className="dim tiny mt8">
         {state.variant === 'A'
-          ? 'Có thanh ngân sách + cảnh báo <20%, Biên lai tên pháp lý, Chuỗi kỳ & Widget iOS.'
+          ? 'Có thanh ngân sách + cảnh báo chi ≥25% / <20%, Biên lai tên pháp lý, Chuỗi kỳ & Widget iOS.'
           : 'Bản đối chứng giống MoMo Quỹ hiện tại (chỉ hiển thị số dư).'}
       </div>
       </>
       )}
 
       <button className={`pbtn ${state.sim?.active ? 'pbtn-sim-on' : ''}`} onClick={onToggleSim}>
-        {state.sim?.active ? '🧪 Đang bật Tuần mô phỏng 7 ngày (Tắt)' : '🧪 Bật Tuần mô phỏng 7 ngày (?sim=1)'}
+        {state.sim?.active ? '🧪 Đang bật Tuần mô phỏng 6 nhiệm vụ (Tắt)' : '🧪 Bật Tuần mô phỏng 6 nhiệm vụ (?sim=1)'}
       </button>
 
       <button className="pbtn" onClick={onToggleFullscreen}>

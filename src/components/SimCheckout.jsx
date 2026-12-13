@@ -82,13 +82,22 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     }
   }
 
+  const alertReason = metrics?.isBigSpend ? 'big_spend_25pct' : 'low_balance_20pct'
+
   const handlePayClick = () => {
     if (!fund || !canPay) return
-    if (isA && metrics?.isLowAfter) {
+    if (isA && metrics?.shouldAlert) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
-        props: { quyId: fund.id, amount: pending.amount, remainPct: metrics.remainPct, day: pending.day },
+        props: {
+          quyId: fund.id,
+          amount: pending.amount,
+          remainPct: metrics.remainPct,
+          txPct: metrics.txPct,
+          alertReason,
+          day: pending.day,
+        },
       })
       setPhase('confirm_low')
       return
@@ -109,7 +118,14 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_cancelled',
-      props: { quyId: fund?.id, amount: pending.amount, remainPct: metrics?.remainPct || 0, day: pending.day },
+      props: {
+        quyId: fund?.id,
+        amount: pending.amount,
+        remainPct: metrics?.remainPct || 0,
+        txPct: metrics?.txPct || 0,
+        alertReason,
+        day: pending.day,
+      },
     })
     if (pending.kind === 'flash_sale') {
       dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'cancelled_at_alert' })
@@ -121,7 +137,14 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_proceeded',
-      props: { quyId: fund?.id, amount: pending.amount, remainPct: metrics?.remainPct || 0, day: pending.day },
+      props: {
+        quyId: fund?.id,
+        amount: pending.amount,
+        remainPct: metrics?.remainPct || 0,
+        txPct: metrics?.txPct || 0,
+        alertReason,
+        day: pending.day,
+      },
     })
     finishPayment(true)
   }
@@ -164,8 +187,13 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     )
   }
 
-  // Phase 3 (Variant A): <20% Low Balance Soft-Friction Alert
+  // Phase 3 (Variant A): >=25% Impulse / <20% Low Balance Soft-Friction Alert
   if (phase === 'confirm_low' && fund) {
+    const editLabel = pending.kind === 'flash_sale'
+      ? '← Bỏ qua Flash Sale, giữ tiền'
+      : canSwitchOption
+        ? '← Quay lại chọn món rẻ hơn'
+        : '← Quay lại kiểm tra'
     return (
       <div className="sim-modal-backdrop">
         <div className="sim-modal sim-modal-scroll">
@@ -174,6 +202,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
             refBalance={fund.refBalance}
             amount={pending.amount}
             proceedVerb="Vẫn thanh toán"
+            editLabel={editLabel}
             onEdit={handleCancelAlert}
             onProceed={handleProceedAlert}
           />
