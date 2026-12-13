@@ -109,17 +109,6 @@ export default function QuyDetail({ nav, params }) {
                     </>
                   )}
                 </div>
-                {state.variant === 'A' && (
-                  <button className={`auto-row ${q.autoPull ? (q.autoPull.active ? 'on' : 'paused') : ''}`} onClick={() => nav.go('autopull', { id: q.id })}>
-                    <span className="auto-ico" aria-hidden="true">{q.autoPull && !q.autoPull.active ? '⏸' : '🔁'}</span>
-                    <span className="grow">
-                      {!q.autoPull && <><b>Tự động góp</b> · không cần chia tiền mỗi lần nhận lương</>}
-                      {q.autoPull?.active && <><b>Tự động góp {describeAuto(q.autoPull).short}</b><span className="auto-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span></>}
-                      {q.autoPull && !q.autoPull.active && <><b>Tự động góp đang tạm dừng</b>{q.autoPull.doneAt && <span className="auto-next">Đã đủ mục tiêu</span>}</>}
-                    </span>
-                    <IChevron size={18} sw={2.2} />
-                  </button>
-                )}
               </div>
 
               {!q.goal && !state.dismissed['pin-' + q.id] && state.variant !== 'A' && (
@@ -250,6 +239,7 @@ export default function QuyDetail({ nav, params }) {
         initialMode={sheet?.mode || 'gop'}
         initialDest={sheet?.dest || 'wallet'}
         onClose={() => setSheet(null)}
+        onOpenAuto={() => { setSheet(null); nav.go('autopull', { id: q.id }) }}
       />
     </div>
   )
@@ -337,7 +327,7 @@ function HistoryTab({ q, nav }) {
 // In Variant A: Money Out shows the live 3-segment BudgetBar, an in-place <20% LowBalanceConfirm step,
 // and a Clean Legal-Name Merchant Receipt after `Chuyển trả`.
 // Also logs objective action completion time and pre-submit amount self-corrections.
-function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose, onUseBuffer }) {
+function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose, onUseBuffer, onOpenAuto }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
   const [mode, setMode] = useState(initialMode) // 'gop' | 'out'
@@ -608,6 +598,20 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
               </div>
             )}
           </div>
+
+          {isA && (
+            <button className={`auto-row in-sheet ${q.autoPull ? (q.autoPull.active ? 'on' : 'paused') : ''}`} onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_entry_tap', props: { quyId: q.id, from: mode } }); onOpenAuto?.() }}>
+              <span className="auto-ico" aria-hidden="true">{q.autoPull && !q.autoPull.active ? '⏸' : '🔁'}</span>
+              <span className="grow">
+                {!q.autoPull && (mode === 'gop'
+                  ? <><b>Tự động góp</b> · không cần góp tay mỗi lần nhận lương</>
+                  : <><b>Tự động góp</b> · quỹ tự được góp lại theo lịch bạn đặt</>)}
+                {q.autoPull?.active && <><b>Tự động góp {describeAuto(q.autoPull).short}</b><span className="auto-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span></>}
+                {q.autoPull && !q.autoPull.active && <><b>Tự động góp đang tạm dừng</b>{q.autoPull.doneAt && <span className="auto-next">Đã đủ mục tiêu</span>}</>}
+              </span>
+              <IChevron size={18} sw={2.2} />
+            </button>
+          )}
 
           <Btn
             className="w100 mt10"
