@@ -137,8 +137,10 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 **Version A presentation rules (05/12/2026, Liam):** keep version A calm, one idea per block.
 - No demo/test controls on the phone screen. Streak stage pills live in the "⋯" menu of "Theo dõi quỹ" (labelled
   "Chế độ trình diễn"); widget preview and "Chạy lần tự động góp" live in the demo panel / Tiện ích.
-- Don't repeat information: the balance shows once (balance card). The streak uses the compact `StreakInline` row;
-  the illustrated `StreakCard4x2` is only for the iOS widget preview.
+- Don't repeat information: the balance shows once (balance card). The streak sits at the top of the balance card
+  (`StreakHero`: big streak number + large mascot, this period's progress, on-track line, "Góp"); "Theo dõi quỹ" shows the
+  same widgets as B (goal gauge + "Ghim thêm"). A's balance figure uses Be Vietnam Pro (`--font-num`); B keeps the system font.
+  The illustrated `StreakCard4x2` is only for the iOS widget preview.
 - Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
 - New A utilities go into Tiện ích with a "MỚI" tag.
 

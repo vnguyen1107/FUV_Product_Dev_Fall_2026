@@ -3,7 +3,7 @@ import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
 import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
-import { StreakStagePills, StreakInline } from '../components/StreakWidget.jsx'
+import { StreakStagePills, StreakHero } from '../components/StreakWidget.jsx'
 import { PlanReadySheet } from '../components/AutoSheets.jsx'
 import { describe as describeAuto } from '../lib/autopull.js'
 import { shortK } from '../components/StreakAssets.js'
@@ -67,9 +67,21 @@ export default function QuyDetail({ nav, params }) {
             </div>
 
             <div className="detail-body">
-              <div className="card balance-card">
+              <div className={`card balance-card ${state.variant === 'A' && q.goal && q.streak ? 'has-streak' : ''}`}>
+                {state.variant === 'A' && q.goal && q.streak && (
+                  <StreakHero
+                    q={q}
+                    onOpenAuto={() => nav.go('autopull', { id: q.id })}
+                    onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
+                    onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
+                  />
+                )}
                 <div className="muted">Số dư quỹ</div>
-                <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
+                {state.variant === 'A' ? (
+                  <div className="balance bal-a"><MoneyBadge size={22} /> <span>{vnd(q.balance).slice(0, -1)}<span className="bal-d">đ</span></span></div>
+                ) : (
+                  <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
+                )}
                 <button
                   className={`green-chip ${state.variant === 'A' && q.goal ? 'saving-chip' : ''}`}
                   onClick={() => notYet(dispatch, 'Loại quỹ')}
@@ -129,16 +141,8 @@ export default function QuyDetail({ nav, params }) {
                       <button onClick={() => notYet(dispatch, 'Tuỳ chỉnh theo dõi')} aria-label="Thêm"><IDots size={22} /></button>
                     )}
                   </div>
-                  {state.variant === 'A' ? (
-                    <StreakInline
-                      q={q}
-                      onOpenGoal={() => nav.go('goal', { id: q.id })}
-                      onOpenAuto={() => nav.go('autopull', { id: q.id })}
-                      onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
-                      onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
-                    />
-                  ) : (
-                    <div className="track-row">
+                  {/* Same widgets as today's app in both versions; version A shows the streak at the top of the balance card. */}
+                  <div className="track-row">
                       <button className="card goal-widget" onClick={() => nav.go('goal', { id: q.id })}>
                         <div className="gw-head"><span className="gw-emoji">{q.goal.emoji}</span> <b>{q.goal.name}</b></div>
                         <Gauge pct={Math.min(100, Math.round((q.balance / q.goal.amount) * 100))} />
@@ -150,7 +154,6 @@ export default function QuyDetail({ nav, params }) {
                         <button onClick={() => setSheet({ kind: 'tienich' })}>Ghim thêm</button>
                       </div>
                     </div>
-                  )}
                 </>
               )}
 

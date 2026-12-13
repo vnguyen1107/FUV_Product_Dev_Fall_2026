@@ -15,7 +15,7 @@ const LINES = {
 }
 
 // Small mascot sitting on the streak row. Idle bob; tap → hop + speech bubble.
-export function MascotBuddy({ stage = 'start', quyId }) {
+export function MascotBuddy({ stage = 'start', quyId, big = false }) {
   const { state, dispatch } = useStore()
   const [say, setSay] = useState(null)
   const [hop, setHop] = useState(0)
@@ -40,7 +40,7 @@ export function MascotBuddy({ stage = 'start', quyId }) {
     dispatch({ type: 'LOG', name: 'mascot_tap', props: { stage } })
   }
   return (
-    <button className={`buddy pose-${stage}`} onClick={tap} aria-label="Trợ thủ MoMo">
+    <button className={`buddy pose-${stage} ${big ? 'buddy-lg' : ''}`} onClick={tap} aria-label="Trợ thủ MoMo">
       {say && <span className="buddy-say">{say}</span>}
       <img key={hop} className={`buddy-img ${hop ? 'hop' : ''}`} src={MASCOTS[POSE[stage]] || MASCOTS.poseWave} alt="" />
     </button>

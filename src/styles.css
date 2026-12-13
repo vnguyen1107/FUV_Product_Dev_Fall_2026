@@ -1303,3 +1303,24 @@ h1, h2, h3 { margin: 0; }
 .survey-text { width: 100%; margin-top: 18px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid #D4D4D8; font-size: 16.5px; line-height: 1.5; font-family: inherit; resize: vertical; outline: none; }
 .survey-text:focus { border-color: var(--pink); }
 @media (prefers-reduced-motion: reduce) { .intro, .intro-body { animation: none; } }
+
+/* Version A: streak at the top of the balance card (big number, big mascot), elegant balance figure (05→13/12/2026). */
+:root { --font-num: 'Be Vietnam Pro', var(--font); }
+.balance-card.has-streak { padding-top: 14px; }
+.shero { display: flex; align-items: flex-end; gap: 8px; text-align: left; padding: 0 2px 14px; margin-bottom: 14px; border-bottom: 1px solid #F0F0F3; }
+.shero-main { flex: 1; min-width: 0; }
+.shero-count { display: flex; align-items: center; gap: 6px; }
+.shero-mark { width: 26px; height: 26px; flex: none; }
+.shero-n { font-family: var(--font-num); font-size: 42px; font-weight: 700; line-height: 1; letter-spacing: -1px; color: #1d1d1f; }
+.stage-urgent .shero-n { color: #C2410C; }
+.stage-win .shero-n { color: #16A34A; }
+.stage-freeze .shero-n { color: #2563EB; }
+.shero-unit { font-size: 15px; font-weight: 600; color: #3a3a3c; line-height: 1.15; max-width: 92px; }
+.shero-start { font-size: 18px; font-weight: 700; }
+.shero .sinl-sub { margin-top: 6px; }
+.shero-cta { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.shero-cta:empty { display: none; }
+.buddy.buddy-lg { position: relative; right: auto; top: auto; flex: none; width: 104px; height: 128px; margin: -46px -4px -6px 0; }
+.buddy-lg .buddy-say { right: 6px; bottom: auto; top: -6px; }
+.balance.bal-a { font-family: var(--font-num); font-size: 31px; font-weight: 600; letter-spacing: -0.6px; margin: 4px 0 10px; }
+.bal-a .bal-d { font-size: .62em; font-weight: 500; margin-left: 2px; vertical-align: .45em; color: #6e6e73; }
