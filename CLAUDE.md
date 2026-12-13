@@ -154,8 +154,8 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 **Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),
 store actions AUTO_PULL_SAVE / AUTO_PULL_PAUSE / AUTO_PULL_DELETE / AUTO_PULL_RUN_NEXT. A schedule lives on the Quỹ as
 `q.autoPull`. Runs go through GOP, so they count towards the streak. Skips (with a notice) when the wallet is short;
-optional "Dừng khi đủ mục tiêu". Entry point: a "Tự động góp" row inside the Góp quỹ and Rút / Chuyển sheets
-(not on the balance card; event `auto_pull_entry_tap`). Demo: home schedule row → "Lịch tự động góp" sheet → "Chế độ trình diễn" (or the
+optional "Dừng khi đủ mục tiêu". Entry point: the `AutoPullCard` (white card, "Đang bật"/"Tạm dừng" pill) under the balance card's three buttons,
+also inside the Góp quỹ and Rút / Chuyển sheets (event `auto_pull_entry_tap`, `from`: balance/gop/out). Demo: home schedule row → "Lịch tự động góp" sheet → "Chế độ trình diễn" (or the
 demo panel) runs the next scheduled date; with "Nhắc trước 1 ngày" on, a heads-up sheet comes first.
 Events: `auto_pull_open`, `auto_pull_created/updated/paused/resumed/deleted/skipped`, `auto_pull_notice_shown`,
 `auto_pull_run`, `auto_overview_open`, `kickstart_contribute`, `raid_redirect_buffer`, `quick_start_used`, `mascot_tap`.

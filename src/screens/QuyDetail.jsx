@@ -109,6 +109,7 @@ export default function QuyDetail({ nav, params }) {
                     </>
                   )}
                 </div>
+                {state.variant === 'A' && <AutoPullCard q={q} from="balance" onOpen={() => nav.go('autopull', { id: q.id })} />}
               </div>
 
               {!q.goal && !state.dismissed['pin-' + q.id] && state.variant !== 'A' && (
@@ -327,6 +328,31 @@ function HistoryTab({ q, nav }) {
 // In Variant A: Money Out shows the live 3-segment BudgetBar, an in-place <20% LowBalanceConfirm step,
 // and a Clean Legal-Name Merchant Receipt after `Chuyển trả`.
 // Also logs objective action completion time and pre-submit amount self-corrections.
+// Version A: the Tự động góp card (under the balance card's buttons and in the Góp quỹ / Rút / Chuyển sheets).
+function AutoPullCard({ q, from, onOpen }) {
+  const { dispatch } = useStore()
+  const ap = q.autoPull
+  return (
+    <button className="card apr-card" onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_entry_tap', props: { quyId: q.id, from } }); onOpen?.() }}>
+      <span className="apr-ico" aria-hidden="true"><UAuto size={22} /></span>
+      <span className="apr-body">
+        <span className="apr-title">
+          Tự động góp
+          {ap?.active && <span className="apr-pill on">Đang bật</span>}
+          {ap && !ap.active && <span className="apr-pill paused">Tạm dừng</span>}
+        </span>
+        {!ap && <span className="apr-sub">{from === 'out' ? 'Tự góp bù lại theo lịch bạn đặt' : 'Góp theo lịch, không cần nhớ'}</span>}
+        {ap?.active && <>
+          <span className="apr-sub">{describeAuto(ap).short}</span>
+          <span className="apr-next">Lần tới {fmtDate(ap.nextRun)}</span>
+        </>}
+        {ap && !ap.active && <span className="apr-sub">{ap.doneAt ? 'Đã đủ mục tiêu' : 'Bật lại bất cứ lúc nào'}</span>}
+      </span>
+      <span className="chev-pink" aria-hidden="true"><IChevron size={18} sw={2.4} /></span>
+    </button>
+  )
+}
+
 function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onClose, onUseBuffer, onOpenAuto }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
@@ -600,27 +626,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
           </div>
 
           {isA && (
-            <button className="card apr-card" onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_entry_tap', props: { quyId: q.id, from: mode } }); onOpenAuto?.() }}>
-              <span className="apr-ico" aria-hidden="true"><UAuto size={22} /></span>
-              <span className="apr-body">
-                <span className="apr-title">
-                  Tự động góp
-                  {q.autoPull?.active && <span className="apr-pill on">Đang bật</span>}
-                  {q.autoPull && !q.autoPull.active && <span className="apr-pill paused">Tạm dừng</span>}
-                </span>
-                {!q.autoPull && (
-                  <span className="apr-sub">{mode === 'gop' ? 'Góp theo lịch, không cần nhớ' : 'Tự góp bù lại theo lịch bạn đặt'}</span>
-                )}
-                {q.autoPull?.active && <>
-                  <span className="apr-sub">{describeAuto(q.autoPull).short}</span>
-                  <span className="apr-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span>
-                </>}
-                {q.autoPull && !q.autoPull.active && (
-                  <span className="apr-sub">{q.autoPull.doneAt ? 'Đã đủ mục tiêu' : 'Bật lại bất cứ lúc nào'}</span>
-                )}
-              </span>
-              <span className="chev-pink" aria-hidden="true"><IChevron size={18} sw={2.4} /></span>
-            </button>
+            <AutoPullCard q={q} from={mode} onOpen={onOpenAuto} />
           )}
 
           <Btn
