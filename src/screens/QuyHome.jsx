@@ -119,10 +119,12 @@ export default function QuyHome({ nav }) {
                     {isSaving && st && !q.streakOff && (
                       <div className={`fc3-streak-sub ${stWin ? 'is-win' : ''}`}>
                         {stWin
-                          ? `🔥 Đủ ${shortK(st.cycleTarget)} tuần này · Chuỗi ${st.streakCount} tuần`
+                          ? `🔥 Đã góp đủ ${shortK(st.cycleTarget)} · Chuỗi ${st.streakCount}`
                           : st.stage === 'freeze'
-                            ? `🛡️ Chuỗi ${st.streakCount} tuần đang được bảo vệ`
-                            : `Tuần này: ${shortK(st.cyclePaid || 0)}/${shortK(st.cycleTarget)} → lên ${(st.baseStreak ?? st.streakCount) + 1} tuần`}
+                            ? `🛡️ Chuỗi ${st.streakCount} đang được bảo vệ`
+                            : (st.cyclePaid || 0) > 0
+                              ? `Đã góp ${shortK(st.cyclePaid)}/${shortK(st.cycleTarget)} · sắp lên chuỗi ${(st.baseStreak ?? st.streakCount) + 1}`
+                              : `Góp đủ ${shortK(st.cycleTarget)} để chuỗi lên ${(st.baseStreak ?? st.streakCount) + 1}`}
                       </div>
                     )}
                     {q.autoPull?.active && <div className="fc3-auto">🔁 Tự động góp đang bật</div>}
@@ -133,7 +135,7 @@ export default function QuyHome({ nav }) {
                       {st && !q.streakOff && (
                         <span className="fc3-streak">
                           <img className="sw-mark-xs" src={st.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
-                          {st.streakCount} tuần
+                          Chuỗi {st.streakCount}
                         </span>
                       )}
                     </div>
