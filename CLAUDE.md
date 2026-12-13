@@ -151,6 +151,14 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 - Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
 - New A utilities go into Tiện ích with a "MỚI" tag.
 
+**Low-budget pop-up (A only, 13/12/2026, Liam):** testers ignored the bars, so a payment or withdrawal that pushes a spending
+Quỹ under 20% of its budget (or takes ≥25% at once) opens `LowBalanceDialog` (BudgetGuard.jsx): a centred MoMo-style card with the
+mascot, "Khoan đã nè!", what's left after, "Để mình xem lại" (highlighted) and "Vẫn chuyển/rút/thanh toán X". Used by the Rút / Chuyển
+sheet and the 7-day test's QR checkout. Its tick box "Không hiện lại thông báo này" sets `state.lowWarnOff` until a new session
+(action `LOW_WARN_OFF`). Events: `low_balance_alert_shown/cancelled/proceeded`, `low_balance_dont_show_again`,
+`low_balance_alert_suppressed`; summary columns `alertDontShowAgain`, `alertSuppressedCount`. Liam asked for it to be adorable, so it
+uses the existing "curious" mascot pose (an agreed exception to "no new mascot appearances").
+
 **Tự động góp (A only):** `src/lib/autopull.js` (schedule maths, suggestion), `src/screens/AutoPull.jsx` (setup),
 store actions AUTO_PULL_SAVE / AUTO_PULL_PAUSE / AUTO_PULL_DELETE / AUTO_PULL_RUN_NEXT. A schedule lives on the Quỹ as
 `q.autoPull`. Runs go through GOP, so they count towards the streak. Skips (with a notice) when the wallet is short;

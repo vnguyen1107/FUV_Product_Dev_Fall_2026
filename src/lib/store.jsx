@@ -653,6 +653,8 @@ function reducer(s, a) {
 
     // Tiện ích → "Tắt chuỗi" / "Bật chuỗi" (version A, savings Quỹ). Off hides every streak element of that Quỹ and stops
     // counting; the streak is kept as it was and comes back unchanged when turned on again.
+    case 'LOW_WARN_OFF': { if (s.variant !== 'A') return s
+      return log({ ...s, lowWarnOff: true }, 'low_balance_dont_show_again', { quyId: a.id, choice: a.choice }) }
     case 'STREAK_TOGGLE': {
       if (s.variant !== 'A') return s
       const on = !!a.on

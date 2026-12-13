@@ -94,6 +94,8 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const alertCancelledCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_cancelled').length
   const alertProceededCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_proceeded').length
   const selfCorrectedCount = sessionEvents.filter((e) => e.name === 'amount_adjusted_before_submit').length
+  const alertDontShowAgain = sessionEvents.some((e) => e.name === 'low_balance_dont_show_again') ? 1 : 0
+  const alertSuppressedCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_suppressed').length
 
   let flashSaleOutcome = state.sim?.flashSaleOutcome || 'not_reached'
   if (flashSaleOutcome === 'not_reached' && (state.sim?.day || 0) >= 4) {
@@ -171,6 +173,8 @@ export function buildSessionSummary(state, overrideStatus = null) {
     alertCancelledCount,
     alertProceededCount,
     selfCorrectedCount,
+    alertDontShowAgain,
+    alertSuppressedCount,
     // Metric 4: High-Streak & Freeze
     streakStartCount,
     streakEndCount,

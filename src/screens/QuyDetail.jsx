@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, Sheet, BottomNav, Keypad, applyKey, Chip, Btn } from '../components/ui.jsx'
-import { BudgetBar, BudgetStatusBar, LowBalanceConfirm, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
+import { BudgetBar, BudgetStatusBar, LowBalanceDialog, calcBudgetMetrics } from '../components/BudgetGuard.jsx'
 import { LegalReceipt } from '../components/LegalReceipt.jsx'
 import { StreakStagePills, StreakHero } from '../components/StreakWidget.jsx'
 import { PlanReadySheet } from '../components/AutoSheets.jsx'
@@ -321,7 +321,7 @@ function HistoryTab({ q, nav }) {
 }
 
 // Unified Money In / Money Out sheet.
-// In Variant A: Money Out shows the live 3-segment BudgetBar, an in-place <20% LowBalanceConfirm step,
+// In Variant A: Money Out shows the live 3-segment BudgetBar, a <20% LowBalanceDialog pop-up,
 // and a Clean Legal-Name Merchant Receipt after `Chuyển trả`.
 // Also logs objective action completion time and pre-submit amount self-corrections.
 // Version A: the Tự động góp card (under the balance card's buttons and in the Góp quỹ / Rút / Chuyển sheets).
@@ -459,7 +459,10 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
       logActionComplete('gop')
       return onClose()
     }
-    if (isA && metrics.shouldAlert) {
+    if (isA && metrics.shouldAlert && state.lowWarnOff) {
+      dispatch({ type: 'LOG', name: 'low_balance_alert_suppressed', props: { quyId: q.id, amount: amt, dest, remainPct: metrics.remainPct, txPct: metrics.txPct } })
+    }
+    if (isA && metrics.shouldAlert && !state.lowWarnOff) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
@@ -478,7 +481,8 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     executeOut(false)
   }
 
-  const handleEditBack = () => {
+  const handleEditBack = (dontShow) => {
+    if (dontShow) dispatch({ type: 'LOW_WARN_OFF', id: q.id, choice: 'edit' })
     cancelledAtAlertRef.current = true
     dispatch({
       type: 'LOG',
@@ -495,7 +499,8 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     setStep('edit')
   }
 
-  const handleProceed = () => {
+  const handleProceed = (dontShow) => {
+    if (dontShow) dispatch({ type: 'LOW_WARN_OFF', id: q.id, choice: 'proceed' })
     cancelledAtAlertRef.current = false
     dispatch({
       type: 'LOG',
@@ -513,30 +518,20 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
 
   const sheetTitle = step === 'receipt'
     ? 'Biên lai giao dịch'
-    : step === 'confirm'
-      ? 'Cảnh báo chi tiêu'
-      : mode === 'gop'
+    : mode === 'gop'
         ? (isA ? 'Góp quỹ' : 'Góp/Rút quỹ')
         : 'Rút / Chuyển tiền'
 
   const proceedVerb = dest === 'transfer' ? 'Vẫn chuyển' : 'Vẫn rút'
 
   return (
+    <>
     <Sheet open={open} onClose={handleClose} title={sheetTitle} className="sheet-gray">
       {step === 'receipt' ? (
         <LegalReceipt
           receipt={receipt}
           onDone={onClose}
           onTogglePrivacy={(hidden) => dispatch({ type: 'LOG', name: 'receipt_privacy_toggle', props: { hidden } })}
-        />
-      ) : step === 'confirm' ? (
-        <LowBalanceConfirm
-          balance={q.balance}
-          refBalance={q.refBalance}
-          amount={amt}
-          proceedVerb={proceedVerb}
-          onEdit={handleEditBack}
-          onProceed={handleProceed}
         />
       ) : (
         <>
@@ -636,6 +631,19 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
         </>
       )}
     </Sheet>
+    {open && step === 'confirm' && (
+      <LowBalanceDialog
+        fundName={q.name}
+        balance={q.balance}
+        refBalance={q.refBalance}
+        amount={amt}
+        actionNoun={dest === 'transfer' ? 'Lần chuyển này' : 'Lần rút này'}
+        proceedVerb={proceedVerb}
+        onEdit={handleEditBack}
+        onProceed={handleProceed}
+      />
+    )}
+    </>
   )
 }
 // Version B (MoMo gốc): the Góp/Rút sheet exactly as in the 2 Dec shell (Góp quỹ / Rút quỹ to the wallet only).

@@ -48,7 +48,7 @@ const CSV_COLUMNS = [
   'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount',
   'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary',
   'downgradeCount', 'downgradeAfterAlertCount', 'checkoutBackoutCount',
-  'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount',
+  'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount',
   'streakStartCount', 'streakEndCount', 'streakQuickContributeCount', 'streakFreezeUsed', 'widgetOpened', 'widgetPinned',
   'actionCount', 'avgActionMs', 'medianActionMs', 'receiptViewedCount', 'eventCount',
   'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment', 'surveySubmittedAt',

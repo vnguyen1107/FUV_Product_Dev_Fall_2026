@@ -3,7 +3,7 @@ import { useStore } from '../lib/store.jsx'
 import { USER } from '../lib/config.js'
 import { vnd } from '../lib/format.js'
 import { Btn } from './ui.jsx'
-import { BudgetBar, LowBalanceConfirm, calcBudgetMetrics } from './BudgetGuard.jsx'
+import { BudgetBar, LowBalanceDialog, calcBudgetMetrics } from './BudgetGuard.jsx'
 import { LegalReceipt } from './LegalReceipt.jsx'
 
 // Simulated MoMo QR Checkout Sheet for the 7-day game.
@@ -86,7 +86,10 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
 
   const handlePayClick = () => {
     if (!fund || !canPay) return
-    if (isA && metrics?.shouldAlert) {
+    if (isA && metrics?.shouldAlert && state.lowWarnOff) {
+      dispatch({ type: 'LOG', name: 'low_balance_alert_suppressed', props: { quyId: fund.id, amount: pending.amount, remainPct: metrics.remainPct, txPct: metrics.txPct, alertReason, day: pending.day } })
+    }
+    if (isA && metrics?.shouldAlert && !state.lowWarnOff) {
       dispatch({
         type: 'LOG',
         name: 'low_balance_alert_shown',
@@ -114,7 +117,8 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     onBackToOptions({ afterAlert: false })
   }
 
-  const handleCancelAlert = () => {
+  const handleCancelAlert = (dontShow) => {
+    if (dontShow) dispatch({ type: 'LOW_WARN_OFF', id: fund?.id, choice: 'edit' })
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_cancelled',
@@ -133,7 +137,8 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
     onBackToOptions({ afterAlert: true })
   }
 
-  const handleProceedAlert = () => {
+  const handleProceedAlert = (dontShow) => {
+    if (dontShow) dispatch({ type: 'LOW_WARN_OFF', id: fund?.id, choice: 'proceed' })
     dispatch({
       type: 'LOG',
       name: 'low_balance_alert_proceeded',
@@ -195,19 +200,17 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
         ? '← Quay lại chọn món rẻ hơn'
         : '← Quay lại kiểm tra'
     return (
-      <div className="sim-modal-backdrop">
-        <div className="sim-modal sim-modal-scroll">
-          <LowBalanceConfirm
-            balance={fund.balance}
-            refBalance={fund.refBalance}
-            amount={pending.amount}
-            proceedVerb="Vẫn thanh toán"
-            editLabel={editLabel}
-            onEdit={handleCancelAlert}
-            onProceed={handleProceedAlert}
-          />
-        </div>
-      </div>
+      <LowBalanceDialog
+        fundName={fund.name}
+        balance={fund.balance}
+        refBalance={fund.refBalance}
+        amount={pending.amount}
+        actionNoun="Khoản thanh toán này"
+        proceedVerb="Vẫn thanh toán"
+        editLabel={editLabel}
+        onEdit={handleCancelAlert}
+        onProceed={handleProceedAlert}
+      />
     )
   }
 

@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { vnd } from '../lib/format.js'
 import { Btn } from './ui.jsx'
+import { MASCOTS } from './StreakAssets.js'
 
 export const LOW_THRESHOLD_PCT = 20
 export const IMPULSE_THRESHOLD_PCT = 25
@@ -133,56 +134,67 @@ export function BudgetBar({ balance, refBalance, amount }) {
   )
 }
 
-// Calm impulse & low-balance pause confirmation (Variant A only):
-// Fires when a single transaction takes >= 25% of budget OR pushes remaining balance < 20%.
-export function LowBalanceConfirm({
+// Version A: the low-budget pop-up (13/12/2026). Shows when a payment/withdrawal pushes a spending fund under 20%
+// of its budget (or takes ≥25% at once). "Để mình xem lại" is the easy, highlighted choice; continuing stays one tap away.
+// The tick box "Không hiện lại thông báo này" turns these pop-ups off for the rest of the session (store: lowWarnOff).
+export function LowBalanceDialog({
+  fundName,
   balance,
   refBalance,
   amount,
+  actionNoun = 'Lần chuyển này',
   proceedVerb = 'Vẫn chuyển',
-  editLabel = '← Quay lại chọn mức thấp hơn',
+  editLabel = 'Để mình xem lại',
   onEdit,
   onProceed,
 }) {
+  const [dontShow, setDontShow] = useState(false)
   const m = calcBudgetMetrics(balance, refBalance, amount)
   const remWidth = m.ref > 0 ? (m.after / m.ref) * 100 : 0
   const txWidth = m.ref > 0 ? (m.clampedAmt / m.ref) * 100 : 0
   const isImpulseOnly = m.isBigSpend && !m.isLowAfter
+  const cleanEdit = editLabel.replace(/^←\s*/, '')
 
   return (
-    <div className="lba-box">
-      <div className="lba-hero">
-        <span className="lba-ico" aria-hidden="true">!</span>
-        <div className="lba-title">
-          {isImpulseOnly
-            ? `Khoản chi lớn: chiếm ${m.txPct}% ngân sách`
-            : `Quỹ chỉ còn ${vnd(m.after)} (${m.remainPct}%)`}
+    <div className="lbd-backdrop">
+      <div className="lbd" role="alertdialog" aria-modal="true" aria-labelledby="lbd-title" aria-describedby="lbd-msg">
+        <div className="lbd-top" aria-hidden="true">
+          <span className="lbd-spark s1">✦</span><span className="lbd-spark s2">✦</span><span className="lbd-spark s3">♥</span>
+          <img className="lbd-mascot" src={MASCOTS.curious} alt="" />
         </div>
-        <div className="lba-conseq">
+        <h3 id="lbd-title" className="lbd-title">Khoan đã nè!</h3>
+        <p id="lbd-msg" className="lbd-msg">
           {isImpulseOnly
-            ? `Chi ${vnd(amount)} sẽ chỉ còn ${vnd(m.after)} (${m.remainPct}%) cho cả tuần — dễ thiếu tiền nếu có việc bất ngờ.`
-            : `Khoản chi này chiếm ${m.txPct}% ngân sách và đẩy quỹ xuống dưới mức an toàn ${LOW_THRESHOLD_PCT}% — dễ phải rút quỹ tiết kiệm nếu có sự cố.`}
-        </div>
-      </div>
+            ? <>{actionNoun} chiếm tới <b>{m.txPct}%</b> ngân sách của quỹ <b>{fundName}</b>.</>
+            : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
+          {' '}Giữ lại một chút cho những ngày tới nha 💗
+        </p>
 
-      <div className="lba-bar-card">
-        <div className="bg-meta">
-          <span className="bg-left lba-red">Còn {vnd(m.after)} ({m.remainPct}%)</span>
-          <span className="bg-right lba-red">−{m.txPct}%</span>
-        </div>
-        <div className="bg-track-wrap">
-          <div className="bg-track bg-track-lg">
-            {remWidth > 0 && <div className="bg-rem low" style={{ width: `${remWidth}%` }} />}
-            {txWidth > 0 && <div className={`bg-tx low ${remWidth > 0 ? 'has-sep' : ''}`} style={{ width: `${txWidth}%` }} />}
-            <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+        <div className="lbd-left">
+          <div className="lbd-left-row">
+            <span>Còn lại sau đó</span>
+            <b>{vnd(m.after)} · {m.remainPct}%</b>
           </div>
-          <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>20%</span>
+          <div className="bg-track-wrap">
+            <div className="bg-track">
+              {remWidth > 0 && <div className="bg-rem low" style={{ width: `${remWidth}%` }} />}
+              {txWidth > 0 && <div className={`bg-tx low ${remWidth > 0 ? 'has-sep' : ''}`} style={{ width: `${txWidth}%` }} />}
+              <div className="bg-tick" style={{ left: `${LOW_THRESHOLD_PCT}%` }} />
+            </div>
+            <span className="bg-tick-lbl" style={{ left: `${LOW_THRESHOLD_PCT}%` }}>{LOW_THRESHOLD_PCT}%</span>
+          </div>
         </div>
-      </div>
 
-      <div className="lba-actions">
-        <Btn className="w100" onClick={onEdit}>{editLabel}</Btn>
-        <button type="button" className="lba-proceed-subtle" onClick={onProceed}>
+        <label className="lbd-check">
+          <input type="checkbox" checked={dontShow} onChange={(e) => setDontShow(e.target.checked)} />
+          <span className="lbd-box" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+          Không hiện lại thông báo này
+        </label>
+
+        <Btn className="w100" onClick={() => onEdit(dontShow)}>{cleanEdit}</Btn>
+        <button type="button" className="lbd-go" onClick={() => onProceed(dontShow)}>
           {proceedVerb} {vnd(amount)}
         </button>
       </div>

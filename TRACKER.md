@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Version A: new low-budget pop-up (`LowBalanceDialog`) replaces the in-sheet warning in Rút / Chuyển and the sim QR checkout: mascot, "Khoan đã nè!", amount left, "Để mình xem lại" / "Vẫn chuyển X", tick box "Không hiện lại thông báo này" (`state.lowWarnOff`). New events `low_balance_dont_show_again`, `low_balance_alert_suppressed`; new columns `alertDontShowAgain`, `alertSuppressedCount` (summary, Convex, local CSV). Note for data: alerts before today used the old in-sheet design.
 - 13/12/2026 · Liam + Claude: Version A home card streak text now says chuỗi ("Góp đủ 500k để chuỗi lên 5", "Đã góp 250k/500k · sắp lên chuỗi 5", "🔥 Đã góp đủ 500k · Chuỗi 5", "🛡️ Chuỗi 4 đang được bảo vệ"); badge "Chuỗi 4" instead of "4 tuần".
 - 13/12/2026 · Liam + Claude: Version A budget bars (home card, balance card, Rút / Chuyển + checkout live bar, low-balance confirm) restyled in MoMo colours: blush track, pink gradient fill, rose-red when <20%, light pink stripes for the amount being spent, white notch + quiet label at 20%.
 - 13/12/2026 · Liam + Claude: Desktop frame fix: the page no longer scrolls (≥821px wide); the phone is centred with equal margins and the demo panel scrolls on its own, so the top of the phone can't be cut off.
