@@ -124,9 +124,6 @@ h1, h2, h3 { margin: 0; }
 .fc-amt { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .fc-bal { font-size: 19px; font-weight: 800; color: #18181B; letter-spacing: -.2px; text-shadow: 0 1px 2px rgba(255,255,255,.7); }
 .fc-goal-of { font-size: 13.5px; font-weight: 600; color: #3F3F46; }
-.mini-ring { position: relative; width: 54px; height: 54px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.72); }
-.mini-ring-face { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); font-size: 18px; line-height: 1; }
-.mini-ring-pct { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 800; color: #1F7BF2; line-height: 1; }
 /* Passive remaining-budget bar (Variant A Home & Detail) */
 .bstat { margin: 14px 2px 0; text-align: left; }
 .bstat-meta { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: #18181B; margin-bottom: 6px; }
@@ -960,7 +957,7 @@ h1, h2, h3 { margin: 0; }
 .fc3-bal { font-weight: 800; font-size: 19px; color: #1d1d1f; }
 .fc3-of { font-size: 13px; color: #6e6e73; font-weight: 600; }
 .fc3-auto { font-size: 12px; color: #0E7A3E; font-weight: 600; }
-.fc3-right { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.fc3-right { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .fc3-streak { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #C2410C; background: rgba(255,255,255,.85); padding: 1px 7px; border-radius: 10px; }
 .auto-summary { display: flex; align-items: center; gap: 8px; margin: -2px 0 14px; padding: 10px 12px; border-radius: 12px; background: #ECFDF3; border: 1px solid #B7EBCB; font-size: 13.5px; color: #14532D; }
 .auto-run { flex: none; font-size: 12.5px; font-weight: 700; color: #0E7A3E; background: #fff; border: 1px solid #B7EBCB; border-radius: 9px; padding: 5px 9px; }
@@ -1483,3 +1480,13 @@ h1, h2, h3 { margin: 0; }
 .ap-radio { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.6px solid #C9C9CF; background: #fff; position: relative; }
 .ap-src-opt.on .ap-radio { border-color: var(--pink); }
 .ap-src-opt.on .ap-radio::after { content: ''; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--pink); }
+
+/* Version A home card goal ring: MoMo-pink donut, the fund's own emoji, % in a pill (13/12/2026) */
+.mini-ring { position: relative; width: 58px; height: 58px; flex: none; display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: #fff; box-shadow: 0 3px 10px rgba(165, 0, 100, .14); }
+.mini-ring svg { display: block; }
+.mini-ring-face { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); font-size: 21px; line-height: 1; }
+.mini-ring-pct { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 1px 7px; border-radius: 999px;
+  background: #fff; color: var(--pink-text); font-size: 11px; font-weight: 800; line-height: 1.35; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(165, 0, 100, .18); font-variant-numeric: tabular-nums; }
+.mini-ring.is-done .mini-ring-pct { background: var(--pink); color: #fff; }

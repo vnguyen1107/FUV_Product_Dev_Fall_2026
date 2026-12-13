@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useId, useState } from 'react'
 import { useStore, notYet } from '../lib/store.jsx'
 import { Header, BottomNav } from '../components/ui.jsx'
 import { IStar, IClose, IManage, IPlusCircle, IScan, IFunds, ICommunity, IChevron } from '../components/icons.jsx'
@@ -131,7 +131,7 @@ export default function QuyHome({ nav }) {
                   </div>
                   {isSaving && (
                     <div className="fc3-right">
-                      <MiniGoalRing pct={goalPct} />
+                      <MiniGoalRing pct={goalPct} emoji={q.goal.emoji} />
                       {st && !q.streakOff && (
                         <span className="fc3-streak">
                           <img className="sw-mark-xs" src={st.stage === 'freeze' ? MARKS.freeze : MARKS.flame} alt="" />
@@ -213,17 +213,29 @@ export default function QuyHome({ nav }) {
 }
 
 // Compact circular goal ring with happy emoji for savings funds on Home (Variant A).
-function MiniGoalRing({ pct }) {
-  const r = 20, c = 2 * Math.PI * r, arc = c * 0.75
-  const face = pct >= 100 ? '🤩' : pct >= 50 ? '😄' : pct > 0 ? '🙂' : '😏'
+// Version A home card: goal progress as a MoMo-pink donut with the fund's own goal emoji in the middle
+// and the percentage in a small pill (13/12/2026).
+function MiniGoalRing({ pct, emoji }) {
+  const gid = useId()
+  const r = 22, c = 2 * Math.PI * r
+  const done = pct >= 100
   return (
-    <div className="mini-ring" aria-label={`Đạt ${pct}% mục tiêu`}>
-      <svg viewBox="0 0 52 52" width="52" height="52">
-        <circle cx="26" cy="26" r={r} fill="none" stroke="#E2E8F0" strokeWidth="5" strokeDasharray={`${arc} ${c}`} transform="rotate(135 26 26)" strokeLinecap="round" />
-        {pct > 0 && <circle cx="26" cy="26" r={r} fill="none" stroke="#1F7BF2" strokeWidth="5" strokeDasharray={`${(arc * pct) / 100} ${c}`} transform="rotate(135 26 26)" strokeLinecap="round" />}
+    <div className={`mini-ring ${done ? 'is-done' : ''}`} aria-label={`Đạt ${pct}% mục tiêu`}>
+      <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+        <defs>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#FF8AC4" />
+            <stop offset="1" stopColor="#E0157F" />
+          </linearGradient>
+        </defs>
+        <circle cx="28" cy="28" r={r} fill="none" stroke="#FBE3EF" strokeWidth="5.5" />
+        {pct > 0 && (
+          <circle cx="28" cy="28" r={r} fill="none" stroke={`url(#${gid})`} strokeWidth="5.5" strokeLinecap="round"
+            strokeDasharray={`${(c * Math.min(100, pct)) / 100} ${c}`} transform="rotate(-90 28 28)" />
+        )}
       </svg>
-      <span className="mini-ring-face">{face}</span>
-      <span className="mini-ring-pct">{pct}%</span>
+      <span className="mini-ring-face" aria-hidden="true">{emoji || '🎯'}</span>
+      <span className="mini-ring-pct">{done ? 'Đủ ✓' : `${pct}%`}</span>
     </div>
   )
 }
