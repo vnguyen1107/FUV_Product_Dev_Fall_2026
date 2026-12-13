@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Version A: balance figure back to the original system font and size (same markup as B); Plus Jakarta stays only on the streak.
 - 13/12/2026 · Liam + Claude: Version A: the Tự động góp card (new white-card style) now also sits under the balance card's three buttons; shared `AutoPullCard` component, still in the Góp quỹ / Rút / Chuyển sheets.
 - 13/12/2026 · Liam + Claude: Version A: restyled the Tự động góp entry in the Góp quỹ / Rút / Chuyển sheets as a white card (pink line icon, "Đang bật"/"Tạm dừng" pill, grey details, pink chevron) to match the amount card.
 - 13/12/2026 · Liam + Claude: Version A streak card: "Bảo vệ chuỗi" button disappears once this period is paid in full (and on chuỗi tăng). Paid-but-not-yet-increased state (Tết seed) now reads "Đã góp đủ … · chuỗi N an toàn" + "✓ Đã góp đủ" instead of "còn 0đ".

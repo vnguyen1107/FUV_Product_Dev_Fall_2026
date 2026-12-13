@@ -79,11 +79,7 @@ export default function QuyDetail({ nav, params }) {
                   />
                 )}
                 <div className="muted">Số dư quỹ</div>
-                {state.variant === 'A' ? (
-                  <div className="balance bal-a"><MoneyBadge size={22} /> <span>{vnd(q.balance).slice(0, -1)}<span className="bal-d">đ</span></span></div>
-                ) : (
-                  <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
-                )}
+                <div className="balance"><MoneyBadge size={22} /> {vnd(q.balance)}</div>
                 <button
                   className={`green-chip ${state.variant === 'A' && q.goal ? 'saving-chip' : ''}`}
                   onClick={() => notYet(dispatch, 'Loại quỹ')}

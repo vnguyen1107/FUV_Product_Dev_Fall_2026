@@ -139,7 +139,7 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
   "Chế độ trình diễn"); widget preview and "Chạy lần tự động góp" live in the demo panel / Tiện ích.
 - Don't repeat information: the balance shows once (balance card). The streak sits at the top of the balance card
   (`StreakHero`: big streak number + large mascot, this period's progress, on-track line, "Góp"); "Theo dõi quỹ" shows the
-  same widgets as B (goal gauge + "Ghim thêm"). A's balance figure and streak number use Plus Jakarta Sans (`--font-num`); B keeps the system font.
+  same widgets as B (goal gauge + "Ghim thêm"). The streak number uses Plus Jakarta Sans (`--font-num`); the balance figure uses the same system font as B (13/12/2026).
   Streak wording says **"chuỗi"**, never "kỳ" ("Chuỗi 4", "Góp đủ 500k để chuỗi lên 5", "giữ chuỗi"); the number always follows "Chuỗi".
   The Freeze is called **"Bảo vệ chuỗi"** in all UI text (code keeps `freeze` names). The streak card offers the
   "🛡️ Bảo vệ chuỗi · còn N" button until this period is paid in full; once it is (or the streak went up), the button disappears.
