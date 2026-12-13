@@ -140,8 +140,7 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 - Don't repeat information: the balance shows once (balance card). The streak sits at the top of the balance card
   (`StreakHero`: big streak number + large mascot, this period's progress, on-track line, "Góp"); "Theo dõi quỹ" shows the
   same widgets as B (goal gauge + "Ghim thêm"). A's balance figure and streak number use Plus Jakarta Sans (`--font-num`); B keeps the system font.
-  Streak wording says **"chuỗi"**, never "kỳ" ("4 chuỗi góp liên tiếp", "Góp đủ 500k để chuỗi lên 5", "giữ chuỗi"). The big mascot
-  "acts" by switching between existing poses with a squash-and-settle (`ACT` in `Mascot.jsx`); still with Reduce motion.
+  Streak wording says **"chuỗi"**, never "kỳ" ("4 chuỗi góp liên tiếp", "Góp đủ 500k để chuỗi lên 5", "giữ chuỗi").
   The illustrated `StreakCard4x2` is only for the iOS widget preview.
 - Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
 - New A utilities go into Tiện ích with a "MỚI" tag.
