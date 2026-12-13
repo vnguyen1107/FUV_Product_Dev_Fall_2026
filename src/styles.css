@@ -1305,7 +1305,7 @@ h1, h2, h3 { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .intro, .intro-body { animation: none; } }
 
 /* Version A: streak at the top of the balance card (big number, big mascot), elegant balance figure (05→13/12/2026). */
-:root { --font-num: 'Be Vietnam Pro', var(--font); }
+:root { --font-num: 'Plus Jakarta Sans', var(--font); }
 .balance-card.has-streak { padding-top: 14px; }
 .shero { display: flex; align-items: flex-end; gap: 8px; text-align: left; padding: 0 2px 14px; margin-bottom: 14px; border-bottom: 1px solid #F0F0F3; }
 .shero-main { flex: 1; min-width: 0; }
@@ -1320,7 +1320,17 @@ h1, h2, h3 { margin: 0; }
 .shero .sinl-sub { margin-top: 6px; }
 .shero-cta { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
 .shero-cta:empty { display: none; }
-.buddy.buddy-lg { position: relative; right: auto; top: auto; flex: none; width: 104px; height: 128px; margin: -46px -4px -6px 0; }
-.buddy-lg .buddy-say { right: 6px; bottom: auto; top: -6px; }
+.buddy.buddy-lg { position: relative; right: auto; top: auto; flex: none; width: 88px; height: 109px; margin: -38px -2px -4px 0; }
+.buddy-lg .buddy-say { right: -4px; bottom: auto; top: -30px; z-index: 3; max-width: 150px; white-space: normal; text-align: center; line-height: 1.25; }
 .balance.bal-a { font-family: var(--font-num); font-size: 31px; font-weight: 600; letter-spacing: -0.6px; margin: 4px 0 10px; }
 .bal-a .bal-d { font-size: .62em; font-weight: 500; margin-left: 2px; vertical-align: .45em; color: #6e6e73; }
+/* Big mascot: pose acting (Mascot.jsx). Poses are stacked; the shown one fades in with a squash-and-settle, the body breathes softly. */
+.buddy-body { position: absolute; inset: 0; display: block; transform-origin: 50% 100%; animation: buddy-breathe-soft 3.2s ease-in-out infinite; }
+.buddy-body.hop { animation: buddy-hop .6s cubic-bezier(.3,1.6,.5,1) 1, buddy-breathe-soft 3.2s ease-in-out .6s infinite; }
+.buddy-pose { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; opacity: 0; transition: opacity .12s linear;
+  filter: drop-shadow(0 3px 4px rgba(0,0,0,.15)); transform-origin: 50% 100%; }
+.buddy-pose.on { opacity: 1; animation: buddy-settle .34s cubic-bezier(.3,1.5,.5,1) 1; }
+.buddy-lg.pose-urgent .buddy-body { animation-duration: 1.4s; }
+@keyframes buddy-settle { 0% { transform: scale(1.06, .92) } 55% { transform: scale(.97, 1.04) } 100% { transform: scale(1) } }
+@keyframes buddy-breathe-soft { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(1.015) } }
+@media (prefers-reduced-motion: reduce) { .buddy-body, .buddy-body.hop, .buddy-pose.on { animation: none !important; } }

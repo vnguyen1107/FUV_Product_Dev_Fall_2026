@@ -7,25 +7,59 @@ import { MASCOTS } from './StreakAssets.js'
 
 const POSE = { start: 'poseWave', mid: 'joy', urgent: 'run', win: 'jump', freeze: 'curious' }
 const LINES = {
-  start: ['Kỳ mới rồi, góp thôi!', 'Mình đợi bạn nè 👋', 'Giữ nhịp cùng mình nhé!'],
-  mid: ['Được nửa đường rồi!', 'Sắp tròn kỳ rồi đó!', 'Cố thêm chút nữa nha!'],
+  start: ['Góp thôi, nối dài chuỗi nào!', 'Mình đợi bạn nè 👋', 'Giữ nhịp cùng mình nhé!'],
+  mid: ['Được nửa đường rồi!', 'Sắp lên chuỗi mới rồi đó!', 'Cố thêm chút nữa nha!'],
   urgent: ['Còn 6 tiếng nữa thôi.', 'Góp nốt hay Freeze đều ổn nha.', 'Thiếu một chút, mình nhắc bạn nè.'],
   win: ['Tuyệt vời! 🎉', 'Chuỗi lại dài thêm!', 'Bạn giỏi quá!'],
-  freeze: ['Không sao, mình giữ chuỗi cho bạn.', 'Nghỉ một kỳ cũng được nè.', 'Kỳ sau mình góp tiếp nha!'],
+  freeze: ['Không sao, mình giữ chuỗi cho bạn.', 'Nghỉ một lần cũng được nè.', 'Lần sau mình góp tiếp nha!'],
 }
 
 // Small mascot sitting on the streak row. Idle bob; tap → hop + speech bubble.
+// Pose acting (big mascot at the top of the balance card): the mascot holds its stage pose, then now and then acts out a
+// short gesture by switching between the existing poses, each with a small squash-and-settle. A tap plays a happy gesture.
+// Only existing mascot images are used. With "Reduce motion" on, it keeps the stage pose and never switches.
+const ACT = {
+  start: { base: 'poseWave', gesture: ['joy', 'poseWave', 'joy'] },
+  mid: { base: 'joy', gesture: ['cheer', 'joy', 'cheer'] },
+  urgent: { base: 'run', gesture: ['jump', 'run', 'jump'] },
+  win: { base: 'jump', gesture: ['wave', 'cheer', 'wave'] },
+  freeze: { base: 'curious', gesture: ['poseWave', 'curious'] },
+}
+const TAP_GESTURE = ['jump', 'wave', 'cheer']
+const HOLD_MS = 3400 // calm pause between gestures
+const FRAME_MS = 520 // one pose within a gesture
+const reduceMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false } }
+
 export function MascotBuddy({ stage = 'start', quyId, big = false }) {
   const { state, dispatch } = useStore()
   const [say, setSay] = useState(null)
   const [hop, setHop] = useState(0)
+  const act = ACT[stage] || ACT.start
+  const [pose, setPose] = useState(act.base)
+  const [beat, setBeat] = useState(0) // restarts the squash-and-settle on every pose change
   const timer = useRef(null)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  // progress nudges from the store ("Được 50% mục tiêu rồi!", "Tròn kỳ 6!") are said in the bubble, not a pop-up
+  const acting = useRef([])
+  const show = (p) => { setPose(p); setBeat((b) => b + 1) }
+  const stopActing = () => { acting.current.forEach(clearTimeout); acting.current = [] }
+  // play a gesture, return to the stage pose, then wait and repeat
+  const play = (frames, loop = true) => {
+    stopActing()
+    if (!big || reduceMotion()) { setPose(act.base); return }
+    frames.forEach((p, i) => acting.current.push(setTimeout(() => show(p), i * FRAME_MS)))
+    acting.current.push(setTimeout(() => show(act.base), frames.length * FRAME_MS))
+    if (loop) acting.current.push(setTimeout(() => play(act.gesture), frames.length * FRAME_MS + HOLD_MS))
+  }
+  useEffect(() => {
+    setPose(act.base)
+    if (big && !reduceMotion()) acting.current.push(setTimeout(() => play(act.gesture), 1400))
+    return stopActing
+  }, [stage, big]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { clearTimeout(timer.current); stopActing() }, [])
+  // progress nudges from the store ("Được 50% mục tiêu rồi!", "Chuỗi lên 6 🔥") are said in the bubble, not a pop-up
   const nudge = state.nudge?.quyId === quyId ? state.nudge.text : null
   useEffect(() => {
     if (!nudge) return
-    setSay(nudge); setHop((h) => h + 1)
+    setSay(nudge); setHop((h) => h + 1); play(TAP_GESTURE)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setSay(null), 2600)
     dispatch({ type: 'NUDGE_DONE' })
@@ -34,15 +68,28 @@ export function MascotBuddy({ stage = 'start', quyId, big = false }) {
     e.stopPropagation()
     const lines = LINES[stage] || LINES.start
     setSay(lines[Math.floor(Math.random() * lines.length)])
-    setHop((h) => h + 1)
+    setHop((h) => h + 1); play(TAP_GESTURE)
     clearTimeout(timer.current)
     timer.current = setTimeout(() => setSay(null), 2200)
     dispatch({ type: 'LOG', name: 'mascot_tap', props: { stage } })
   }
+  if (!big) {
+    return (
+      <button className={`buddy pose-${stage}`} onClick={tap} aria-label="Trợ thủ MoMo">
+        {say && <span className="buddy-say">{say}</span>}
+        <img key={hop} className={`buddy-img ${hop ? 'hop' : ''}`} src={MASCOTS[POSE[stage]] || MASCOTS.poseWave} alt="" />
+      </button>
+    )
+  }
+  const poses = [...new Set([act.base, ...act.gesture, ...TAP_GESTURE])]
   return (
-    <button className={`buddy pose-${stage} ${big ? 'buddy-lg' : ''}`} onClick={tap} aria-label="Trợ thủ MoMo">
+    <button className={`buddy buddy-lg pose-${stage}`} onClick={tap} aria-label="Trợ thủ MoMo">
       {say && <span className="buddy-say">{say}</span>}
-      <img key={hop} className={`buddy-img ${hop ? 'hop' : ''}`} src={MASCOTS[POSE[stage]] || MASCOTS.poseWave} alt="" />
+      <span key={hop} className={`buddy-body ${hop ? 'hop' : ''}`}>
+        {poses.map((p) => (
+          <img key={p === pose ? `${p}-${beat}` : p} className={`buddy-pose ${p === pose ? 'on' : ''}`} src={MASCOTS[p]} alt="" />
+        ))}
+      </span>
     </button>
   )
 }

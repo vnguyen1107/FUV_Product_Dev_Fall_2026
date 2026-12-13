@@ -48,10 +48,10 @@ export const MASCOTS = {
 }
 
 export const STREAK_STAGES = [
-  { key: 'start', shortLabel: '1. Đầu kỳ', label: 'Đầu kỳ' },
-  { key: 'mid', shortLabel: '2. Giữa kỳ', label: 'Giữa kỳ +250k' },
+  { key: 'start', shortLabel: '1. Chưa góp', label: 'Chưa góp' },
+  { key: 'mid', shortLabel: '2. Góp một nửa', label: 'Góp một nửa +250k' },
   { key: 'urgent', shortLabel: '3. Sát hạn 6h', label: 'Sát hạn 6h' },
-  { key: 'win', shortLabel: '4A. Tròn kỳ', label: '4A Hoàn thành' },
+  { key: 'win', shortLabel: '4A. Chuỗi tăng', label: '4A Chuỗi tăng' },
   { key: 'freeze', shortLabel: '4B. Freeze', label: '4B Đóng băng' },
 ]
 

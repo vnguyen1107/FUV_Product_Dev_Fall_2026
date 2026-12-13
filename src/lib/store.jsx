@@ -552,7 +552,7 @@ function reducer(s, a) {
               nextCount = (st.baseStreak ?? st.streakCount) + 1
             }
             nextStage = 'win'
-            toastText = `Tròn Kỳ ${st.cycleNumber} · Lên chuỗi ${nextCount} kỳ liên tiếp!`
+            toastText = `Góp đủ rồi · Chuỗi lên ${nextCount} 🔥`
           } else if (nextPaid > 0) {
             nextStage = 'mid'
           }
@@ -584,9 +584,9 @@ function reducer(s, a) {
         if (before?.goal && before.balance < before.goal.amount && after.balance >= after.goal.amount) {
           out = { ...out, toast: null, celebrate: { pose: 'cheer', title: `Đủ mục tiêu ${after.goal.name}!`, sub: `${after.name} đã có ${money(after.balance)}` } }
         } else if (newWin && STREAK_MILESTONES.includes(after.streak.streakCount)) {
-          out = { ...out, toast: null, celebrate: { pose: 'jump', title: `Tròn kỳ ${after.streak.cycleNumber}!`, sub: `Chuỗi ${after.streak.streakCount} kỳ liên tiếp 🔥` } }
+          out = { ...out, toast: null, celebrate: { pose: 'jump', title: `Chuỗi lên ${after.streak.streakCount}!`, sub: `Bạn đã góp đủ ${after.streak.streakCount} lần liên tiếp 🔥` } }
         } else if (newWin) {
-          out = { ...out, toast: 'Góp quỹ thành công', nudge: { quyId: a.id, text: `Tròn kỳ ${after.streak.cycleNumber}! Chuỗi ${after.streak.streakCount} 🔥` } }
+          out = { ...out, toast: 'Góp quỹ thành công', nudge: { quyId: a.id, text: `Chuỗi lên ${after.streak.streakCount} 🔥` } }
         } else if (crossed) {
           out = { ...out, nudge: { quyId: a.id, text: `Được ${crossed}% mục tiêu rồi! 🎉` } }
         }
@@ -617,7 +617,7 @@ function reducer(s, a) {
       if (!q0 || !q0.goal) return s
       const st0 = hydrateStreak(q0, 'A')
       if (st0.freezeAvailable <= 0) {
-        return { ...s, toast: 'Bạn đã dùng hết lượt Đóng băng nhịp kỳ này' }
+        return { ...s, toast: 'Bạn đã dùng hết lượt Freeze' }
       }
       const shortfall = Math.max(0, st0.cycleTarget - (st0.cyclePaid || 0))
       const next = mapQuy(s, a.id, (q) => {
@@ -640,7 +640,7 @@ function reducer(s, a) {
         }
       })
       return log(
-        { ...next, toast: `Đã bật Đóng băng nhịp · Bảo lưu ${st0.baseStreak ?? st0.streakCount} kỳ` },
+        { ...next, toast: `Đã dùng Freeze · Giữ chuỗi ${st0.baseStreak ?? st0.streakCount}` },
         'streak_freeze_activated',
         { quyId: a.id, streakCount: st0.baseStreak ?? st0.streakCount, shortfall, source: a.source || 'detail' },
       )

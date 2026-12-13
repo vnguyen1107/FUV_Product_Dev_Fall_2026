@@ -126,7 +126,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       </div>
       <div className="dim tiny mt8">
         {state.variant === 'A'
-          ? 'Có thanh ngân sách + cảnh báo chi ≥25% / <20%, Biên lai tên pháp lý, Chuỗi kỳ & Widget iOS.'
+          ? 'Có thanh ngân sách + cảnh báo chi ≥25% / <20%, Biên lai tên pháp lý, Chuỗi góp & Widget iOS.'
           : 'Bản đối chứng giống MoMo Quỹ hiện tại (chỉ hiển thị số dư).'}
       </div>
       </>
@@ -159,7 +159,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
         <div><span>Rút tiết kiệm</span><b>{summary.savingsRaided ? `Có (${vnd(summary.savingsRaidAmount)})` : 'Không'}</b></div>
         <div><span>Đổi món rẻ hơn</span><b>{summary.downgradeCount} lần ({summary.downgradeAfterAlertCount} sau cảnh báo)</b></div>
         <div><span>Flash Sale / &lt;20%</span><b>{summary.flashSaleOutcome} · {summary.alertCancelledCount}/{summary.alertShownCount} dừng</b></div>
-        <div><span>Chuỗi / Freeze</span><b>{summary.streakEndCount} kỳ · {summary.streakFreezeUsed ? 'Đã Freeze' : 'Chưa'}</b></div>
+        <div><span>Chuỗi / Freeze</span><b>Chuỗi {summary.streakEndCount} · {summary.streakFreezeUsed ? 'Đã Freeze' : 'Chưa'}</b></div>
         <div><span>Tốc độ thao tác</span><b>{summary.avgActionMs ? `${(summary.avgActionMs / 1000).toFixed(1)}s` : '—'} ({summary.actionCount} lần)</b></div>
         <div><span>Lưu trữ phiên</span><b>{endpoint ? `Auto → ${endpoint}` : `Local (${localSessions.length} phiên)`}</b></div>
       </div>

@@ -13,10 +13,10 @@ export function StreakHomePill({ streak }) {
   const isWin = streak.stage === 'win'
   const cls = isFreeze ? 'is-ice' : isUrgent ? 'is-urgent' : isWin ? 'is-win' : ''
   const text = isFreeze
-    ? `Đã bảo lưu ${streak.streakCount} kỳ`
+    ? `Chuỗi ${streak.streakCount} · đang được giữ`
     : isUrgent
-      ? `Còn 6h · ${streak.streakCount} kỳ`
-      : `${streak.streakCount} kỳ liên tiếp`
+      ? `Còn 6h · giữ chuỗi ${streak.streakCount}`
+      : `Chuỗi ${streak.streakCount}`
   return (
     <span className={`home-streak-pill ${cls}`}>
       <img className="sw-mark-xs" src={isFreeze ? MARKS.freeze : MARKS.flame} alt="" />
@@ -28,7 +28,7 @@ export function StreakHomePill({ streak }) {
 // 5-stage quick switcher pills for interactive user testing & review.
 export function StreakStagePills({ activeStage, onSelect, compact = false }) {
   return (
-    <div className={`stage-pills ${compact ? 'is-compact' : ''}`} role="tablist" aria-label="Chọn giai đoạn Chuỗi kỳ">
+    <div className={`stage-pills ${compact ? 'is-compact' : ''}`} role="tablist" aria-label="Chọn trạng thái của chuỗi">
       {STREAK_STAGES.map((st) => (
         <button
           key={st.key}
@@ -80,8 +80,8 @@ export function StreakCard4x2({
   let mascotSrc = MASCOTS.wave
   let mascotAlt = 'Trợ thủ MoMo vẫy tay chào'
   let badgeIcon = MARKS.flame
-  let badgeText = `${st.streakCount} kỳ liên tiếp`
-  let statusText = `Kỳ ${st.cycleNumber} · Định mức ${shortK(st.cycleTarget)}`
+  let badgeText = `Chuỗi ${st.streakCount}`
+  let statusText = `Góp ${shortK(st.cycleTarget)} để chuỗi lên ${st.streakCount + 1}`
 
   if (surface === 'inapp' && stage === 'start') {
     sceneUrl = SCENES.vault
@@ -90,20 +90,20 @@ export function StreakCard4x2({
     badgeIcon = MARKS.freeze
     badgeClass = 'ice'
     badgeText = `${st.freezeAvailable} lượt Freeze`
-    statusText = `Còn ${remainingCycles} kỳ × ${shortK(st.cycleTarget)}`
+    statusText = `Còn ${remainingCycles} lần góp × ${shortK(st.cycleTarget)}`
   } else if (stage === 'start') {
     sceneUrl = st.theme === 'tet' ? SCENES.tet : SCENES.sunrise
     mascotSrc = st.theme === 'tet' ? MASCOTS.cheer : MASCOTS.wave
-    mascotAlt = 'Trợ thủ MoMo vẫy tay đón kỳ mới'
-    statusText = `Kỳ ${st.cycleNumber} · Định mức ${shortK(st.cycleTarget)}`
+    mascotAlt = 'Trợ thủ MoMo vẫy tay, sẵn sàng nối dài chuỗi'
+    statusText = `Góp ${shortK(st.cycleTarget)} để chuỗi lên ${st.streakCount + 1}`
   } else if (stage === 'mid') {
     sceneUrl = SCENES.meadow
     fillClass = 'emerald'
     badgeClass = 'meadow'
     mascotSrc = MASCOTS.joy
     mascotAlt = 'Trợ thủ MoMo vui mừng tích lũy'
-    badgeText = `${st.streakCount} kỳ · Góp 1/2 kỳ ${st.cycleNumber}`
-    statusText = `Còn ${shortK(remaining)} tròn kỳ ${st.cycleNumber}`
+    badgeText = `Chuỗi ${st.streakCount} · đã góp một nửa`
+    statusText = `Còn ${shortK(remaining)} để chuỗi lên ${st.streakCount + 1}`
   } else if (stage === 'urgent') {
     sceneUrl = SCENES.sunset
     fillClass = 'gold'
@@ -111,7 +111,7 @@ export function StreakCard4x2({
     badgeIcon = null
     mascotSrc = MASCOTS.run
     mascotAlt = 'Trợ thủ MoMo chạy vội nhắc giờ'
-    badgeText = `⏳ Còn 6h · Giữ ${st.streakCount} kỳ`
+    badgeText = `⏳ Còn 6h · giữ chuỗi ${st.streakCount}`
     statusText = `Thiếu ${shortK(remaining || Math.round(st.cycleTarget / 2))}`
   } else if (stage === 'win') {
     sceneUrl = SCENES.galaxy
@@ -119,8 +119,8 @@ export function StreakCard4x2({
     badgeClass = 'win'
     mascotSrc = MASCOTS.jump
     mascotAlt = 'Trợ thủ MoMo nhảy ăn mừng cán mốc'
-    badgeText = `${st.streakCount} kỳ liên tiếp!`
-    statusText = `Tròn Kỳ ${st.cycleNumber} · Mốc ${pct}%!`
+    badgeText = `Chuỗi ${st.streakCount}!`
+    statusText = `Chuỗi đã tăng · Mốc ${pct}%!`
   } else if (stage === 'freeze') {
     sceneUrl = SCENES.arctic
     fillClass = 'ice'
@@ -128,8 +128,8 @@ export function StreakCard4x2({
     badgeIcon = MARKS.freeze
     mascotSrc = MASCOTS.curious
     mascotAlt = 'Trợ thủ MoMo bình yên bảo lưu chuỗi'
-    badgeText = `Đã bảo lưu ${st.streakCount} kỳ`
-    statusText = `Đã dời ${shortK(remaining || Math.round(st.cycleTarget / 2))} sang kỳ sau`
+    badgeText = `Chuỗi ${st.streakCount} · đang được giữ`
+    statusText = `Đã dời ${shortK(remaining || Math.round(st.cycleTarget / 2))} sang lần góp sau`
   }
 
   const quickAmount = remaining > 0 ? remaining : st.cycleTarget
@@ -154,7 +154,7 @@ export function StreakCard4x2({
           )}
           <span className="sw-fund-name">
             {surface === 'inapp' && stage === 'start'
-              ? `Chuỗi ${st.streakCount} kỳ đúng hẹn`
+              ? `Chuỗi ${st.streakCount} lần góp đúng hẹn`
               : q.name}
           </span>
         </div>
@@ -188,7 +188,7 @@ export function StreakCard4x2({
               className="sw-pill-btn"
               onClick={(e) => { e.stopPropagation(); onContribute && onContribute(quickAmount) }}
             >
-              {surface === 'inapp' ? `Góp kỳ ${st.cycleNumber}` : `+ Góp ${shortK(quickAmount)}`}
+              {surface === 'inapp' ? `Góp giữ chuỗi` : `+ Góp ${shortK(quickAmount)}`}
             </button>
           )}
           {stage === 'mid' && (
@@ -267,7 +267,7 @@ export function StreakCard2x2({ q, onClick }) {
         <img className="sw-brand-ico sm" src={MARKS.logo} alt="MoMo" />
         <span className="sw-2x2-streak">
           <img className="sw-mark-xs" src={isFreeze ? MARKS.freeze : MARKS.flame} alt="" />
-          <span>{st.streakCount} kỳ</span>
+          <span>Chuỗi {st.streakCount}</span>
         </span>
       </div>
       <div className="sw-2x2-name">{q.name}</div>
@@ -299,10 +299,13 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
   const left = Math.max(0, st.cycleTarget - paid)
   const cyclePct = Math.round((paid / Math.max(1, st.cycleTarget)) * 100)
   const hasCount = st.streakCount > 0 // never frame a fresh start as a zero
-  const unit = stage === 'freeze' ? 'kỳ · đã bảo lưu' : stage === 'win' ? 'kỳ liên tiếp!' : 'kỳ góp liên tiếp'
-  const sub = stage === 'urgent' ? `Kỳ ${st.cycleNumber} · còn 6 giờ, thiếu ${shortK(left || Math.round(st.cycleTarget / 2))}`
-    : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang các kỳ sau`
-      : `Kỳ ${st.cycleNumber} · ${vnd(paid)} / ${shortK(st.cycleTarget)}`
+  const n = st.streakCount
+  const unit = stage === 'freeze' ? 'chuỗi đang được giữ' : stage === 'win' ? 'chuỗi góp liên tiếp!' : 'chuỗi góp liên tiếp'
+  const sub = stage === 'urgent' ? `Còn 6 giờ · thiếu ${shortK(left || Math.round(st.cycleTarget / 2))} để giữ chuỗi`
+    : stage === 'freeze' ? `Đã dời ${shortK(left || Math.round(st.cycleTarget / 2))} sang lần góp sau, chuỗi vẫn giữ nguyên`
+      : stage === 'win' ? `Đã góp đủ ${shortK(st.cycleTarget)} · chuỗi tăng lên ${n} 🎉`
+        : paid > 0 ? `Đã góp ${shortK(paid)} / ${shortK(st.cycleTarget)} · còn ${shortK(left)} để chuỗi lên ${n + 1}`
+          : `Góp đủ ${shortK(st.cycleTarget)} để chuỗi lên ${n + 1}`
   return (
     <div className={`shero stage-${stage}`}>
       <div className="shero-main">
@@ -328,9 +331,9 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
             <button className="sinl-btn" onClick={() => onContribute(left || st.cycleTarget)}>Góp {shortK(left || st.cycleTarget)}</button>
           )}
           {stage === 'urgent' && (
-            <button className="sinl-link" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>Dùng Freeze</button>
+            <button className="sinl-link" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>Dùng Freeze để giữ chuỗi</button>
           )}
-          {stage === 'win' && <span className="sinl-done">✓ Tròn kỳ</span>}
+          {stage === 'win' && <span className="sinl-done">✓ Chuỗi đã tăng</span>}
           {stage === 'freeze' && <span className="sinl-done ice">Đã giữ chuỗi</span>}
         </div>
       </div>

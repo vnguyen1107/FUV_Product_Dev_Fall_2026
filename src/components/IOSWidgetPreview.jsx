@@ -101,7 +101,7 @@ export default function IOSWidgetPreview({ nav }) {
         {primaryQuy && (
           <div className="ios-sim-box">
             <div className="ios-sim-head">
-              <span>Thử nhanh 5 giai đoạn Kỳ {primaryQuy.streak?.cycleNumber || 5}</span>
+              <span>Thử nhanh 5 trạng thái của chuỗi</span>
               <span className="ios-sim-wallet">Ví: {(state.wallet / 1_000_000).toFixed(2).replace('.', ',')}tr</span>
             </div>
             <StreakStagePills

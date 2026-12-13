@@ -72,7 +72,7 @@ export default function QuyDetail({ nav, params }) {
                   <StreakHero
                     q={q}
                     onOpenAuto={() => nav.go('autopull', { id: q.id })}
-                    onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: `Góp nhanh Kỳ ${q.streak?.cycleNumber || 5}` })}
+                    onContribute={(amt) => dispatch({ type: 'GOP', id: q.id, amount: amt, source: 'streak', note: 'Góp giữ chuỗi' })}
                     onFreeze={() => dispatch({ type: 'ACTIVATE_FREEZE', id: q.id, source: 'detail' })}
                   />
                 )}
@@ -268,7 +268,7 @@ function ActivityCard({ a, q }) {
     streak_restart: 'bắt đầu lại chuỗi góp · không sao cả',
     auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
-    freeze: `đã bật Đóng băng nhịp · bảo lưu ${a.streakCount || 0} kỳ${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang các kỳ sau)` : ''}`,
+    freeze: `đã dùng Freeze · giữ chuỗi ${a.streakCount || 0}${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang lần góp sau)` : ''}`,
   }[a.kind]
   return (
     <div className="card activity">
@@ -536,7 +536,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
                 <BudgetBar balance={q.balance} refBalance={q.refBalance} amount={amt} />
                 {q.goal && amt > 0 && amt <= q.balance && (
                   <div className="goal-delay">
-                    ⏳ Rút {vnd(amt)} sẽ làm <b>{q.goal.name}</b> chậm khoảng <b>{Math.max(1, Math.ceil(amt / Math.max(1, q.streak?.cycleTarget || amt)))} kỳ góp</b>.
+                    ⏳ Rút {vnd(amt)} sẽ làm <b>{q.goal.name}</b> chậm khoảng <b>{Math.max(1, Math.ceil(amt / Math.max(1, q.streak?.cycleTarget || amt)))} lần góp</b>.
                     {q.goal.due && <> Hạn {fmtDate(q.goal.due)} vẫn giữ nguyên.</>}
                   </div>
                 )}
