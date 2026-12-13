@@ -228,8 +228,10 @@ h1, h2, h3 { margin: 0; }
 .green-chip svg { color: #16A34A; }
 .green-chip.saving-chip { background: #EBF4FF; color: #1D4ED8; }
 .green-chip.saving-chip svg { color: #1F7BF2; }
-.act-row { display: flex; gap: 8px; margin-top: 16px; }
-.act { display: flex; align-items: center; justify-content: center; gap: 5px; height: 40px; border-radius: 9px; font-size: 15.5px; font-weight: 600; padding: 0 9px; white-space: nowrap; flex: 1 1 auto; }
+/* Three buttons must fit on narrow phones: text and padding shrink with the row's width (cqw), up to the original size. */
+.act-row { display: flex; gap: clamp(5px, 2cqw, 8px); margin-top: 16px; container-type: inline-size; }
+.act { display: flex; align-items: center; justify-content: center; gap: 4px; height: 40px; border-radius: 9px; font-size: clamp(12.5px, 4.25cqw, 15.5px); font-weight: 600; padding: 0 clamp(4px, 2cqw, 9px); white-space: nowrap; flex: 1 1 auto; min-width: 0; }
+.act svg { flex: none; width: clamp(16px, 5.6cqw, 20px); height: auto; }
 .act-pink { background: var(--pink-soft); color: var(--pink-text); }
 .act-gray { background: #EFEFEF; color: #2a2a2a; font-weight: 500; }
 .pin-card { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding: 12px; position: relative; }

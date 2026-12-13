@@ -63,9 +63,6 @@ export default function QuyDetail({ nav, params }) {
                 <div className="grow" />
                 <button className="hero-btn" onClick={() => notYet(dispatch, 'Sửa thông tin quỹ')} aria-label="Sửa"><IEdit size={22} /></button>
                 <button className="hero-btn" onClick={() => notYet(dispatch, 'Đổi hình nền')} aria-label="Hình nền"><IImage size={22} /></button>
-                {state.variant === 'A' && (
-                  <button className="hero-btn" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }} aria-label="Tiện ích"><IGrid size={20} /></button>
-                )}
               </div>
             </div>
 
@@ -88,6 +85,7 @@ export default function QuyDetail({ nav, params }) {
                     <>
                       <button className="act act-pink" onClick={() => openMoney('gop', 'wallet')}><IMoneyIn size={20} /> Góp quỹ</button>
                       <button className="act act-pink" onClick={() => openMoney('out', 'transfer')}><IMoneyOut size={20} /> Rút / Chuyển</button>
+                      <button className="act act-gray" onClick={() => { dispatch({ type: 'LOG', name: 'open_utilities' }); setSheet({ kind: 'tienich' }) }}><IGrid size={20} /> Tiện ích</button>
                     </>
                   ) : (
                     <>
