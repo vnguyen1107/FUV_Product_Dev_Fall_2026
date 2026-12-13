@@ -1510,6 +1510,8 @@ h1, h2, h3 { margin: 0; }
 .la-input span { color: #8e8e93; font-weight: 600; }
 .la-input-pct { width: 110px; }
 .la-preview { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #FFF4FA; color: #4a4a4f; font-size: 14px; line-height: 1.45; }
-.la-reset { display: block; margin: 10px auto 0; color: var(--pink-text); font-size: 14px; font-weight: 600; }
+.la-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.la-bal { font-size: 13.5px; color: #6b6b70; }
+.la-bal b { color: #1d1d1f; }
 .la-off { color: #6b6b70; font-size: 14px; line-height: 1.45; }
 .util-new.is-off { background: #8E8E93; }

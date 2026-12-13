@@ -2,14 +2,15 @@ import React, { useEffect, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { vnd } from '../lib/format.js'
 import { Sheet, Btn, Chip, Toggle } from './ui.jsx'
-import { alertRule, alertFloor, DEFAULT_ALERT, IMPULSE_THRESHOLD_PCT, LOW_THRESHOLD_PCT } from './BudgetGuard.jsx'
+import { alertRule, alertFloor, fundBudget, IMPULSE_THRESHOLD_PCT, LOW_THRESHOLD_PCT } from './BudgetGuard.jsx'
 
 // Version A: Tiện ích → "Cảnh báo số dư" (13/12/2026, Liam). Per-Quỹ on/off (on by default) and when the
 // "Khoan đã nè!" pop-up should ask again: under X% of a number, X% or more of the current balance at once, or under an amount.
 // No screenshot to copy: our own layout, built from the Tự động góp sheet's pieces.
 
 const MODES = [
-  { key: 'pctBase', name: 'Khi quỹ còn dưới X% của một số tiền', sub: 'Ví dụ: dưới 20% ngân sách tháng' },
+  { key: 'default', name: 'Mặc định', sub: `Còn dưới ${LOW_THRESHOLD_PCT}% ngân sách kỳ này, hoặc một lần chi từ ${IMPULSE_THRESHOLD_PCT}%` },
+  { key: 'pctBase', name: 'Khi quỹ còn dưới X% của một số tiền', sub: 'Ví dụ: dưới 20% số dư hiện tại' },
   { key: 'pctCurrent', name: 'Khi một lần chi lấy từ X% số dư hiện tại', sub: 'Ví dụ: một lần chi từ 50% số đang có' },
   { key: 'amount', name: 'Khi quỹ còn dưới một số tiền', sub: 'Ví dụ: còn dưới 200.000đ' },
 ]
@@ -40,9 +41,9 @@ function PctInput({ value, onChange, label }) {
 export default function LowAlertSheet({ q, open, onClose }) {
   const { dispatch } = useStore()
   const [on, setOn] = useState(true)
-  const [mode, setMode] = useState('pctBase')
+  const [mode, setMode] = useState('default')
   const [pct, setPct] = useState(LOW_THRESHOLD_PCT)
-  const [useBudget, setUseBudget] = useState(true)
+  const [useBalance, setUseBalance] = useState(true)
   const [base, setBase] = useState(0)
   const [amount, setAmount] = useState(200_000)
 
@@ -51,34 +52,38 @@ export default function LowAlertSheet({ q, open, onClose }) {
     const r = alertRule(q)
     setOn(r.on)
     setMode(r.mode)
-    setPct(r.pct || (r.mode === 'pctCurrent' ? 50 : LOW_THRESHOLD_PCT))
-    setUseBudget(!r.base)
+    setPct(r.mode === 'default' ? LOW_THRESHOLD_PCT : r.pct || LOW_THRESHOLD_PCT)
+    setUseBalance(!r.base)
     setBase(r.base || 0)
     setAmount(r.amount || 200_000)
     dispatch({ type: 'LOG', name: 'low_alert_open', props: { quyId: q.id, on: r.on, mode: r.custom ? r.mode : 'default' } })
   }, [open]) // eslint-disable-line
 
   if (!open) return null
-  const ref = Math.max(q.refBalance || 0, q.balance || 0)
+  // Live numbers, read from the Quỹ on every render.
+  const ref = fundBudget(q)
+  const balance = q.balance || 0
   const pickMode = (k) => {
     if (k === mode) return
     setMode(k)
     if (k === 'pctCurrent') setPct(50)
     if (k === 'pctBase') setPct(LOW_THRESHOLD_PCT)
+    if (k === 'pctBase' && mode === 'default') setUseBalance(true)
     dispatch({ type: 'LOG', name: 'low_alert_mode_pick', props: { quyId: q.id, mode: k } })
   }
-  const rule = { on, mode, pct, base: mode === 'pctBase' && !useBudget ? base : 0, amount }
-  const isDefault = mode === 'pctBase' && pct === LOW_THRESHOLD_PCT && useBudget
-  const valid = !on || (pct > 0 || mode === 'amount') && (mode !== 'amount' || amount > 0) && (mode !== 'pctBase' || useBudget || base > 0)
+  const rule = { on, mode, pct, base: mode === 'pctBase' && !useBalance ? base : 0, amount }
+  const valid = !on || mode === 'default' || ((pct > 0 || mode === 'amount') && (mode !== 'amount' || amount > 0) && (mode !== 'pctBase' || useBalance || base > 0))
 
   // "Am I safe?" preview with this Quỹ's numbers.
   let preview = null
   if (on && valid) {
-    if (mode === 'pctCurrent') {
-      preview = <>Quỹ đang có <b>{vnd(q.balance)}</b> → hỏi lại khi một lần chi từ <b>{vnd(Math.ceil((q.balance * pct) / 100))}</b> trở lên.</>
+    if (mode === 'default') {
+      preview = <>Hỏi lại khi một khoản chi làm quỹ còn dưới <b>{vnd(alertFloor({ mode }, q))}</b> ({LOW_THRESHOLD_PCT}% của <b>{vnd(ref)}</b>, số tiền cao nhất quỹ có trong kỳ này), hoặc khi một lần chi từ <b>{vnd(Math.ceil((ref * IMPULSE_THRESHOLD_PCT) / 100))}</b>.</>
+    } else if (mode === 'pctCurrent') {
+      preview = <>Hỏi lại khi một lần chi từ <b>{vnd(Math.ceil((balance * pct) / 100))}</b> trở lên ({pct}% của {vnd(balance)}).</>
     } else {
-      const floor = alertFloor({ ...rule }, ref)
-      preview = <>Hỏi lại khi một khoản chi làm quỹ còn dưới <b>{vnd(floor)}</b>{mode === 'pctBase' ? <> ({pct}% của {useBudget ? `ngân sách ${vnd(ref)}` : vnd(base)})</> : null}.</>
+      const floor = alertFloor(rule, q)
+      preview = <>Hỏi lại khi một khoản chi làm quỹ còn dưới <b>{vnd(floor)}</b>{mode === 'pctBase' ? <> ({pct}% của {vnd(useBalance ? balance : base)})</> : null}.{mode === 'pctBase' && useBalance ? ' Mức này đổi theo số dư của quỹ.' : ''}</>
     }
   }
 
@@ -87,11 +92,6 @@ export default function LowAlertSheet({ q, open, onClose }) {
     dispatch({ type: 'LOW_ALERT_SET', id: q.id, rule })
     onClose()
   }
-  const reset = () => {
-    setOn(true); setMode('pctBase'); setPct(LOW_THRESHOLD_PCT); setUseBudget(true); setBase(0)
-    dispatch({ type: 'LOG', name: 'low_alert_reset_tap', props: { quyId: q.id } })
-  }
-
   return (
     <Sheet open onClose={onClose} title="Cảnh báo số dư" className="sheet-gray la-sheet">
       <div className="card la-card">
@@ -106,7 +106,7 @@ export default function LowAlertSheet({ q, open, onClose }) {
 
       {on ? (
         <div className="card la-card">
-          <div className="bold">Cảnh báo khi</div>
+          <div className="la-head"><span className="bold">Cảnh báo khi</span><span className="la-bal">Quỹ đang có <b>{vnd(balance)}</b></span></div>
           <div className="ap-src-list" role="radiogroup" aria-label="Cảnh báo khi">
             {MODES.map((m) => {
               const sel = mode === m.key
@@ -116,7 +116,7 @@ export default function LowAlertSheet({ q, open, onClose }) {
                     <span className="grow"><span className="ap-src-name">{m.name}</span>{!sel && <span className="ap-src-sub">{m.sub}</span>}</span>
                     <span className="ap-radio" aria-hidden="true" />
                   </button>
-                  {sel && m.key !== 'amount' && (
+                  {sel && (m.key === 'pctBase' || m.key === 'pctCurrent') && (
                     <div className="la-body">
                       <div className="la-line">
                         <span className="la-lbl">Mức</span>
@@ -129,11 +129,10 @@ export default function LowAlertSheet({ q, open, onClose }) {
                         <>
                           <div className="la-lbl mt12">Của số tiền</div>
                           <div className="chip-wrap mt8">
-                            <Chip on={useBudget} onClick={() => setUseBudget(true)}>Ngân sách quỹ · {vnd(ref)}</Chip>
-                            <Chip on={!useBudget} onClick={() => setUseBudget(false)}>Số tiền khác</Chip>
+                            <Chip on={useBalance} onClick={() => setUseBalance(true)}>Số dư hiện tại · {vnd(balance)}</Chip>
+                            <Chip on={!useBalance} onClick={() => setUseBalance(false)}>Số tiền khác</Chip>
                           </div>
-                          {!useBudget && <div className="mt8"><MoneyInput value={base} onChange={setBase} label="Số tiền gốc" /></div>}
-                          {isDefault && <div className="muted small mt8">Mức mặc định: cũng hỏi lại khi một lần chi từ {IMPULSE_THRESHOLD_PCT}% ngân sách.</div>}
+                          {!useBalance && <div className="mt8"><MoneyInput value={base} onChange={setBase} label="Số tiền gốc" /></div>}
                         </>
                       )}
                     </div>
@@ -151,7 +150,6 @@ export default function LowAlertSheet({ q, open, onClose }) {
             })}
           </div>
           {preview && <div className="la-preview">{preview}</div>}
-          {!isDefault && <button type="button" className="la-reset" onClick={reset}>Dùng lại mức mặc định</button>}
         </div>
       ) : (
         <div className="card la-card la-off">Bạn sẽ không thấy hộp “Khoan đã nè!” khi chi từ quỹ này. Bật lại bất cứ lúc nào ở đây.</div>

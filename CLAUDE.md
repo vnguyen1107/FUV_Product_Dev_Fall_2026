@@ -157,10 +157,11 @@ mascot, "Khoan đã nè!", what's left after, "Để mình xem lại" (highlight
 sheet and the 7-day test's QR checkout. Events: `low_balance_alert_shown/cancelled/proceeded` (`alertReason`), `low_balance_dont_show_again`,
 `low_balance_alert_suppressed`; summary columns `alertDontShowAgain`, `alertSuppressedCount`, `alertSettingsSaved`, `alertsOffAtEnd`.
 **Cảnh báo số dư (13/12/2026, Liam):** the alert is a per-Quỹ setting in Tiện ích ("Cảnh báo số dư", MỚI tag, "TẮT" tag when off),
-**on by default**. `LowAlertSheet.jsx`: on/off + when to alert: `pctBase` (left under X% of a number; default the Quỹ's budget, or
-"Số tiền khác"), `pctCurrent` (one payment takes ≥X% of the current balance) or `amount` (left under X đ), with a preview in the Quỹ's
-numbers. Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/reset_tap/saved`). Untouched or reset
-(`custom: false`) = the original 20% / ≥25% rule, so the 7-day test is unchanged. `checkAlert(q, amount)` applies the rule; bar markers
+**on by default**. `LowAlertSheet.jsx`: on/off + when to alert: `default` ("Mặc định", the original 20% / ≥25% of the period budget
+`refBalance` rule, so the 7-day test is unchanged), `pctBase` (left under X% of the Quỹ's **live balance** at the moment of paying, or of
+"Số tiền khác"), `pctCurrent` (one payment takes ≥X% of the live balance) or `amount` (left under X đ). The sheet shows "Quỹ đang có X" and
+a preview in the Quỹ's live numbers; nothing is copied, every number is read from `q.balance` / `q.refBalance` when shown.
+Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/saved`). `checkAlert(q, amount)` applies the rule; bar markers
 follow a custom floor (`barTickPct`). The dialog's tick box now turns that Quỹ's alert off (`LOW_WARN_OFF`), with a toast pointing to Tiện ích. Liam asked for it to be adorable, so it
 uses the existing "curious" mascot pose (an agreed exception to "no new mascot appearances").
 

@@ -667,12 +667,12 @@ function reducer(s, a) {
     // Tiện ích → "Cảnh báo số dư" (version A): on/off plus the rule (see alertRule in BudgetGuard.jsx).
     case 'LOW_ALERT_SET': { if (s.variant !== 'A') return s
       const r = a.rule || {}
-      const mode = ['pctBase', 'pctCurrent', 'amount'].includes(r.mode) ? r.mode : 'pctBase'
+      const mode = ['default', 'pctBase', 'pctCurrent', 'amount'].includes(r.mode) ? r.mode : 'default'
       const pct = Math.max(1, Math.min(100, Math.round(Number(r.pct) || 0))) || 20
       const base = Math.max(0, Math.round(Number(r.base) || 0))
       const amount = Math.max(0, Math.round(Number(r.amount) || 0))
-      const custom = !(mode === 'pctBase' && pct === 20 && !base)
-      const rule = { on: !!r.on, mode, pct, base: mode === 'pctBase' ? base : 0, amount: mode === 'amount' ? amount : 0, custom }
+      const rule = { on: !!r.on, mode, pct: mode === 'default' ? 20 : pct, base: mode === 'pctBase' ? base : 0,
+        amount: mode === 'amount' ? amount : 0, custom: mode !== 'default' }
       const next = mapQuy(s, a.id, (q) => ({ ...q, lowAlert: rule }))
       return log({ ...next, toast: rule.on ? 'Đã lưu cảnh báo số dư' : 'Đã tắt cảnh báo số dư' },
         'low_alert_saved', { quyId: a.id, ...rule, source: a.source || 'tienich' }) }

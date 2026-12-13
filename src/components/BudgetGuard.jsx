@@ -36,31 +36,40 @@ export function calcBudgetMetrics(balance, refBalance, amount) {
 }
 
 // Version A "Cảnh báo số dư" (Tiện ích, 13/12/2026, Liam): every Quỹ has an alert rule, on by default.
-// mode 'pctBase': warn when what's left drops under pct% of a number (base 0 = the Quỹ's budget, i.e. refBalance).
-// mode 'pctCurrent': warn when one payment/withdrawal takes pct% or more of the current balance.
-// mode 'amount': warn when what's left drops under a fixed amount.
-// Untouched (custom false) = the original rule the 7-day test runs on: under 20% of the budget, or ≥25% of it at once.
-export const ALERT_MODES = ['pctBase', 'pctCurrent', 'amount']
-export const DEFAULT_ALERT = { on: true, mode: 'pctBase', pct: LOW_THRESHOLD_PCT, base: 0, amount: 0, custom: false }
-export function alertRule(q) { return { ...DEFAULT_ALERT, ...(q?.lowAlert || {}) } }
-export function isDefaultRule(r) { return r.mode === 'pctBase' && r.pct === LOW_THRESHOLD_PCT && !r.base }
+// mode 'default': the original rule the 7-day test runs on: left under 20% of the period budget (refBalance, the most the
+//   Quỹ held this period), or one spend of ≥25% of it.
+// mode 'pctBase': left under pct% of a number: the Quỹ's live balance at the moment of paying (base 0), or a typed amount (base).
+// mode 'pctCurrent': one payment/withdrawal takes pct% or more of the live balance.
+// mode 'amount': left under a fixed amount.
+// Every number is read from the Quỹ (`q.balance`, `q.refBalance`) at the moment it's shown, so all of a Quỹ's features follow it.
+export const ALERT_MODES = ['default', 'pctBase', 'pctCurrent', 'amount']
+export const DEFAULT_ALERT = { on: true, mode: 'default', pct: LOW_THRESHOLD_PCT, base: 0, amount: 0, custom: false }
+export function alertRule(q) {
+  const r = { ...DEFAULT_ALERT, ...(q?.lowAlert || {}) }
+  if (!r.custom || !ALERT_MODES.includes(r.mode)) r.mode = 'default'
+  r.custom = r.mode !== 'default'
+  return r
+}
+export const fundBudget = (q) => Math.max(q?.refBalance || 0, q?.balance || 0)
 
 // Floor in đồng for the floor-type rules (null for 'pctCurrent').
-export function alertFloor(rule, ref) {
+export function alertFloor(rule, q) {
+  const balance = q?.balance || 0
+  if (rule.mode === 'default') return Math.ceil((fundBudget(q) * LOW_THRESHOLD_PCT) / 100)
   if (rule.mode === 'amount') return Math.max(0, rule.amount || 0)
-  if (rule.mode === 'pctBase') return Math.ceil(((rule.base || ref) * (rule.pct || 0)) / 100)
+  if (rule.mode === 'pctBase') return Math.ceil(((rule.base || balance) * (rule.pct || 0)) / 100)
   return null
 }
 
-// One-line plain description of a rule, for Tiện ích and the settings sheet.
-export function describeAlert(rule, ref) {
+// One-line plain description of a rule.
+export function describeAlert(rule, q) {
   if (!rule.on) return 'Đang tắt'
-  if (!rule.custom) return `Khi quỹ còn dưới ${LOW_THRESHOLD_PCT}% ngân sách, hoặc một lần chi từ ${IMPULSE_THRESHOLD_PCT}% ngân sách`
+  if (rule.mode === 'default') return `Khi quỹ còn dưới ${LOW_THRESHOLD_PCT}% ngân sách kỳ này, hoặc một lần chi từ ${IMPULSE_THRESHOLD_PCT}% ngân sách`
   if (rule.mode === 'pctCurrent') return `Khi một lần chi từ ${rule.pct}% số dư hiện tại`
   if (rule.mode === 'amount') return `Khi quỹ còn dưới ${vnd(rule.amount || 0)}`
   return rule.base
-    ? `Khi quỹ còn dưới ${rule.pct}% của ${vnd(rule.base)} (${vnd(alertFloor(rule, ref))})`
-    : `Khi quỹ còn dưới ${rule.pct}% ngân sách (${vnd(alertFloor(rule, ref))})`
+    ? `Khi quỹ còn dưới ${rule.pct}% của ${vnd(rule.base)} (${vnd(alertFloor(rule, q))})`
+    : `Khi quỹ còn dưới ${rule.pct}% số dư hiện tại (${vnd(alertFloor(rule, q))})`
 }
 
 // Applies the Quỹ's rule to a payment/withdrawal of `amount`. `wouldAlert` ignores on/off (for the "suppressed" log).
@@ -72,7 +81,7 @@ export function checkAlert(q, amount) {
   let wouldAlert = false
   let reason = null
   let floor = null
-  if (!rule.custom) {
+  if (rule.mode === 'default') {
     wouldAlert = m.shouldAlert
     reason = m.isBigSpend && !m.isLowAfter ? 'big_spend_25pct' : 'low_balance_20pct'
     floor = m.floorAmt
@@ -80,7 +89,7 @@ export function checkAlert(q, amount) {
     wouldAlert = valid && balance > 0 && (m.clampedAmt / balance) * 100 >= rule.pct
     reason = 'custom_pct_current'
   } else {
-    floor = alertFloor(rule, m.ref)
+    floor = alertFloor(rule, q)
     wouldAlert = valid && floor > 0 && m.after < floor
     reason = rule.mode === 'amount' ? 'custom_amount' : 'custom_pct_base'
   }
@@ -93,9 +102,9 @@ export function checkAlert(q, amount) {
 export function barTickPct(q) {
   if (!q) return LOW_THRESHOLD_PCT
   const r = alertRule(q)
-  if (!r.on || !r.custom) return LOW_THRESHOLD_PCT
-  const ref = Math.max(q.refBalance || 0, q.balance || 0)
-  const f = alertFloor(r, ref)
+  if (!r.on || r.mode === 'default') return LOW_THRESHOLD_PCT
+  const ref = fundBudget(q)
+  const f = alertFloor(r, q)
   return f != null && ref > 0 && f > 0 && f <= ref ? (f / ref) * 100 : null
 }
 
@@ -247,9 +256,11 @@ export function LowBalanceDialog({
               ? <>{actionNoun} lấy tới <b className="lbd-hl">{m.curPct}%</b> số dư hiện tại của quỹ <b>{fundName}</b>.</>
               : m.reason === 'custom_amount'
                 ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {vnd(m.floor)}</b>.</>
-                : m.reason === 'custom_pct_base' && r.base
-                  ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% của {vnd(r.base)}</b> ({vnd(m.floor)}).</>
-                  : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.custom ? r.pct : LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
+                : m.reason === 'custom_pct_base'
+                  ? (r.base
+                      ? <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% của {vnd(r.base)}</b> ({vnd(m.floor)}).</>
+                      : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {r.pct}% số dư hiện tại</b> ({vnd(m.floor)}).</>)
+                  : <>{actionNoun} sẽ làm quỹ <b>{fundName}</b> còn <b className="lbd-hl">dưới {LOW_THRESHOLD_PCT}%</b> ngân sách.</>}
           {' '}Giữ lại một chút cho những ngày tới nha 💗
         </p>
 
