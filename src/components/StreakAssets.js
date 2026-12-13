@@ -52,7 +52,7 @@ export const STREAK_STAGES = [
   { key: 'mid', shortLabel: '2. Góp một nửa', label: 'Góp một nửa +250k' },
   { key: 'urgent', shortLabel: '3. Sát hạn 6h', label: 'Sát hạn 6h' },
   { key: 'win', shortLabel: '4A. Chuỗi tăng', label: '4A Chuỗi tăng' },
-  { key: 'freeze', shortLabel: '4B. Freeze', label: '4B Đóng băng' },
+  { key: 'freeze', shortLabel: '4B. Bảo vệ chuỗi', label: '4B Bảo vệ chuỗi' },
 ]
 
 export function shortK(amount) {

@@ -9,7 +9,7 @@ const POSE = { start: 'poseWave', mid: 'joy', urgent: 'run', win: 'jump', freeze
 const LINES = {
   start: ['Góp thôi, nối dài chuỗi nào!', 'Mình đợi bạn nè 👋', 'Giữ nhịp cùng mình nhé!'],
   mid: ['Được nửa đường rồi!', 'Sắp lên chuỗi mới rồi đó!', 'Cố thêm chút nữa nha!'],
-  urgent: ['Còn 6 tiếng nữa thôi.', 'Góp nốt hay Freeze đều ổn nha.', 'Thiếu một chút, mình nhắc bạn nè.'],
+  urgent: ['Còn 6 tiếng nữa thôi.', 'Góp nốt hay bảo vệ chuỗi đều ổn nha.', 'Thiếu một chút, mình nhắc bạn nè.'],
   win: ['Tuyệt vời! 🎉', 'Chuỗi lại dài thêm!', 'Bạn giỏi quá!'],
   freeze: ['Không sao, mình giữ chuỗi cho bạn.', 'Nghỉ một lần cũng được nè.', 'Lần sau mình góp tiếp nha!'],
 }

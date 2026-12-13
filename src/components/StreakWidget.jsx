@@ -13,7 +13,7 @@ export function StreakHomePill({ streak }) {
   const isWin = streak.stage === 'win'
   const cls = isFreeze ? 'is-ice' : isUrgent ? 'is-urgent' : isWin ? 'is-win' : ''
   const text = isFreeze
-    ? `Chuỗi ${streak.streakCount} · đang được giữ`
+    ? `Chuỗi ${streak.streakCount} · đang được bảo vệ`
     : isUrgent
       ? `Còn 6h · giữ chuỗi ${streak.streakCount}`
       : `Chuỗi ${streak.streakCount}`
@@ -89,7 +89,7 @@ export function StreakCard4x2({
     mascotAlt = 'Trợ thủ MoMo vẫy tay giữ nhịp'
     badgeIcon = MARKS.freeze
     badgeClass = 'ice'
-    badgeText = `${st.freezeAvailable} lượt Freeze`
+    badgeText = `${st.freezeAvailable} lượt bảo vệ`
     statusText = `Còn ${remainingCycles} lần góp × ${shortK(st.cycleTarget)}`
   } else if (stage === 'start') {
     sceneUrl = st.theme === 'tet' ? SCENES.tet : SCENES.sunrise
@@ -127,8 +127,8 @@ export function StreakCard4x2({
     badgeClass = 'ice'
     badgeIcon = MARKS.freeze
     mascotSrc = MASCOTS.curious
-    mascotAlt = 'Trợ thủ MoMo bình yên bảo lưu chuỗi'
-    badgeText = `Chuỗi ${st.streakCount} · đang được giữ`
+    mascotAlt = 'Trợ thủ MoMo bình yên bảo vệ chuỗi'
+    badgeText = `Chuỗi ${st.streakCount} · đang được bảo vệ`
     statusText = `Đã dời ${shortK(remaining || Math.round(st.cycleTarget / 2))} sang lần góp sau`
   }
 
@@ -216,7 +216,7 @@ export function StreakCard4x2({
                 onClick={(e) => { e.stopPropagation(); onFreeze && onFreeze() }}
               >
                 <img className="sw-mark-xs" src={MARKS.freeze} alt="" />
-                <span>Freeze</span>
+                <span>Bảo vệ</span>
               </button>
             </>
           )}
@@ -278,7 +278,7 @@ export function StreakCard2x2({ q, onClick }) {
       <div className="sw-track sm">
         <div className="sw-fill" style={{ width: `${pct}%` }} />
       </div>
-      <span className="sw-2x2-chip">{isFreeze ? 'Đã bảo lưu' : 'Đúng nhịp'}</span>
+      <span className="sw-2x2-chip">{isFreeze ? 'Đang bảo vệ' : 'Đúng nhịp'}</span>
       <div className="sw-2x2-mascot" aria-hidden="true">
         <img src={MASCOTS.cheer} alt="Trợ thủ MoMo reo vui đón Tết" />
       </div>
@@ -328,12 +328,15 @@ export function StreakHero({ q, onContribute, onFreeze, onOpenAuto }) {
           {(stage === 'start' || stage === 'mid' || stage === 'urgent') && (
             <button className="sinl-btn" onClick={() => onContribute(left || st.cycleTarget)}>Góp {shortK(left || st.cycleTarget)}</button>
           )}
-          {stage === 'urgent' && (
-            <button className="sinl-link" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>Dùng Freeze để giữ chuỗi</button>
-          )}
           {stage === 'win' && <span className="sinl-done">✓ Chuỗi đã tăng</span>}
-          {stage === 'freeze' && <span className="sinl-done ice">Đã giữ chuỗi</span>}
-          {stage !== 'urgent' && st.freezeAvailable > 0 && <span className="shero-freeze" title="Lượt Freeze còn lại">🛡 còn {st.freezeAvailable} Freeze</span>}
+          {/* "Bảo vệ chuỗi" (the Freeze) is offered in every state; the store explains when it isn't needed */}
+          {stage === 'freeze' ? (
+            <span className="shero-protect is-on">🛡️ Chuỗi đang được bảo vệ</span>
+          ) : (
+            <button className="shero-protect" disabled={st.freezeAvailable <= 0} onClick={onFreeze}>
+              🛡️ {st.freezeAvailable > 0 ? `Bảo vệ chuỗi · còn ${st.freezeAvailable}` : 'Đã hết lượt bảo vệ'}
+            </button>
+          )}
         </div>
       </div>
       <MascotBuddy stage={stage} quyId={q.id} big />

@@ -235,7 +235,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                 return (
                   <div className={`sim-streak-box ${isWin ? 'is-win' : isFrozen ? 'is-freeze' : 'is-short'}`}>
                     <div className="sim-streak-top">
-                      <span>{isWin ? `🎉 Lên chuỗi ${st.streakCount} tuần!` : isFrozen ? `❄️ Đã bảo lưu ${st.streakCount} tuần` : `🔥 Chuỗi hiện tại: ${st.streakCount} tuần`}</span>
+                      <span>{isWin ? `🎉 Lên chuỗi ${st.streakCount} tuần!` : isFrozen ? `🛡️ Chuỗi ${st.streakCount} tuần đang được bảo vệ` : `🔥 Chuỗi hiện tại: ${st.streakCount} tuần`}</span>
                       <b>{vnd(paid)} / {vnd(target)}</b>
                     </div>
                     <div className="sim-streak-track">
@@ -245,7 +245,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                       {isWin
                         ? `Bạn đã đạt mục tiêu ${vnd(target)}/tuần — chuỗi tăng lên ${st.streakCount} tuần liên tiếp!`
                         : isFrozen
-                          ? `Đã dùng 1 lượt Freeze miễn phí — chuỗi ${st.streakCount} tuần được giữ nguyên.`
+                          ? `Đã dùng 1 lượt bảo vệ chuỗi miễn phí — chuỗi ${st.streakCount} tuần được giữ nguyên.`
                           : `Góp thêm ${vnd(shortfall)} để đạt ${vnd(target)} và tăng chuỗi lên ${nextStreak} tuần 🔥.`}
                     </div>
                   </div>
@@ -329,7 +329,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                   <>
                     {day7Frozen && (
                       <div className="sim-freeze-done">
-                        ❄️ Đã bật Đóng băng nhịp · Bảo lưu chuỗi {st?.streakCount ?? 6} tuần
+                        🛡️ Đã bảo vệ chuỗi {st?.streakCount ?? 6} tuần
                       </div>
                     )}
                     {!done && state.variant === 'A' && st?.freezeAvailable > 0 && (
@@ -337,7 +337,7 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
                         className="sim-btn freeze"
                         onClick={() => dispatch({ type: 'ACTIVATE_FREEZE', id: savingQuy.id, source: 'sim_day_card' })}
                       >
-                        ❄️ Dùng Freeze miễn phí (còn {st.freezeAvailable}) · giữ chuỗi {st.streakCount} tuần
+                        🛡️ Bảo vệ chuỗi miễn phí (còn {st.freezeAvailable} lượt) · giữ chuỗi {st.streakCount} tuần
                       </button>
                     )}
                     {!done && (

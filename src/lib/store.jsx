@@ -258,7 +258,7 @@ function skipPeriod(s, quyId, source) {
   const st = out.quys.find((x) => x.id === quyId).streak
   if (st.freezeAvailable > 0) {
     out = reducer(out, { type: 'ACTIVATE_FREEZE', id: quyId, source })
-    return { state: out, note: ' · đã dùng 1 lượt Freeze, chuỗi giữ nguyên' }
+    return { state: out, note: ' · đã dùng 1 lượt bảo vệ, chuỗi giữ nguyên' }
   }
   out = mapQuy(out, quyId, (x) => ({ ...x, streak: { ...x.streak, streakCount: 0, baseStreak: 0, stage: 'start' }, activity: [act('streak_restart'), ...x.activity] }))
   return { state: out, note: ' · chuỗi sẽ bắt đầu lại, không sao cả' }
@@ -616,8 +616,13 @@ function reducer(s, a) {
       const q0 = s.quys.find((q) => q.id === a.id)
       if (!q0 || !q0.goal) return s
       const st0 = hydrateStreak(q0, 'A')
+      if (st0.stage === 'freeze') return { ...s, toast: 'Chuỗi đang được bảo vệ rồi' }
+      // the period is already paid in full: nothing to protect, keep the protection for later
+      if (st0.stage === 'win' || (st0.cyclePaid || 0) >= st0.cycleTarget) {
+        return log({ ...s, toast: 'Lần này bạn đã góp đủ, chuỗi đã an toàn. Lượt bảo vệ được giữ lại cho lần sau.' }, 'streak_protect_not_needed', { quyId: a.id, source: a.source || 'detail' })
+      }
       if (st0.freezeAvailable <= 0) {
-        return { ...s, toast: 'Bạn đã dùng hết lượt Freeze' }
+        return { ...s, toast: 'Bạn đã dùng hết lượt bảo vệ chuỗi' }
       }
       const shortfall = Math.max(0, st0.cycleTarget - (st0.cyclePaid || 0))
       const next = mapQuy(s, a.id, (q) => {
@@ -640,7 +645,7 @@ function reducer(s, a) {
         }
       })
       return log(
-        { ...next, toast: `Đã dùng Freeze · Giữ chuỗi ${st0.baseStreak ?? st0.streakCount}` },
+        { ...next, toast: `🛡️ Đã bảo vệ chuỗi ${st0.baseStreak ?? st0.streakCount}` },
         'streak_freeze_activated',
         { quyId: a.id, streakCount: st0.baseStreak ?? st0.streakCount, shortfall, source: a.source || 'detail' },
       )

@@ -268,7 +268,7 @@ function ActivityCard({ a, q }) {
     streak_restart: 'bắt đầu lại chuỗi góp · không sao cả',
     auto_skip: `bỏ qua lần tự động góp ${vnd(a.amount)} vì Ví MoMo không đủ`,
     out: `${a.label || 'đã rút'} ${vnd(a.amount)}`,
-    freeze: `đã dùng Freeze · giữ chuỗi ${a.streakCount || 0}${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang lần góp sau)` : ''}`,
+    freeze: `đã bảo vệ chuỗi ${a.streakCount || 0}${a.shortfall ? ` (dời ${shortK(a.shortfall)} sang lần góp sau)` : ''}`,
   }[a.kind]
   return (
     <div className="card activity">

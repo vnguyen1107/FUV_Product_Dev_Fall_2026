@@ -84,11 +84,11 @@ export function AutoNoticeSheet({ nav }) {
           <div className="an-total"><span className="grow">Tổng</span><b>{vnd(n.total)}</b></div>
         </div>
         <div className={`an-wallet ${short ? 'warn' : ''}`}>
-          Ví MoMo hiện có {vnd(state.wallet)}.{short ? ' Chưa đủ: hãy nạp thêm trước ngày mai, nếu không lần này sẽ được bỏ qua và chuỗi được giữ bằng Freeze.' : ' Đủ cho lần chuyển này.'}
+          Ví MoMo hiện có {vnd(state.wallet)}.{short ? ' Chưa đủ: hãy nạp thêm trước ngày mai, nếu không lần này sẽ được bỏ qua và chuỗi được bảo vệ nếu còn lượt.' : ' Đủ cho lần chuyển này.'}
         </div>
         <Btn className="w100" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT', confirmed: true })}>Để nguyên, chuyển như lịch</Btn>
         <Btn kind="outline" className="w100 mt8" onClick={() => dispatch({ type: 'AUTO_PULL_SKIP_DUE' })}>Bỏ qua lần này</Btn>
-        <div className="an-foot">Bỏ qua không mất chuỗi nếu còn lượt Freeze. Sửa hoặc tắt lịch bất cứ lúc nào.</div>
+        <div className="an-foot">Bỏ qua không mất chuỗi nếu còn lượt bảo vệ chuỗi. Sửa hoặc tắt lịch bất cứ lúc nào.</div>
       </div>
     </Sheet>
   )

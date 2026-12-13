@@ -159,7 +159,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
         <div><span>Rút tiết kiệm</span><b>{summary.savingsRaided ? `Có (${vnd(summary.savingsRaidAmount)})` : 'Không'}</b></div>
         <div><span>Đổi món rẻ hơn</span><b>{summary.downgradeCount} lần ({summary.downgradeAfterAlertCount} sau cảnh báo)</b></div>
         <div><span>Flash Sale / &lt;20%</span><b>{summary.flashSaleOutcome} · {summary.alertCancelledCount}/{summary.alertShownCount} dừng</b></div>
-        <div><span>Chuỗi / Freeze</span><b>Chuỗi {summary.streakEndCount} · {summary.streakFreezeUsed ? 'Đã Freeze' : 'Chưa'}</b></div>
+        <div><span>Chuỗi / Bảo vệ</span><b>Chuỗi {summary.streakEndCount} · {summary.streakFreezeUsed ? 'Đã bảo vệ' : 'Chưa'}</b></div>
         <div><span>Tốc độ thao tác</span><b>{summary.avgActionMs ? `${(summary.avgActionMs / 1000).toFixed(1)}s` : '—'} ({summary.actionCount} lần)</b></div>
         <div><span>Lưu trữ phiên</span><b>{endpoint ? `Auto → ${endpoint}` : `Local (${localSessions.length} phiên)`}</b></div>
       </div>

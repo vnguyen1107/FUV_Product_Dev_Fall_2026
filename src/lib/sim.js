@@ -55,7 +55,7 @@ function lastDayText(goal) {
     story: `Hôm nay là Chủ Nhật (chỉ còn 6 tiếng hết tuần). Đạt đủ 400.000đ vào quỹ ${goal} trong tuần này sẽ tăng chuỗi tiết kiệm của bạn từ 6 lên 7 tuần liên tiếp.`,
     steps: [
       {
-        A: `Xem tiến độ chuỗi ngay bên dưới: bạn có thể **góp thêm** cho đủ 400.000đ để **lên chuỗi 7 tuần**, dùng **❄️ Freeze miễn phí** để bảo lưu 6 tuần, hoặc **kết thúc tuần**.`,
+        A: `Xem tiến độ chuỗi ngay bên dưới: bạn có thể **góp thêm** cho đủ 400.000đ để **lên chuỗi 7 tuần**, dùng **🛡️ Bảo vệ chuỗi** (miễn phí) để giữ chuỗi 6 tuần, hoặc **kết thúc tuần**.`,
         B: `Quyết định: có **góp thêm** vào quỹ **${goal}** cho đủ 400.000đ hay không. Không có đáp án đúng hay sai.`,
       },
       {
@@ -210,7 +210,7 @@ export const SIM_SCRIPTS = {
         badge: '⏳ Còn 6h hết Tuần 7',
         title: '🔥 Hạn chót chuỗi 6 tuần · Đi chơi Đà Lạt',
         ...lastDayText('Đi chơi Đà Lạt'),
-        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi chơi Đà Lạt và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bật Freeze, hay kết thúc tuần?',
+        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi chơi Đà Lạt và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bảo vệ chuỗi, hay kết thúc tuần?',
         kind: 'streak_end',
       },
     ],
@@ -335,7 +335,7 @@ export const SIM_SCRIPTS = {
         badge: '⏳ Còn 6h hết Tuần 7',
         title: '🔥 Hạn chót chuỗi 6 tuần · Đi Concert & Tai nghe',
         ...lastDayText('Đi Concert & Tai nghe'),
-        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi Concert & Tai nghe và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bật Freeze, hay kết thúc tuần?',
+        desc: 'Chỉ còn 6 giờ để đạt 400.000đ/tuần cho quỹ Đi Concert & Tai nghe và lên chuỗi 7 tuần. Bạn sẽ góp thêm, bảo vệ chuỗi, hay kết thúc tuần?',
         kind: 'streak_end',
       },
     ],

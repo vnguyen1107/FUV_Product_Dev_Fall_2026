@@ -121,7 +121,7 @@ export default function QuyHome({ nav }) {
                         {stWin
                           ? `🔥 Đủ ${shortK(st.cycleTarget)} tuần này · Chuỗi ${st.streakCount} tuần`
                           : st.stage === 'freeze'
-                            ? `❄️ Đã bảo lưu chuỗi ${st.streakCount} tuần`
+                            ? `🛡️ Chuỗi ${st.streakCount} tuần đang được bảo vệ`
                             : `Tuần này: ${shortK(st.cyclePaid || 0)}/${shortK(st.cycleTarget)} → lên ${(st.baseStreak ?? st.streakCount) + 1} tuần`}
                       </div>
                     )}
