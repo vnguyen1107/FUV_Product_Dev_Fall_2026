@@ -99,6 +99,7 @@ Newest first. One line per push (or per logical change if a push holds several),
 `- **YYYY-MM-DD HH:MM · Name (AI) · short title.** What: … Why: … Files: … Checked: … Heads-up: … (or "none")`
 
 <!-- new log entries go right below this line -->
+- 13/12/2026 · Liam + Claude: Version A: restyled the Tự động góp entry in the Góp quỹ / Rút / Chuyển sheets as a white card (pink line icon, "Đang bật"/"Tạm dừng" pill, grey details, pink chevron) to match the amount card.
 - 13/12/2026 · Liam + Claude: Version A streak card: "Bảo vệ chuỗi" button disappears once this period is paid in full (and on chuỗi tăng). Paid-but-not-yet-increased state (Tết seed) now reads "Đã góp đủ … · chuỗi N an toàn" + "✓ Đã góp đủ" instead of "còn 0đ".
 - 13/12/2026 · Liam + Claude: Version A iOS widget preview: the scene backgrounds never loaded (cards looked see-through); replaced with solid MoMo-pink CSS gradients per streak state (white→blush for start/mid, wine+gold for sát hạn, bright pink for chuỗi tăng, plum for bảo vệ) and a solid pink 2x2. Unused scene SVG imports removed.
 - 13/12/2026 · Liam + Claude: Version A: moved the "Tự động góp" row off the balance card into the Góp quỹ and Rút / Chuyển sheets (event `auto_pull_entry_tap`). B unchanged.

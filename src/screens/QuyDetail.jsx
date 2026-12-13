@@ -600,16 +600,26 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
           </div>
 
           {isA && (
-            <button className={`auto-row in-sheet ${q.autoPull ? (q.autoPull.active ? 'on' : 'paused') : ''}`} onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_entry_tap', props: { quyId: q.id, from: mode } }); onOpenAuto?.() }}>
-              <span className="auto-ico" aria-hidden="true">{q.autoPull && !q.autoPull.active ? '⏸' : '🔁'}</span>
-              <span className="grow">
-                {!q.autoPull && (mode === 'gop'
-                  ? <><b>Tự động góp</b> · không cần góp tay mỗi lần nhận lương</>
-                  : <><b>Tự động góp</b> · quỹ tự được góp lại theo lịch bạn đặt</>)}
-                {q.autoPull?.active && <><b>Tự động góp {describeAuto(q.autoPull).short}</b><span className="auto-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span></>}
-                {q.autoPull && !q.autoPull.active && <><b>Tự động góp đang tạm dừng</b>{q.autoPull.doneAt && <span className="auto-next">Đã đủ mục tiêu</span>}</>}
+            <button className="card apr-card" onClick={() => { dispatch({ type: 'LOG', name: 'auto_pull_entry_tap', props: { quyId: q.id, from: mode } }); onOpenAuto?.() }}>
+              <span className="apr-ico" aria-hidden="true"><UAuto size={22} /></span>
+              <span className="apr-body">
+                <span className="apr-title">
+                  Tự động góp
+                  {q.autoPull?.active && <span className="apr-pill on">Đang bật</span>}
+                  {q.autoPull && !q.autoPull.active && <span className="apr-pill paused">Tạm dừng</span>}
+                </span>
+                {!q.autoPull && (
+                  <span className="apr-sub">{mode === 'gop' ? 'Góp theo lịch, không cần nhớ' : 'Tự góp bù lại theo lịch bạn đặt'}</span>
+                )}
+                {q.autoPull?.active && <>
+                  <span className="apr-sub">{describeAuto(q.autoPull).short}</span>
+                  <span className="apr-next">Lần tới {fmtDate(q.autoPull.nextRun)}</span>
+                </>}
+                {q.autoPull && !q.autoPull.active && (
+                  <span className="apr-sub">{q.autoPull.doneAt ? 'Đã đủ mục tiêu' : 'Bật lại bất cứ lúc nào'}</span>
+                )}
               </span>
-              <IChevron size={18} sw={2.2} />
+              <span className="chev-pink" aria-hidden="true"><IChevron size={18} sw={2.4} /></span>
             </button>
           )}
 

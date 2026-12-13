@@ -951,14 +951,6 @@ h1, h2, h3 { margin: 0; }
 .auto-summary { display: flex; align-items: center; gap: 8px; margin: -2px 0 14px; padding: 10px 12px; border-radius: 12px; background: #ECFDF3; border: 1px solid #B7EBCB; font-size: 13.5px; color: #14532D; }
 .auto-run { flex: none; font-size: 12.5px; font-weight: 700; color: #0E7A3E; background: #fff; border: 1px solid #B7EBCB; border-radius: 9px; padding: 5px 9px; }
 
-/* auto-pull row (now shown in the Góp quỹ / Rút / Chuyển sheet) */
-.auto-row { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 14px; padding: 11px 12px; border-radius: 10px; background: #F7F7F9; text-align: left; font-size: 13.5px; color: #3a3a3c; line-height: 1.35; }
-.auto-row b { font-weight: 600; color: #1d1d1f; }
-.auto-row.on { background: #ECFDF3; }
-.auto-row.on b { color: #0E7A3E; }
-.auto-row.paused { background: #FFF7E6; }
-.auto-ico { font-size: 18px; flex: none; }
-.auto-next { display: block; font-size: 12.5px; color: #6e6e73; margin-top: 1px; }
 
 /* compact streak row in "Theo dõi quỹ" */
 .sinl { display: flex; align-items: center; gap: 12px; padding: 12px; }
@@ -1334,10 +1326,6 @@ h1, h2, h3 { margin: 0; }
 .streak-off { padding: 4px 4px 8px; font-size: 15.5px; line-height: 1.5; color: #3a3a3c; }
 .streak-off p + p { margin-top: 8px; }
 .streak-off-cancel { display: block; width: 100%; margin-top: 10px; padding: 10px; font-size: 15.5px; font-weight: 600; color: #6e6e73; }
-/* Tự động góp entry inside the Góp quỹ / Rút / Chuyển sheet (A) */
-.auto-row.in-sheet { margin-top: 10px; background: #fff; border: 1px solid #ECECF0; }
-.auto-row.in-sheet.on { background: #ECFDF3; border-color: #B7EBCB; }
-.auto-row.in-sheet.paused { background: #FFF7E6; border-color: #F6DFAE; }
 
 /* ---------- Widget colours (13/12/2026): solid MoMo-pink cards so they stand out on the home screen ---------- */
 .sw-4x2, .sw-2x2 { isolation: isolate; }
@@ -1394,3 +1382,15 @@ h1, h2, h3 { margin: 0; }
 .sw-2x2 .sw-fill { background: linear-gradient(90deg, #FFD15C 0%, #FFF3B0 100%); }
 .sw-2x2-streak { color: #C2410C; }
 .sw-2x2-chip { color: #A50064; background: #fff; }
+
+/* Tự động góp entry in the Góp quỹ / Rút / Chuyển sheet (A): same card language as the amount card */
+.apr-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 14px; border: 1px solid #EEE; text-align: left; }
+.apr-card:active { background: #FAFAFB; }
+.apr-ico { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FDEFF5; color: var(--pink-text); display: flex; align-items: center; justify-content: center; }
+.apr-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.apr-title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: #1d1d1f; }
+.apr-sub { font-size: 13.5px; color: #3a3a3c; line-height: 1.35; }
+.apr-next { font-size: 12.5px; color: #8e8e93; }
+.apr-pill { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.apr-pill.on { background: #E7F8EE; color: #0E7A3E; }
+.apr-pill.paused { background: #FFF4E0; color: #A15C00; }
