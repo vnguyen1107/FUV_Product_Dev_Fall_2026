@@ -252,6 +252,7 @@
 .g-text:focus { border-color: var(--g-ink); }
 /* recap */
 .g-recap { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.g-nw { white-space: nowrap; }
 .g-tile { padding: 13px 15px; border-radius: 16px; background: #fff; border: 1.5px solid var(--g-line); }
 .g-tile-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: var(--g-muted); }
 .g-tile-v { margin-top: 4px; font-family: var(--g-num); font-size: 22px; font-weight: 800; color: var(--g-ink); font-variant-numeric: tabular-nums; }

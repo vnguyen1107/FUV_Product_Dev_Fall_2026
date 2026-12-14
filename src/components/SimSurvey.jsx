@@ -208,7 +208,7 @@ function Recap({ state, sc, twoRuns }) {
       <div className="g-recap">
         <div className="g-tile">
           <div className="g-tile-h"><span aria-hidden="true">{sc.emoji}</span>{sc.expense}</div>
-          <div className="g-tile-v">{vnd(duePaid)} <small>đã chi · dự tính {vnd(SIM_GOAL_AMOUNT)}</small></div>
+          <div className="g-tile-v">{vnd(duePaid)} <small>đã chi · <span className="g-nw">dự tính {vnd(SIM_GOAL_AMOUNT)}</span></small></div>
           {sources.length > 0 && <div className="g-tile-s">Trả từ: {sources.join(' · ')}</div>}
         </div>
         <div className="g-tile">
