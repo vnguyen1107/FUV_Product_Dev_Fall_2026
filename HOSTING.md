@@ -12,9 +12,9 @@ You only set this up once, in a browser (a phone works). The code is already in 
 
 | Link | What it is |
 |---|---|
-| `https://<project>.vercel.app/a` | **Tester link, version A (MVP).** Intro → 7 tasks → 5 questions. Data is recorded. |
+| `https://<project>.vercel.app/a` | **Tester link, version A (MVP).** Intro → 7 tasks → 7 questions. Data is recorded. |
 | `https://<project>.vercel.app/b` | **Tester link, version B (MoMo gốc).** Same flow. Data is recorded. |
-| `https://<project>.vercel.app/1` | **Tester link, both versions: gốc → MVP.** One intro → 7 tasks on B → 5 questions → 7 tasks on A → 5 questions. Two rows per tester. |
+| `https://<project>.vercel.app/1` | **Tester link, both versions: gốc → MVP.** One intro → 7 tasks on B → 7 questions → 7 tasks on A → 7 questions. Two rows per tester. |
 | `https://<project>.vercel.app/2` | **Tester link, both versions: MVP → gốc.** Same flow, A first. |
 | `https://<project>.vercel.app/mvp` | MVP showcase (locked A). Nothing is recorded. |
 | `https://<project>.vercel.app/goc` | MoMo gốc showcase (locked B). Nothing is recorded. |
