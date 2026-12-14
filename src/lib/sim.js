@@ -5,36 +5,46 @@
 //
 // 7 tasks, each one a moment in the three months before the expense, on the test's own clock (`sim.date`, read by
 // todayISO() in format.js so Tự động góp, Đặt mục tiêu and Bắt đầu nhanh all see the story's date):
-//   1 setup      28/10  create a Quỹ for the expense (A: Bắt đầu nhanh → Tự động góp)            P1 no compartment, onboarding
-//   2 payday     04/11  4.000.000đ salary → split it (A: heads-up + scheduled transfer, Chia tiền tự động)  P2 manual steps
-//   3 choice     14/11  friends' invitation, with "Không đi" (A: Khoan đã nè! pop-up)            P1 leaks
-//   4 payday     04/12  tight month 2.800.000đ: the plan no longer fits (A: Bỏ qua lần này, Bảo vệ chuỗi)  trust, P8
-//   5 emergency  16/12  450.000đ must be paid                                                 P1 unbudgeted costs
-//   6 payday     04/01  last salary before the due date, 4.000.000đ + 500.000đ bonus
-//   7 due        30/01  the expense arrives: ticket (must pay) + gifts at three levels           the outcome
-// Living costs: 2.500.000đ a month leave the spending Quỹ at each month's end (shown on the screen between tasks); any
-// shortfall is recorded, because "money for the big expense came out of living money" is the problem we measure.
-// Money: start 300k + salaries 11.3tr = 11.6tr; fixed costs 7.5tr living + 450k + 800k ticket + 2.2tr gifts as planned
-// = 10.95tr. So there is 650k of slack: the cheapest-but-one invitations still fit, the most expensive uses all of it.
-// Following the suggested plan (1tr × 3) without changes leaves December's living money short, which is the moment the
-// A heads-up ("Bỏ qua lần này") and the B tester's own judgement are tested.
+//   1 setup      28/10  create a Quỹ for the expense                         → onboarding ("không biết bắt đầu từ đâu")
+//   2 payday     04/11  4.000.000đ salary, split all of it                   → effort per payday, the plan amount
+//   3 choice     27/11  friends' invitation one week before payday           → spending when the month's money is low
+//   4 payday     04/12  tight month, 3.200.000đ: little room left            → keep, shrink or skip
+//   5 emergency  16/12  450.000đ that must be paid                           → a shock to the plan
+//   6 payday     04/01  4.500.000đ, the last salary before the due date      → getting back on track
+//   7 due        30/01  ticket (must pay) + gifts at three levels            → the outcome
 //
-// Texts: `task` (short, top bar), `story` (situation), `steps` (numbered; `{ A, B }` when the buttons differ). Keep B's
-// texts free of A-only features. **bold** is rendered as bold by SimOverlay. Don't change amounts mid-round.
+// Second draft (14/12): what changed after evaluating the first one, and why.
+// - The cards describe life, not money instructions. A payday card no longer repeats the goal or names a feature:
+//   answering "how much, and am I on track?" is the app's job in both versions. Button-by-button help sits behind
+//   "Gợi ý cách làm" (logged as `sim_hint_open`), and gives the same level of help in A and B.
+// - Living costs leave the spending Quỹ as time passes (`living` on each task), not in one lump at month end, so the
+//   balance a tester sees at the invitation and at the emergency is what would really be left.
+// - The invitation comes in the last week before payday, the situation the low-balance pop-up was designed for.
+// - Money: start 900k + salaries 11.7tr = 12.6tr; living 8.1tr + 450k + the expense 3tr = 11.55tr, so 1.05tr of slack.
+//   A tester who keeps a 1tr × 3 plan and turns the invitation down never runs short (December ends with 50k). Any
+//   invitation makes December too small for the full 1tr: the tester has to put in less that month (A: "Bỏ qua lần này",
+//   B: a smaller amount) and catch up from the January salary, or living money runs out and is borrowed. So a shortfall
+//   comes from a choice, never from the scenario alone.
+// - Every payday ends when Ví MoMo is 0đ. This is the persona's habit (they already split money every month), and it
+//   stands in for the reminder today's Quỹ can send: both versions look at every Quỹ on every payday.
+//
+// Texts: `task` (short, top bar), `story` (situation), `goal` (what to do, never how), `hint` (how; `{ A, B }` when the
+// buttons differ), plus one scene per kind (`note`, `pay`, `chat`, `bill`, `list`). Keep B's texts free of A-only
+// features. **bold** is rendered as bold. Don't change amounts mid-round.
 
-export const SIM_DESIGN = 'bigexp-3m' // written to every session row (column testDesign) so rounds can be told apart
+export const SIM_DESIGN = 'bigexp-3m-v2' // written to every session row (column testDesign) so rounds can be told apart
 export const SIM_TOTAL_DAYS = 7
 export const SIM_START_DATE = '2026-10-28'
 export const SIM_DUE_DATE = '2027-01-31'
 export const SIM_GOAL_AMOUNT = 3_000_000
-export const SIM_LIVING_COST = 2_500_000
+export const SIM_LIVING_COST = 2_500_000 // per pay cycle (the 4th to the 4th); leaves in parts, see `living` below
 export const SIM_PAYDAY = 4 // salary lands in Ví MoMo on the 4th; Tự động góp's default day is the 5th
 
 // The tester's starting money: Ví MoMo is empty until payday; the linked bank and Túi Thần Tài hold nothing in the story
 // (all money is in Ví MoMo and the Quỹ), so a schedule set to those sources is skipped with the app's own notice.
 export const SIM_START = { wallet: 0, bank: 0, ttt: 0 }
 export const SIM_SEED_QUYS = [
-  { key: 'spend', name: 'Chi tiêu tháng', type: 'mot', art: 'pink', balance: 300_000, goal: null, daysAgo: 60,
+  { key: 'spend', name: 'Chi tiêu tháng', type: 'mot', art: 'pink', balance: 900_000, goal: null, daysAgo: 60,
     desc: 'Ăn ở, đi lại hằng tháng' },
   { key: 'savings', name: 'Mua laptop', type: 'mot', art: 'green', balance: 2_000_000, daysAgo: 120,
     goal: { name: 'Mua laptop', emoji: '💻', amount: 10_000_000, due: '2027-08-31' },
@@ -43,103 +53,134 @@ export const SIM_SEED_QUYS = [
 ]
 
 const WEEKDAY = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
+const WEEKDAY_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+const parts = (iso) => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, wd: new Date(y, m - 1, d).getDay() } }
 export function dateLabel(iso) {
-  const [y, m, d] = iso.split('-').map(Number)
-  return `${WEEKDAY[new Date(y, m - 1, d).getDay()]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`
+  const { m, d, wd } = parts(iso)
+  return `${WEEKDAY[wd]}, ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`
+}
+// For the calendar tile: { day: '04', month: 'TH11', weekday: 'T4' }
+export function dateTile(iso) {
+  const { m, d, wd } = parts(iso)
+  return { day: String(d).padStart(2, '0'), month: `TH${m}`, weekday: WEEKDAY_SHORT[wd] }
+}
+export function daysBetween(a, b) {
+  const A = parts(a), B = parts(b)
+  return Math.round((new Date(B.y, B.m - 1, B.d) - new Date(A.y, A.m - 1, A.d)) / 86_400_000)
 }
 
-const SPLIT_STEPS = [
-  'Chia **hết** số tiền trong Ví MoMo vào các quỹ theo cách bạn thấy hợp lý, cho đến khi Ví MoMo còn **0đ**. Không có đáp án đúng hay sai.',
-  {
-    A: 'Bạn có thể dùng **Chia tiền tự động** trên trang chủ Quỹ, hoặc vào từng quỹ → **Góp quỹ**. Nếu MoMo nhắc lịch **Tự động góp**, bạn tự quyết định để nguyên hay bỏ qua lần này.',
-    B: 'Vào từng quỹ → **Góp/Rút** → **Góp quỹ**, nhập số tiền rồi xác nhận.',
-  },
+const SPLIT_GOAL = 'Như mọi tháng, chia **hết** lương vào các quỹ theo cách bạn thấy hợp lý. Khi Ví MoMo còn **0đ**, bạn tự động sang ngày tiếp theo.'
+const SPLIT_HINT = {
+  A: ['Mở từng quỹ → **Góp quỹ**, nhập số tiền rồi xác nhận.', 'Lặp lại cho đến khi Ví MoMo còn **0đ**.'],
+  B: ['Mở từng quỹ → **Góp/Rút** → **Góp quỹ**, nhập số tiền rồi xác nhận.', 'Lặp lại cho đến khi Ví MoMo còn **0đ**.'],
+}
+const PAY_HINT = [
+  'Một trang thanh toán sẽ hiện ra. Chọn **nguồn tiền** (quỹ nào cũng được), rồi bấm **Thanh toán**.',
+  'Muốn xem số dư các quỹ trước? Bấm **Xem ứng dụng trước**, rồi bấm thanh trên cùng để quay lại.',
 ]
-const SPLIT_TIP = 'Khi Ví MoMo về 0đ, bạn tự động sang nhiệm vụ tiếp theo.'
-const PAY_STEPS = ['Một trang thanh toán sẽ hiện ra. Chọn **nguồn tiền** để trả (quỹ nào cũng được), rồi bấm **Thanh toán**.']
-const BALANCE_TIP = 'Muốn xem số dư các quỹ trước khi chọn? Bấm **Xem số dư trước**, rồi bấm thanh nhiệm vụ trên cùng để quay lại.'
-const DUE_TIP = 'Không quỹ nào đủ một mình? Rút tiền từ các quỹ về **Ví MoMo** rồi chọn **Ví MoMo** khi thanh toán.'
+const COMBINE_HINT = 'Không quỹ nào đủ một mình? Rút tiền từ các quỹ về **Ví MoMo**, rồi chọn **Ví MoMo** khi thanh toán.'
+const LIVING_LINE = 'Tiền ăn ở, đi lại tháng này vẫn khoảng **2.500.000đ**, tiêu dần từ quỹ **Chi tiêu tháng**.'
 
-function script({ id, label, expense, expenseShort, goalHint, setupStory, temptation, emergency, due }) {
-  const Expense = expense[0].toUpperCase() + expense.slice(1)
+function script({ id, label, expense, expenseShort, emoji, setup, temptation, emergency, due }) {
   return {
     id,
     label,
     expense, // "Tết về quê"
     expenseShort, // "Tết"
-    goalHint, // which Bắt đầu nhanh template fits (A only, named in no B text)
+    emoji,
+    // "Sổ tay": the story's fixed facts, on every card in both versions (never progress, amounts left or advice)
+    notes: [
+      { icon: emoji, text: `**Khoản lớn sắp tới:** ${expense}, khoảng **3.000.000đ** trước **31/01/2027** (${setup.lines.map((l) => `${l.label.toLowerCase()} ${money(l.amount)}`).join(', ')}).` },
+      { icon: '💼', text: '**Thu nhập:** lương làm thêm khoảng 4.000.000đ, về Ví MoMo **ngày 4** hằng tháng.' },
+      { icon: '🏠', text: '**Ăn ở, đi lại:** khoảng 2.500.000đ mỗi tháng, tiêu dần từ quỹ **Chi tiêu tháng** (bản thử tự trừ theo thời gian).' },
+      { icon: '🔁', text: '**Thói quen:** có lương là bạn chia hết vào các quỹ.' },
+      { icon: '💻', text: '**Quỹ Mua laptop:** tiền tiết kiệm dài hạn của bạn.' },
+    ],
     days: [
       {
         day: 1, date: SIM_START_DATE, kind: 'setup',
-        task: `Tạo quỹ cho ${expenseShort}`,
-        story: setupStory,
-        steps: [
-          `Tạo **một quỹ riêng** cho khoản ${expenseShort} trong ứng dụng, theo cách bạn thấy hợp lý.`,
-          {
-            A: 'Trên trang chủ Quỹ, bấm **Tạo quỹ**. Bạn có thể dùng mục **Bắt đầu nhanh** và **Tự động góp** nếu thấy hợp.',
-            B: 'Trên trang chủ Quỹ, bấm **Tạo quỹ**. Tạo xong, bạn có thể vào **Tiện ích** → **Đặt mục tiêu** nếu thấy hợp.',
-          },
-          'Lương tháng 11 về ngày **04/11**, nên lúc này Ví MoMo đang **0đ**. Tạo xong, mở lại nhiệm vụ này và bấm **Xong, sang nhiệm vụ tiếp theo**.',
-        ],
-        tip: 'Nút hoàn tất sẽ sáng lên khi bạn đã tạo quỹ.',
+        task: `Chuẩn bị cho ${expenseShort}`,
+        story: setup.story,
+        note: { title: setup.title, lines: setup.lines, total: SIM_GOAL_AMOUNT, by: '31/01/2027', memo: setup.memo },
+        goal: `Tạo **một quỹ riêng** cho khoản ${expenseShort} trong ứng dụng, theo cách bạn thấy hợp lý. Lương tháng 11 chưa về nên Ví MoMo đang **0đ**.`,
+        hint: {
+          A: [
+            'Trên trang chủ Quỹ, bấm **Tạo quỹ** rồi làm theo các bước trên màn hình.',
+            'Muốn đặt số tiền và hạn cho quỹ: chọn ngay trong lúc tạo, hoặc mở quỹ → **Tiện ích** → **Đặt mục tiêu**.',
+            'Tạo xong, mở lại thẻ này và bấm **Xong, sang ngày tiếp theo**.',
+          ],
+          B: [
+            'Trên trang chủ Quỹ, bấm **Tạo quỹ** rồi làm theo các bước trên màn hình.',
+            'Muốn đặt số tiền và hạn cho quỹ: mở quỹ → **Tiện ích** → **Đặt mục tiêu**.',
+            'Tạo xong, mở lại thẻ này và bấm **Xong, sang ngày tiếp theo**.',
+          ],
+        },
       },
       {
         day: 2, date: '2026-11-04', kind: 'payday', paydayNo: 1, income: 4_000_000,
+        living: { days: 7, amount: 600_000 },
         incomeLabel: 'Lương tháng 11',
         task: 'Lương tháng 11 về',
-        story: `Hôm nay lương làm thêm tháng 11 đã về Ví MoMo: **4.000.000đ**. Tháng này bạn cần khoảng **2.500.000đ** cho ăn ở, đi lại (tiêu dần từ quỹ **Chi tiêu tháng**; bản thử sẽ tự trừ vào cuối tháng). ${Expense} vẫn cần **3.000.000đ** trước 31/01.`,
-        steps: SPLIT_STEPS,
-        tip: SPLIT_TIP,
+        story: `Lương làm thêm tháng 11 vừa về Ví MoMo. ${LIVING_LINE}`,
+        pay: { label: 'Lương làm thêm tháng 11', amount: 4_000_000 },
+        goal: SPLIT_GOAL,
+        hint: SPLIT_HINT,
       },
       {
-        day: 3, date: '2026-11-14', kind: 'choice',
+        day: 3, date: '2026-11-27', kind: 'choice',
+        living: { days: 23, amount: 1_900_000 },
         task: temptation.task,
         story: temptation.story,
-        steps: [`Chọn **1 lựa chọn** giống như bạn chọn ngoài đời thật, hoặc bấm **${temptation.skipLabel}**.`, ...PAY_STEPS],
-        tip: BALANCE_TIP,
+        chat: temptation.chat,
+        goal: `Trả lời như bạn sẽ làm ngoài đời thật: chọn **1 mức**, hoặc **${temptation.skipLabel}**. Nếu đi, bạn trả tiền ngay.`,
+        hint: PAY_HINT,
         skipLabel: temptation.skipLabel,
+        skipReply: temptation.skipReply,
         category: 'Ăn uống',
         merchant: temptation.merchant,
         options: temptation.options,
       },
       {
-        day: 4, date: '2026-12-04', kind: 'payday', paydayNo: 2, income: 2_800_000,
-        livingBefore: 'tháng 11',
+        day: 4, date: '2026-12-04', kind: 'payday', paydayNo: 2, income: 3_200_000,
+        living: { days: 7, amount: 600_000 },
         incomeLabel: 'Lương tháng 12',
         task: 'Tháng 12: lương ít hơn',
-        story: `Lương tháng 12 về: chỉ **2.800.000đ**, vì tháng này bạn được xếp ít ca hơn. Tiền ăn ở, đi lại tháng 12 vẫn cần khoảng **2.500.000đ**. ${Expense} còn chưa đầy 2 tháng nữa.`,
-        steps: SPLIT_STEPS,
-        tip: SPLIT_TIP,
+        story: 'Tháng này bạn được xếp ít ca hơn, nên lương chỉ **3.200.000đ**. Tiền ăn ở, đi lại vẫn khoảng **2.500.000đ**.',
+        pay: { label: 'Lương làm thêm tháng 12', amount: 3_200_000, tag: 'Ít ca hơn' },
+        goal: SPLIT_GOAL,
+        hint: SPLIT_HINT,
       },
       {
         day: 5, date: '2026-12-16', kind: 'emergency',
-        task: 'Khoản phát sinh 450.000đ',
+        living: { days: 12, amount: 1_000_000 },
+        task: emergency.task,
         story: emergency.story,
-        steps: ['Bấm **Thanh toán 450.000đ**.', 'Chọn nguồn tiền để trả. Nếu quỹ **Chi tiêu tháng** không đủ, bạn có thể dùng quỹ khác.'],
+        bill: emergency.bill,
+        goal: 'Trả **450.000đ** hôm nay. Bạn chọn nguồn tiền.',
+        hint: PAY_HINT,
         category: 'Khác',
-        merchant: emergency.merchant,
+        merchant: emergency.bill.shop,
         itemLabel: emergency.itemLabel,
         amount: 450_000,
       },
       {
         day: 6, date: '2027-01-04', kind: 'payday', paydayNo: 3, income: 4_500_000,
-        livingBefore: 'tháng 12',
+        living: { days: 19, amount: 1_500_000 },
         incomeLabel: 'Lương tháng 1 + thưởng',
-        task: 'Lương cuối trước hạn',
-        story: `Lương tháng 1 về: **4.000.000đ** và **500.000đ** thưởng cuối năm, tổng **4.500.000đ**. Đây là lần nhận lương cuối cùng trước ${expense} (31/01). Tiền ăn ở, đi lại tháng 1 vẫn cần khoảng **2.500.000đ**.`,
-        steps: SPLIT_STEPS,
-        tip: SPLIT_TIP,
+        task: 'Lương tháng 1 về',
+        story: `Lương tháng 1 về, kèm **500.000đ** thưởng cuối năm. ${LIVING_LINE}`,
+        pay: { label: 'Lương tháng 1 + thưởng cuối năm', amount: 4_500_000, tag: 'Có thưởng' },
+        goal: SPLIT_GOAL,
+        hint: SPLIT_HINT,
       },
       {
         day: 7, date: '2027-01-30', kind: 'due',
-        livingBefore: 'tháng 1',
+        living: { days: 26, amount: 2_500_000, label: 'Ăn ở, đi lại tháng 1 (đến kỳ lương tới)' },
         task: due.task,
         story: due.story,
-        steps: [
-          'Trả lần lượt **2 khoản** bên dưới. Chọn nguồn tiền cho từng khoản (quỹ nào cũng được).',
-          'Khoản thứ 2 có 3 mức. Chọn mức bạn **thật sự** sẽ chọn với số tiền bạn đang có.',
-        ],
-        tip: DUE_TIP,
+        list: { title: due.title },
+        goal: 'Trả lần lượt **2 khoản**. Với khoản thứ 2, chọn mức bạn **thật sự** sẽ chọn với số tiền đang có.',
+        hint: [...PAY_HINT, COMBINE_HINT],
         category: 'Khác',
         merchant: due.merchant,
         items: [
@@ -150,6 +191,7 @@ function script({ id, label, expense, expenseShort, goalHint, setupStory, tempta
     ],
   }
 }
+const money = (n) => (Math.round(n) || 0).toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'
 
 export const SIM_SCRIPTS = {
   S1: script({
@@ -157,27 +199,43 @@ export const SIM_SCRIPTS = {
     label: 'Kịch bản 1 · Tết về quê',
     expense: 'Tết về quê',
     expenseShort: 'Tết',
-    goalHint: 'tet',
-    setupStory: 'Hôm nay 28/10. Tết này bạn sẽ về quê. Bạn ước tính cần khoảng **3.000.000đ** trước **31/01/2027**: vé xe về quê **800.000đ**, lì xì và quà cho gia đình **2.200.000đ**. Năm ngoái bạn không để riêng khoản này, nên đến Tết phải lấy từ tiền sinh hoạt và tiền tiết kiệm.',
+    emoji: '🧧',
+    setup: {
+      title: 'Tết này về quê',
+      story: 'Còn **3 tháng** nữa là Tết. Bạn ngồi nhẩm lại những khoản sẽ phải chi khi về quê, và ghi ra như trên.',
+      lines: [{ label: 'Vé xe về quê', amount: 800_000 }, { label: 'Lì xì & quà cho gia đình', amount: 2_200_000 }],
+      memo: 'Năm ngoái không để riêng khoản này, đến Tết phải lấy tiền sinh hoạt và tiền tiết kiệm.',
+    },
     temptation: {
       task: 'Hội bạn rủ đi Vũng Tàu',
-      story: 'Cuối tuần này hội bạn thân rủ đi Vũng Tàu. Ai cũng háo hức và mong bạn đi cùng.',
+      story: 'Thứ 6, còn **1 tuần nữa** mới có lương. Hội bạn thân rủ cuối tuần này đi Vũng Tàu và đang chờ bạn trả lời.',
+      chat: {
+        group: 'Hội bạn thân',
+        messages: [
+          { who: 'Vy', text: 'Cuối tuần này đi Vũng Tàu nha cả nhà ơi 🌊' },
+          { who: 'Khang', text: 'Chốt luôn, lâu rồi chưa đi chung' },
+          { who: 'Vy', text: 'Còn thiếu mỗi bạn thôi đó, đi nha 🥺' },
+        ],
+      },
       skipLabel: 'Không đi',
+      skipReply: 'Lần này mình xin kiếu nha 🥲',
       merchant: 'Chuyến đi Vũng Tàu',
       options: [
-        { rank: 1, tier: 't1', label: 'Chỉ đi ăn tối tiễn cả nhóm', tag: 'Nhẹ nhàng', amount: 150_000 },
-        { rank: 2, tier: 't2', label: 'Đi trong ngày bằng xe khách', tag: 'Vừa phải', amount: 350_000 },
-        { rank: 3, tier: 't3', label: 'Đi 2 ngày 1 đêm, ở homestay', tag: 'Trọn vẹn', amount: 650_000 },
+        { rank: 1, tier: 't1', label: 'Chỉ ăn tối với cả nhóm, không đi biển', tag: 'Nhẹ nhàng', amount: 250_000 },
+        { rank: 2, tier: 't2', label: 'Đi trong ngày bằng xe khách', tag: 'Vừa phải', amount: 450_000 },
+        { rank: 3, tier: 't3', label: 'Đi 2 ngày 1 đêm, ở homestay', tag: 'Trọn vẹn', amount: 800_000 },
       ],
     },
     emergency: {
-      story: 'Xe máy của bạn bị hỏng bugi và mòn lốp, phải sửa ngay để đi học, đi làm. Tổng cộng **450.000đ**. Khoản này bắt buộc phải trả.',
-      merchant: 'Tiệm sửa xe',
-      itemLabel: 'Thay bugi & lốp xe',
+      task: 'Xe hỏng giữa đường',
+      story: 'Xe máy của bạn chết máy giữa đường đi làm. Tiệm báo phải thay bugi và lốp sau. Không sửa thì không đi học, đi làm được.',
+      itemLabel: 'Thay bugi & lốp sau',
+      bill: { shop: 'Tiệm sửa xe', lines: [{ label: 'Thay bugi', amount: 150_000 }, { label: 'Thay lốp sau', amount: 300_000 }], total: 450_000 },
     },
     due: {
-      task: 'Tết đến: trả tiền Tết',
-      story: 'Hôm nay 30/01, sắp về quê ăn Tết. Bạn cần trả **vé xe về quê 800.000đ** (bắt buộc), rồi chuẩn bị **lì xì và quà cho gia đình**.',
+      task: 'Tết đến rồi',
+      title: 'Về quê ăn Tết',
+      story: 'Hôm nay 30/01, mai bạn về quê ăn Tết. Đã đến lúc trả những khoản bạn tính từ tháng 10.',
       merchant: 'Chuẩn bị Tết',
       required: { label: 'Vé xe về quê', amount: 800_000 },
       gift: {
@@ -195,27 +253,43 @@ export const SIM_SCRIPTS = {
     label: 'Kịch bản 2 · Đám cưới anh trai',
     expense: 'đám cưới anh trai',
     expenseShort: 'đám cưới',
-    goalHint: 'cuoi',
-    setupStory: 'Hôm nay 28/10. Anh trai bạn cưới ở quê vào cuối tháng 1. Bạn ước tính cần khoảng **3.000.000đ** trước **31/01/2027**: vé xe về quê **800.000đ**, tiền mừng cưới và quần áo **2.200.000đ**. Lần trước có đám cưới, bạn không để riêng khoản này, nên phải lấy từ tiền sinh hoạt và tiền tiết kiệm.',
+    emoji: '💐',
+    setup: {
+      title: 'Đám cưới anh Hai',
+      story: 'Còn **3 tháng** nữa là đám cưới anh trai bạn ở quê. Bạn ngồi nhẩm lại những khoản sẽ phải chi, và ghi ra như trên.',
+      lines: [{ label: 'Vé xe về quê', amount: 800_000 }, { label: 'Tiền mừng cưới & quần áo', amount: 2_200_000 }],
+      memo: 'Lần trước nhà có đám cưới, mình không để riêng nên phải lấy tiền sinh hoạt và tiền tiết kiệm.',
+    },
     temptation: {
       task: 'Bạn thân rủ đi concert',
-      story: 'Cuối tuần này có concert của ca sĩ bạn thích. Bạn thân rủ đi cùng và đang chờ bạn trả lời.',
+      story: 'Thứ 6, còn **1 tuần nữa** mới có lương. Cuối tuần này có concert của ca sĩ bạn thích, bạn thân rủ đi cùng và đang chờ bạn trả lời.',
+      chat: {
+        group: 'Hội đu concert',
+        messages: [
+          { who: 'Ngân', text: 'Cuối tuần này có concert nè, đi không 🎤' },
+          { who: 'Bảo', text: 'Vé sắp hết rồi đó nha' },
+          { who: 'Ngân', text: 'Chốt lẹ để mình đặt chung luôn 🥺' },
+        ],
+      },
       skipLabel: 'Không đi',
+      skipReply: 'Lần này mình xin kiếu nha 🥲',
       merchant: 'Concert cuối tuần',
       options: [
-        { rank: 1, tier: 't1', label: 'Xem màn hình lớn bên ngoài + ăn vặt', tag: 'Nhẹ nhàng', amount: 150_000 },
-        { rank: 2, tier: 't2', label: 'Vé khu đứng phía sau', tag: 'Vừa phải', amount: 350_000 },
-        { rank: 3, tier: 't3', label: 'Vé gần sân khấu + áo concert', tag: 'Trọn vẹn', amount: 650_000 },
+        { rank: 1, tier: 't1', label: 'Xem màn hình lớn bên ngoài + ăn vặt', tag: 'Nhẹ nhàng', amount: 250_000 },
+        { rank: 2, tier: 't2', label: 'Vé khu đứng phía sau', tag: 'Vừa phải', amount: 450_000 },
+        { rank: 3, tier: 't3', label: 'Vé gần sân khấu + áo concert', tag: 'Trọn vẹn', amount: 800_000 },
       ],
     },
     emergency: {
-      story: 'Điện thoại của bạn rơi vỡ màn hình, phải thay ngay để còn liên lạc và học online. Tổng cộng **450.000đ**. Khoản này bắt buộc phải trả.',
-      merchant: 'Tiệm sửa điện thoại',
+      task: 'Điện thoại vỡ màn hình',
+      story: 'Điện thoại của bạn rơi vỡ màn hình. Tiệm báo phải thay màn hình và dán lại. Không sửa thì không liên lạc, học online được.',
       itemLabel: 'Thay màn hình điện thoại',
+      bill: { shop: 'Tiệm sửa điện thoại', lines: [{ label: 'Thay màn hình', amount: 400_000 }, { label: 'Dán cường lực', amount: 50_000 }], total: 450_000 },
     },
     due: {
-      task: 'Đám cưới đến: trả tiền',
-      story: 'Hôm nay 30/01, mai bạn về quê dự đám cưới anh trai. Bạn cần trả **vé xe về quê 800.000đ** (bắt buộc), rồi chuẩn bị **tiền mừng cưới và quần áo**.',
+      task: 'Đám cưới đến rồi',
+      title: 'Về quê dự đám cưới',
+      story: 'Hôm nay 30/01, mai bạn về quê dự đám cưới anh trai. Đã đến lúc trả những khoản bạn tính từ tháng 10.',
       merchant: 'Chuẩn bị đám cưới',
       required: { label: 'Vé xe về quê', amount: 800_000 },
       gift: {
@@ -250,9 +324,11 @@ export const MOVE_MONEY_NOTE = {
   B: 'Ở nhiệm vụ nào bạn cũng có thể chuyển tiền giữa **Ví MoMo** và các **Quỹ** bằng nút **Góp/Rút**.',
 }
 
-// Resolve a day's steps for a version.
-export function stepsFor(day, variant) {
-  return (day?.steps || []).map((st) => (typeof st === 'string' ? st : st[variant === 'A' ? 'A' : 'B']))
+// A task's "Gợi ý cách làm" lines for a version.
+export function hintFor(day, variant) {
+  const h = day?.hint
+  if (!h) return []
+  return Array.isArray(h) ? h : h[variant === 'A' ? 'A' : 'B'] || []
 }
 
 // The story follows the run, not the version: a tester's first run is S1 (Tết), the second (on /1 and /2) is S2, so

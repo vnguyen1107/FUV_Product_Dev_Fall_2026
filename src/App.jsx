@@ -159,7 +159,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
         <div><span>Đã góp cho khoản lớn</span><b>{vnd(summary.goalContribTotal)}{summary.goalAtDue != null ? ` · có ${summary.goalReadyPct}% lúc đến hạn` : ''}</b></div>
         <div><span>Tự động góp</span><b>{summary.autoEverOn ? `${summary.autoRunCount} lần chạy · ${summary.autoSkipCount} lần bỏ qua` : 'Chưa bật'}</b></div>
         <div><span>Chi tiêu / Tiết kiệm còn</span><b>{vnd(summary.spendingEndBalance)} · {vnd(summary.savingsEndBalance)}</b></div>
-        <div><span>Thiếu tiền sinh hoạt</span><b>{summary.livingShortTotal ? `${vnd(summary.livingShortTotal)} (${summary.livingShortMonths} tháng)` : 'Không'}</b></div>
+        <div><span>Thiếu tiền sinh hoạt</span><b>{summary.livingShortTotal ? `${vnd(summary.livingShortTotal)} (${summary.livingShortTimes} lần)` : 'Không'}</b></div>
         <div><span>Lấy tiền tiết kiệm</span><b>{summary.savingsDrop ? vnd(summary.savingsDrop) : 'Không'}{summary.raidCount ? ` · ${summary.raidCount} lần trả khoản khác` : ''}</b></div>
         <div><span>Cảnh báo số dư</span><b>{summary.alertCancelledCount}/{summary.alertShownCount} lần dừng lại</b></div>
         <div><span>Chuỗi / Bảo vệ</span><b>Chuỗi {summary.streakEndCount} · {summary.streakFreezeUsed ? 'Đã bảo vệ' : 'Chưa'}</b></div>

@@ -2,14 +2,17 @@ import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { USER } from '../lib/config.js'
 import { simFunds } from '../lib/sim.js'
-import { vnd } from '../lib/format.js'
+import { vnd, fmtDate } from '../lib/format.js'
 import { Btn } from './ui.jsx'
 import { BudgetBar, LowBalanceDialog, checkAlert } from './BudgetGuard.jsx'
 import { LegalReceipt } from './LegalReceipt.jsx'
 
 // Simulated MoMo QR checkout for the tester test.
 // Flow: animated QR scan -> checkout sheet with every Quỹ (and Ví MoMo when it holds money) as a source. Version A shows
-// the live BudgetBar, the low-balance pop-up and the clean receipt; version B shows plain balances like today's app.
+// what its own Rút / Chuyển sheet shows: the live BudgetBar, the low-balance pop-up, the "chậm khoảng N lần góp" line
+// when a goal Quỹ pays for something else, and the clean receipt; version B shows plain balances like today's app.
+// One difference from that sheet: when the Quỹ made for the expense pays for that expense on its due date (task 7),
+// there is no overspending pop-up, bar or delay line, because the money is doing what it was saved for.
 export function SimCheckout({ pending, onBackToOptions, onComplete }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
@@ -35,7 +38,11 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
   }, [pending])
 
   const fund = orderedQuys.find((q) => q.id === selectedId) || orderedQuys[0]
-  const metrics = fund && !fund.isWallet ? checkAlert(fund, pending.amount) : null
+  // the tester's goal Quỹ paying for its own expense
+  const onPurpose = !!fund && pending.kind === 'due' && fund.id === state.sim?.goalQuyId
+  const metrics = fund && !fund.isWallet && !onPurpose ? checkAlert(fund, pending.amount) : null
+  // a goal Quỹ paying for something else: the same consequence line as the app's Rút / Chuyển sheet
+  const delayRuns = fund?.goal && !onPurpose ? Math.max(1, Math.ceil(pending.amount / Math.max(1, fund.streak?.cycleTarget || pending.amount))) : 0
   const canPay = !!fund && fund.balance >= pending.amount
   const canSwitchOption = !!pending.options
 
@@ -65,6 +72,8 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
         amount: pending.amount,
         quyId: fund.id,
         isGoalFund: !!fund.goal,
+        onPurpose,
+        delayShown: isA && delayRuns > 0,
         durationMs: elapsedMs,
       },
     })
@@ -253,15 +262,16 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
           })}
         </div>
 
-        {isA && fund && !fund.isWallet && (
+        {isA && fund && !fund.isWallet && !onPurpose && (
           <div className="mt12">
             <BudgetBar balance={fund.balance} refBalance={fund.refBalance} amount={pending.amount} q={fund} />
           </div>
         )}
 
-        {isA && fund?.goal && canPay && (
-          <div className="qr-raid-warn">
-            ⚠️ Bạn đang thanh toán từ <b>Quỹ tiết kiệm ({fund.name})</b>.
+        {isA && delayRuns > 0 && canPay && (
+          <div className="goal-delay">
+            ⏳ Trả {vnd(pending.amount)} từ quỹ này sẽ làm <b>{fund.goal.name}</b> chậm khoảng <b>{delayRuns} lần góp</b>.
+            {fund.goal.due && <> Hạn {fmtDate(fund.goal.due)} vẫn giữ nguyên.</>}
           </div>
         )}
 

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, START_TTT, START_BANK, SEED_QUYS, SEED_QUYS_A } from './config.js'
 import { firstRun, followingRun, sourceLabel, sourceBalance, addDays } from './autopull.js'
-import { SIM_DESIGN, SIM_TOTAL_DAYS, SIM_START, SIM_SEED_QUYS, SIM_START_DATE, SIM_LIVING_COST, getSimDay, scriptForRun, simFunds, simBalances, fundRole } from './sim.js'
+import { SIM_DESIGN, SIM_TOTAL_DAYS, SIM_START, SIM_SEED_QUYS, SIM_START_DATE, getSimDay, scriptForRun, simFunds, simBalances, fundRole } from './sim.js'
 import { todayISO, setSimToday } from './format.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
@@ -113,8 +113,9 @@ function emptySim(active = false, runOrder = 1) {
     goalQuyId: '', // the first Quỹ the tester creates in task 1
     choices: {}, // day → { rank, amount, label } (rank 0 = skipped)
     payments: [], // { day, item, amount, role } every simulated QR payment
-    living: [], // { month, paid, short } living costs taken at each month's end
+    living: [], // { day, days, amount, paid, fromWallet, short } living costs taken as time passes
     debt: 0, // living money borrowed from friends and not yet paid back (repaid from the next salary)
+    lastRepay: null, // { day, amount } shown on that payday's card
     results: {}, // day → { kind, durationMs, start, end } balances by role at the start and end of the task
     snap: null, // balances when the current task started
     dayStartedAt: '',
@@ -263,24 +264,29 @@ function skipPeriod(s, quyId, source) {
 // ---- Tester test: time passing between tasks (see sim.js) -------------------------------------------------------------
 const unpause = (st) => (st.sim?.runsPaused ? { ...st, sim: { ...st.sim, runsPaused: false } } : st)
 
-// Living costs leave the spending Quỹ at the end of each month. Anything it can't cover is recorded as a shortfall and
-// borrowed from friends in the story (`sim.debt`), then paid back out of the next salary, so no money appears from
-// nowhere. Running short of living money is the problem the test measures.
-function payLiving(s, month) {
+// Living costs leave the spending Quỹ as time passes (each task's `living`: the days since the last task). If the Quỹ
+// can't cover them, Ví MoMo pays next; anything still missing is borrowed from friends in the story (`sim.debt`) and
+// paid back out of the next salary, so no money appears from nowhere. Running short of living money is one of the
+// things the test measures.
+function payLiving(s, living) {
   const { spend } = simFunds(s)
-  const paid = Math.min(spend?.balance || 0, SIM_LIVING_COST)
-  const short = SIM_LIVING_COST - paid
+  const fromSpend = Math.min(spend?.balance || 0, living.amount)
+  const fromWallet = Math.min(s.wallet || 0, living.amount - fromSpend)
+  const short = living.amount - fromSpend - fromWallet
+  const what = living.label || `Ăn ở, đi lại ${living.days} ngày`
   let out = s
-  if (spend && paid > 0) {
+  if (spend && fromSpend > 0) {
     out = mapQuy(out, spend.id, (q) => ({
       ...q,
-      balance: q.balance - paid,
-      tx: [{ id: uid(), at: nowISO(), kind: 'out', dest: 'transfer', amount: paid, note: `Ăn ở, đi lại ${month}`, by: USER.name }, ...q.tx],
-      activity: [act('out', { amount: paid, dest: 'transfer', label: `đã chi ăn ở, đi lại ${month}` }), ...q.activity],
+      balance: q.balance - fromSpend,
+      tx: [{ id: uid(), at: nowISO(), kind: 'out', dest: 'transfer', amount: fromSpend, note: what, by: USER.name }, ...q.tx],
+      activity: [act('out', { amount: fromSpend, dest: 'transfer', label: `đã chi ${what.toLowerCase()}` }), ...q.activity],
     }))
   }
-  out = { ...out, sim: { ...out.sim, living: [...(out.sim.living || []), { month, paid, short }], debt: (out.sim.debt || 0) + short } }
-  return log(out, 'sim_living_cost', { month, paid, short })
+  if (fromWallet > 0) out = { ...out, wallet: out.wallet - fromWallet }
+  const entry = { day: s.sim.day, days: living.days, amount: living.amount, paid: fromSpend + fromWallet, fromWallet, short }
+  out = { ...out, sim: { ...out.sim, living: [...(out.sim.living || []), entry], debt: (out.sim.debt || 0) + short } }
+  return log(out, 'sim_living_cost', entry)
 }
 
 // A new pay period for the tester's goal Quỹ in version A when no Tự động góp schedule drives it (a schedule rolls its
@@ -294,31 +300,40 @@ function simPeriodBoundary(s) {
   return log(skipPeriod(s, goal.id, 'sim_period_unpaid').state, 'sim_period_unpaid', { quyId: goal.id, paid: st.cyclePaid || 0, target: st.cycleTarget })
 }
 
-// Move the story to task `n`: month-end living costs, a new period, the salary, then the scheduled transfers up to the
-// task's date (they run in SimOverlay, one heads-up at a time, before the task card opens).
+// Move the story to task `n`: the living costs of the days that passed, a new period, the salary, then the scheduled
+// transfers up to the task's date (they run in SimOverlay, one heads-up at a time). What happened is listed on the
+// screen between tasks (`sim.splash.items`: { icon, label, sub, amount, tone }).
 function startTask(s, n) {
   const dayObj = getSimDay(s.sim.scriptId, n)
   const prevDay = s.sim.day
+  const prevDate = s.sim.date
   let out = { ...s, sim: { ...s.sim, day: n, date: dayObj.date } }
   setSimToday(dayObj.date)
   const items = []
-  if (dayObj.livingBefore) {
-    out = payLiving(out, dayObj.livingBefore)
+  if (dayObj.living) {
+    out = payLiving(out, dayObj.living)
     const l = out.sim.living[out.sim.living.length - 1]
-    items.push({ icon: '🏠', text: `Cuối ${dayObj.livingBefore}: đã tiêu ${fmtMoney(l.paid)} cho ăn ở, đi lại từ quỹ Chi tiêu tháng.` })
-    if (l.short > 0) items.push({ icon: '⚠️', text: `Quỹ Chi tiêu tháng thiếu ${fmtMoney(l.short)} tiền sinh hoạt, nên bạn phải vay bạn bè${dayObj.income ? ' và trả lại ngay khi có lương' : ''}.`, warn: true })
+    const label = dayObj.living.label || `Ăn ở, đi lại ${l.days} ngày`
+    const from = l.fromWallet > 0 ? (l.paid > l.fromWallet ? 'từ quỹ Chi tiêu tháng và Ví MoMo' : 'từ Ví MoMo') : 'từ quỹ Chi tiêu tháng'
+    if (l.short > 0) {
+      // the full cost, then what could not be paid (borrowed from friends, repaid from the next salary)
+      items.push({ icon: '🏠', label, sub: l.paid > 0 ? `${from}: chỉ còn đủ ${fmtMoney(l.paid)}` : 'quỹ Chi tiêu tháng đã hết tiền', amount: -l.amount, tone: 'out' })
+      items.push({ icon: '⚠️', label: 'Không đủ tiền ăn ở, đi lại', sub: 'Bạn phải vay bạn bè, trả khi có lương', amount: -l.short, amountText: `thiếu ${fmtMoney(l.short)}`, tone: 'warn' })
+    } else {
+      items.push({ icon: '🏠', label, sub: from, amount: -l.paid, tone: 'out' })
+    }
   }
   if (dayObj.kind === 'payday' && dayObj.paydayNo > 1) out = simPeriodBoundary(out)
   if (dayObj.income) {
     // a new month: the spending budget (refBalance) starts from what is left, then grows with what is put in
     out = { ...out, wallet: out.wallet + dayObj.income, quys: out.quys.map((q) => (q.goal ? q : { ...q, refBalance: q.balance })) }
     out = log(out, 'sim_income', { amount: dayObj.income, label: dayObj.incomeLabel })
-    items.push({ icon: '💰', text: `${dayObj.incomeLabel} đã về Ví MoMo: ${fmtMoney(dayObj.income)}.` })
+    items.push({ icon: '💰', label: dayObj.incomeLabel, sub: 'về Ví MoMo', amount: dayObj.income, tone: 'in' })
     const repay = Math.min(out.sim.debt || 0, out.wallet)
     if (repay > 0) {
-      out = { ...out, wallet: out.wallet - repay, sim: { ...out.sim, debt: out.sim.debt - repay } }
+      out = { ...out, wallet: out.wallet - repay, sim: { ...out.sim, debt: out.sim.debt - repay, lastRepay: { day: n, amount: repay } } }
       out = log(out, 'sim_debt_repaid', { amount: repay })
-      items.push({ icon: '💸', text: `Bạn trả lại ${fmtMoney(repay)} đã vay bạn bè. Ví MoMo còn ${fmtMoney(out.wallet)}.`, warn: true })
+      items.push({ icon: '🤝', label: 'Trả lại tiền vay bạn bè', sub: 'trừ vào lương vừa về', amount: -repay, tone: 'warn' })
     }
   }
   const snap = simBalances(out)
@@ -335,7 +350,7 @@ function startTask(s, n) {
       runUntil: dayObj.kind === 'payday' ? addDays(dayObj.date, 1) : dayObj.date,
       runsPaused: false,
       cardOpen: dayObj.kind === 'payday' || n === 1, // payday: read the task first, then the scheduled transfers come
-      splash: n > 1 ? { fromDay: prevDay, toDay: n, items } : null,
+      splash: n > 1 ? { fromDay: prevDay, toDay: n, fromDate: prevDate, toDate: dayObj.date, items } : null,
     },
   }
   return log(out, 'sim_day_start', { day: n, date: dayObj.date, kind: dayObj.kind, scriptId: out.sim.scriptId, ...snap })

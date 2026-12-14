@@ -230,44 +230,75 @@ The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it int
 ## Tester test, Round 3: "3 tháng trước một khoản lớn" (14/12/2026, Liam)
 
 The Round 2 test (7 days of spending) only measured spending. This one follows the core pain point: a big expense the tester
-knows is coming, three paydays to prepare for it, and things that get in the way. Design id `SIM_DESIGN = 'bigexp-3m'`
-(column `testDesign`; Round 2 rows have it empty, and the two rounds' numbers are **not comparable**).
+knows is coming, three paydays to prepare for it, and things that get in the way. Design id `SIM_DESIGN = 'bigexp-3m-v2'`
+(column `testDesign`; first-draft rows are `bigexp-3m`, Round 2 rows are empty; the rounds' numbers are **not comparable**).
 
-Flow: `SimIntro` (3 screens: what Quỹ is → the situation → how tasks work + name + recording notice → "Bắt đầu") → 7 tasks →
-`SimSurvey` (congratulations with the three Quỹ balances → 7 questions rated 1–10 → optional comment → thank-you).
-All in `src/components/Sim*.jsx`; texts, amounts and dates in `src/lib/sim.js`; the engine is in `store.jsx` (`startTask`).
+Flow: `SimIntro` (welcome → who you are in the story → how tasks work + name + recording notice → "Bắt đầu") → 7 tasks →
+`SimSurvey` (7 questions rated 1–10 → optional comment → thank-you with a look back at the three months).
+Screens in `src/components/Sim*.jsx` + `GameParts.jsx`; texts, amounts and dates in `src/lib/sim.js`; the engine is in `store.jsx` (`startTask`).
 
-- **Start:** Chi tiêu tháng 300k, Mua laptop 2tr (long-term savings; in A its streak is off so it adds no A-only pressure),
+- **The test layer has its own look** (`src/components/game.css`, every class starts with `g-`): ink, paper and marigold, so a
+  tester can always tell "the story" from "the app" (MoMo pink and white). It is identical in A and B. Body text ≥ 16px, buttons ≥ 54px.
+  Parts: the top bar (calendar tile with the story's date + task name), the task card with one scene per kind (a note to
+  self, money arriving, a friends' chat with reply buttons, a repair bill, a checklist), the screen between tasks (two calendar
+  tiles, "N ngày", a ledger of what those days cost, a "Tiếp tục" button), and the intro / questions / look-back pages.
+  The simulated QR checkout (`SimCheckout`) stays in MoMo's look because it is part of "the app".
+- **Cards say what happened and what to do, never how much goes where.** Answering "how much, am I on track, what's left?" is the
+  app's job in both versions; a card that answers it hides the difference between A and B. Each task has `task` (top bar),
+  `story`, `goal` ("Việc của bạn") and `hint` (button-by-button help behind "💡 Gợi ý cách làm", `{ A, B }` where buttons differ,
+  same level of help in both, never naming an A-only feature). "📒 Sổ tay" holds the story's fixed facts (`notes`).
+  Every card still shows `MOVE_MONEY_NOTE`. Opening a hint or the notebook is logged (`sim_hint_open`, `sim_notes_open`).
+- **Start:** Chi tiêu tháng 900k, Mua laptop 2tr (long-term savings; in A its streak is off so it adds no A-only pressure),
   Ví MoMo / bank / Túi Thần Tài 0đ. The tester is a student with a part-time job paid on the 4th.
 - **The 7 tasks** (`kind`): 1 `setup` 28/10 create a Quỹ for the expense (3tr before 31/01/2027; A can use Bắt đầu nhanh +
-  Tự động góp, B uses Tạo quỹ + Đặt mục tiêu) · 2 `payday` 04/11 +4.0tr · 3 `choice` 14/11 an invitation (150k / 350k / 650k
-  or "Không đi") · 4 `payday` 04/12 +2.8tr (tight month) · 5 `emergency` 16/12 450k, must be paid · 6 `payday` 04/01 +4.5tr ·
-  7 `due` 30/01 vé xe 800k (required), then gifts at 1.4tr / 2.2tr (the plan) / 3.0tr.
+  Tự động góp, B uses Tạo quỹ + Đặt mục tiêu) · 2 `payday` 04/11 +4.0tr · 3 `choice` 27/11, one week before payday: an
+  invitation (250k / 450k / 800k or "Không đi") · 4 `payday` 04/12 +3.2tr (tight month) · 5 `emergency` 16/12 450k, must be
+  paid · 6 `payday` 04/01 +4.5tr · 7 `due` 30/01 vé xe 800k (required), then gifts at 1.4tr / 2.2tr (the plan) / 3.0tr.
 - **The test has its own clock:** `sim.date`; `setSimToday` (format.js) makes `todayISO()` return it, so due dates, Tự động góp
   schedules and streak periods follow the story. Payday is the 4th because Tự động góp's default day is the 5th ("Ngày mai").
-- **Time passing** (shown on the splash between tasks, "THỜI GIAN TRÔI QUA…"): living costs of 2.5tr/month leave the spending
-  Quỹ at each month's end (`payLiving`). A shortfall becomes `sim.debt` ("vay bạn bè") and is repaid from the next salary.
-  Slack over the three months is about 650k, so not everything fits.
+- **Living costs leave as time passes** (each task's `living: { days, amount }`, about 2.5tr a month; `payLiving`): from the
+  spending Quỹ, then Ví MoMo, and any shortfall becomes `sim.debt` ("vay bạn bè"), repaid from the next salary. So the balance a
+  tester sees at the invitation and at the emergency is what would really be left. Money over the three months:
+  900k + 11.7tr in; 8.1tr living + 450k + the 3tr expense out, so 1.05tr of slack. A tester who keeps 1tr per payday and turns
+  the invitation down never runs short (December ends with 50k). Any invitation makes December too small for the full 1tr:
+  put in less that month (A: "Bỏ qua lần này", B: a smaller amount) and catch up in January, or living money is borrowed.
+  A shortfall always comes from a choice, never from the scenario alone.
+- **Where the low-balance pop-up can fire (A):** a tester who follows a 1tr-per-payday plan has 1.4tr in Chi tiêu tháng at the
+  invitation; the 800k option leaves 18% (pop-up), the other two don't. In the checkout, a goal Quỹ paying for something that
+  is not its goal shows the app's own "chậm khoảng N lần góp" line; the tester's own Quỹ paying its expense on task 7 shows no
+  bar, no line and no pop-up (`onPurpose`).
 - **Tự động góp really runs:** on a payday the task card shows first; when it is closed, `SimOverlay` runs the schedules due up
   to the next day (`AUTO_PULL_RUN_NEXT` with `source: 'sim'`), each with its heads-up when "Nhắc trước 1 ngày" is on. Closing
-  the heads-up with ✕ pauses (`sim.runsPaused`; the card offers "Xem thông báo Tự động góp"). A payday ends when Ví MoMo is 0đ.
+  the heads-up with ✕ pauses (`sim.runsPaused`; the card offers "Xem thông báo Tự động góp"). A payday ends when Ví MoMo is 0đ
+  (the persona already splits all of each salary; this also stands in for the reminder today's Quỹ can send).
 - **Paying:** `SimCheckout` lists every Quỹ, plus Ví MoMo when it has money (`SIM_WALLET_PAY`), so a tester can combine Quỹ by
   withdrawing to Ví MoMo. If everything together can't pay, the card offers "Sang bước tiếp theo" (`sim_day_unaffordable`).
 - **Story by run:** `scriptForRun`: the first run (and `/a`, `/b`) is S1 "Tết về quê"; the second run on `/1` and `/2` is S2
   "đám cưới anh trai" with the same amounts, so story and order are balanced across versions.
-- **Task texts:** each task has `task`, `story` and `steps` (`{ A, B }` where buttons differ). Keep B's texts free of A-only
-  features. Options and amounts are the experiment: don't change them mid-round.
+- **Options and amounts are the experiment: don't change them mid-round.** Keep B's texts free of A-only features.
 - **No demo controls during a test:** "Chế độ trình diễn" boxes are hidden and `SET_STREAK_STAGE` / manual run-next are ignored.
-- **What it measures** (`buildSessionSummary` in tracker.js): setup (`setupMs`, `goalQuyCreated`, `goalSet`, `quickStartUsed`,
-  `autoOnAtSetup`…), paydays (`payday1–3Ms/Steps/GoalIn`, `goalContribTotal`, `autoSplitUsedCount`, `autoRunCount`,
-  `autoNoticeCount`, `autoSkipCount`, `autoSkippedTightMonth`), temptation and emergency (`temptRank`, `temptPaidFrom`,
-  `emergencyPaidFrom`, `raidCount`, `raidAmount`), living (`livingShortTotal`, `debtAtEnd`), the outcome (`goalAtDue`,
-  `goalReadyPct`, `dueGiftRank`, `dueFromGoal/Spend/Savings`, `dueAsPlanned`, `dueCleanlyCovered`, `savingsDrop`, end balances).
+- **What it measures** (`buildSessionSummary` in tracker.js): help asked for (`hintOpenCount`, `hintOpenAtSetup`,
+  `hintOpenAtPayday`, `notesOpenCount`), setup (`setupMs`, `goalQuyCreated`, `goalSet`, `quickStartUsed`, `autoOnAtSetup`…),
+  paydays (`payday1–3Ms/Steps/GoalIn`, `goalContribTotal`, `autoSplitUsedCount`, `autoRunCount`, `autoNoticeCount`,
+  `autoSkipCount`, `autoSkippedTightMonth`), the invitation and the emergency (`temptRank`, `temptSpendBefore`, `temptAlertShown`,
+  `temptDowngraded(AfterAlert)`, `temptPaidFrom`, `emergencyPaidFrom`, `raidCount`, `raidAmount`), living (`livingShortTotal`,
+  `livingShortTimes`, `debtAtEnd`), getting back on track (`goalBeforeLastPayday`, `behindAtLastPayday`, `caughtUpByDue`) and the
+  outcome (`goalAtDue`, `goalReadyPct`, `dueGiftRank`, `dueFromGoal/Spend/Savings`, `dueAsPlanned`, `dueCleanlyCovered`,
+  `savingsDrop`, end balances). **Headlines:** `bigExpenseCovered` = the expense was paid as planned, all of it from its own
+  Quỹ (what the MVP promises); `outcomeClean` = that, and the tester never had to borrow for living costs, and the long-term
+  savings are not lower than at the start (at no cost elsewhere). Read borrowing (`livingShortTotal`) as a guard-rail for
+  automation: it must not be worse in A.
 - **Questions:** `SURVEY_QUESTIONS` → `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`, `rateProtectSavings`,
   `rateManageBetter` (same wording as Round 2) + `rateReadyBigExpense`, `rateTrustMoneyMoves`, and `surveyComment`.
+  The look back ("Nhìn lại 3 tháng của bạn") is shown only after the answers are sent, and not between the two versions on
+  `/1` and `/2`, so it can't colour the ratings or coach the second run. It states numbers, with no score or advice.
 - **Events:** `sim_day_start`, `sim_day_done`, `sim_income`, `sim_living_cost`, `sim_debt_repaid`, `sim_choice_selected`,
-  `sim_payment` (`item`, `role`), `sim_period_unpaid`, `auto_notice_closed`, `sim_runs_resume`, `wallet_pay`, `intro_step`,
-  `survey_open`, `survey_submitted`, `sim_resumed`. A saved test from an older design is not resumed (`sim.design`).
+  `sim_payment` (`item`, `role`), `sim_period_unpaid`, `sim_hint_open`, `sim_notes_open`, `auto_notice_closed`, `sim_runs_resume`,
+  `wallet_pay`, `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`. A saved test from an older design is not resumed (`sim.design`).
+- **Known limits to state with the results:** S1's story equals the "Tết 2027" template's defaults (3tr, 31/01), S2's template
+  ("Đám cưới", 1tr in 4 months) does not, so setup numbers differ by story; on `/1` and `/2` the second run benefits from
+  practice; testers pay full attention for ten minutes, which under-states what automation does over three real months;
+  today's contribution reminder (existing capability) is not simulated in B, the forced split on each payday stands in for it.
 - The Round 2 columns stay at the end of the exports as legacy. `server/google-apps-script.gs` still has the old column list.
 - This layer only guides testers: **don't change app features to make a task easier.**
 

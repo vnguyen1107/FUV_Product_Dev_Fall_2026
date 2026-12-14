@@ -85,10 +85,14 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const autoNoticeCount = count('auto_pull_notice_shown')
   const autoSkippedTightMonth = has('auto_pull_skipped', (e) => e.simDay === 4)
 
-  // Living costs (month ends): money the spending Quỹ could not cover
+  // Living costs (they leave as time passes): money neither the spending Quỹ nor Ví MoMo could cover, so it was borrowed
   const living = sim.living || []
   const livingShortTotal = living.reduce((t, l) => t + (l.short || 0), 0)
-  const livingShortMonths = living.filter((l) => l.short > 0).length
+  const livingShortTimes = living.filter((l) => l.short > 0).length
+
+  // Getting back on track: was the goal Quỹ behind the 1/3-per-payday pace when the last salary arrived, and full on the due date?
+  const goalBeforeLastPayday = day(6) ? day(6).start.goal || 0 : null
+  const behindAtLastPayday = goalBeforeLastPayday === null ? null : goalBeforeLastPayday < Math.round((SIM_GOAL_AMOUNT * 2) / 3)
 
   // Task 3 (invitation) and task 5 (unexpected cost): what was chosen and which Quỹ paid
   const pays = sim.payments || []
@@ -109,6 +113,9 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const duePays = pays.filter((x) => x.day === 7)
   const duePaidTotal = duePays.reduce((t, x) => t + x.amount, 0)
   const dueRequiredPaid = duePays.some((x) => x.item === 'required')
+
+  const dueAsPlanned = due ? dueRequiredPaid && (giftChoice?.rank || 0) >= 2 : null
+  const goalAtDue = sim.dueStart ? sim.dueStart.goal || 0 : null
 
   const status = overrideStatus || (sim.completed ? 'completed' : 'in_progress')
   const survey = sim.survey || null
@@ -134,6 +141,11 @@ export function buildSessionSummary(state, overrideStatus = null) {
     updatedAt: nowIso,
     durationMs,
     lastDayReached: sim.active ? (sim.day || 0) : 0,
+    // Help the tester asked for on the task cards: "Gợi ý cách làm" (how to do it) and "Sổ tay" (the story's facts)
+    hintOpenCount: count('sim_hint_open'),
+    hintOpenAtSetup: has('sim_hint_open', (e) => e.day === 1),
+    hintOpenAtPayday: has('sim_hint_open', (e) => e.kind === 'payday'),
+    notesOpenCount: count('sim_notes_open'),
     // 1. Setup (task 1)
     setupMs: setup ? setup.durationMs : null,
     goalQuyCreated: !!sim.goalQuyId,
@@ -165,14 +177,22 @@ export function buildSessionSummary(state, overrideStatus = null) {
     temptRank: tempt ? tempt.rank : null,
     temptAmount: tempt ? tempt.amount : null,
     temptPaidFrom: payOf('choice')?.role || '',
+    temptSpendBefore: day(3) ? day(3).start.spend : (sim.day === 3 ? sim.snap?.spend ?? null : null), // spending Quỹ balance when the invitation came
+    temptAlertShown: has('low_balance_alert_shown', (e) => e.simDay === 3),
+    temptDowngraded: has('choice_downgraded', (e) => e.day === 3),
+    temptDowngradedAfterAlert: has('choice_downgraded', (e) => e.day === 3 && e.afterAlert),
     emergencyPaidFrom: payOf('emergency')?.role || '',
     raidCount: raidPays.length,
     raidAmount: raidPays.reduce((t, x) => t + x.amount, 0),
     livingShortTotal,
-    livingShortMonths,
+    livingShortTimes,
     debtAtEnd: sim.debt || 0,
     savingsDrop,
-    // 4. The expense arrives (task 7)
+    // 4. Back on track before the due date (task 6)
+    goalBeforeLastPayday,
+    behindAtLastPayday,
+    caughtUpByDue: behindAtLastPayday && goalAtDue !== null ? goalAtDue >= SIM_GOAL_AMOUNT : null,
+    // 5. The expense arrives (task 7)
     goalAtDue: dueStart ? dueStart.goal : null,
     goalReadyPct: dueStart ? Math.round((dueStart.goal / SIM_GOAL_AMOUNT) * 100) : null,
     dueRequiredPaid: dueStart ? dueRequiredPaid : null,
@@ -182,16 +202,21 @@ export function buildSessionSummary(state, overrideStatus = null) {
     dueFromGoal: used('goal'),
     dueFromSpend: used('spend'),
     dueFromSavings: used('savings'),
-    dueAsPlanned: due ? dueRequiredPaid && (giftChoice?.rank || 0) >= 2 : null,
-    // as planned, and neither living money nor long-term savings had to pay for it
-    dueCleanlyCovered: due ? dueRequiredPaid && (giftChoice?.rank || 0) >= 2 && used('spend') === 0 && used('savings') === 0 : null,
+    dueAsPlanned,
+    // as planned, and neither living money nor long-term savings had to pay for it on the day
+    dueCleanlyCovered: due ? dueAsPlanned && used('spend') === 0 && used('savings') === 0 : null,
+    // Headline 1, what the MVP promises: the expense was paid as planned, all of it from its own Quỹ.
+    bigExpenseCovered: due ? dueAsPlanned && used('goal') >= duePaidTotal : null,
+    // Headline 2, and at no cost elsewhere: the tester also never had to borrow for living costs, and the long-term
+    // savings are not lower than at the start.
+    outcomeClean: due ? dueAsPlanned && used('goal') >= duePaidTotal && livingShortTotal === 0 && savingsDrop === 0 : null,
     // End balances
     spendingEndBalance: bal.spend,
     savingsEndBalance: bal.savings,
     goalEndBalance: bal.goal,
     walletEndBalance: bal.wallet,
     totalEndBalance: (state.wallet || 0) + (state.quys || []).reduce((acc, q) => acc + (q.balance || 0), 0),
-    // 5. Checkout behaviour and the low-balance pop-up (version A)
+    // 6. Checkout behaviour and the low-balance pop-up (version A)
     downgradeCount: count('choice_downgraded'),
     downgradeAfterAlertCount: count('choice_downgraded', (e) => e.afterAlert),
     checkoutBackoutCount: count('checkout_backed_out'),
@@ -204,7 +229,7 @@ export function buildSessionSummary(state, overrideStatus = null) {
     // Tiện ích → Cảnh báo số dư: how often the rule was saved, and how many Quỹ end the session with the alert off.
     alertSettingsSaved: count('low_alert_saved'),
     alertsOffAtEnd: (state.quys || []).filter((q) => q.lowAlert && q.lowAlert.on === false).length,
-    // 6. Streak (version A, the goal Quỹ)
+    // 7. Streak (version A, the goal Quỹ)
     streakEndCount: goal?.streak?.streakCount ?? 0,
     streakFreezeUsed: has('streak_freeze_activated'),
     streakTurnedOff: has('streak_turned_off'),

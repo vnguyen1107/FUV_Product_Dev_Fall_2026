@@ -43,13 +43,16 @@ if (fs.existsSync(SUMMARY_JSON_PATH)) {
 const CSV_COLUMNS = [
   'sessionId', 'pid', 'variant', 'simMode', 'testDesign', 'scriptId', 'runOrder', 'pairOrder', 'pairId', 'status',
   'startedAt', 'updatedAt', 'durationMs', 'lastDayReached',
-  // Round 3 test ("3 tháng trước một khoản lớn", testDesign = bigexp-3m)
+  // Round 3 test ("3 tháng trước một khoản lớn", testDesign = bigexp-3m-v2; first-draft rows are bigexp-3m)
+  'hintOpenCount', 'hintOpenAtSetup', 'hintOpenAtPayday', 'notesOpenCount',
   'setupMs', 'goalQuyCreated', 'goalSet', 'goalAmount', 'goalDue', 'quickStartUsed', 'quickStartTemplate',
   'autoOnAtSetup', 'autoAmount', 'autoFreq', 'autoDay', 'autoFrom', 'autoRemind',
   'payday1Ms', 'payday1Steps', 'payday1GoalIn', 'payday2Ms', 'payday2Steps', 'payday2GoalIn', 'payday3Ms', 'payday3Steps', 'payday3GoalIn',
   'goalContribTotal', 'autoSplitUsedCount', 'autoEverOn', 'autoOnAtEnd', 'autoRunCount', 'autoNoticeCount', 'autoSkipCount', 'autoSkippedTightMonth', 'autoShortCount',
-  'temptRank', 'temptAmount', 'temptPaidFrom', 'emergencyPaidFrom', 'raidCount', 'raidAmount', 'livingShortTotal', 'livingShortMonths', 'debtAtEnd', 'savingsDrop',
-  'goalAtDue', 'goalReadyPct', 'dueRequiredPaid', 'dueGiftRank', 'dueGiftAmount', 'duePaidTotal', 'dueFromGoal', 'dueFromSpend', 'dueFromSavings', 'dueAsPlanned', 'dueCleanlyCovered',
+  'temptRank', 'temptAmount', 'temptPaidFrom', 'temptSpendBefore', 'temptAlertShown', 'temptDowngraded', 'temptDowngradedAfterAlert',
+  'emergencyPaidFrom', 'raidCount', 'raidAmount', 'livingShortTotal', 'livingShortTimes', 'debtAtEnd', 'savingsDrop',
+  'goalBeforeLastPayday', 'behindAtLastPayday', 'caughtUpByDue',
+  'goalAtDue', 'goalReadyPct', 'dueRequiredPaid', 'dueGiftRank', 'dueGiftAmount', 'duePaidTotal', 'dueFromGoal', 'dueFromSpend', 'dueFromSavings', 'dueAsPlanned', 'dueCleanlyCovered', 'bigExpenseCovered', 'outcomeClean',
   'spendingEndBalance', 'savingsEndBalance', 'goalEndBalance', 'walletEndBalance', 'totalEndBalance',
   'downgradeCount', 'downgradeAfterAlertCount', 'checkoutBackoutCount',
   'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount', 'alertSettingsSaved', 'alertsOffAtEnd',
