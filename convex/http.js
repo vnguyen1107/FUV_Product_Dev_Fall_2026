@@ -34,11 +34,13 @@ const SESSION_COLUMNS = [
   'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount', 'alertSettingsSaved', 'alertsOffAtEnd',
   'streakEndCount', 'streakFreezeUsed', 'streakTurnedOff', 'widgetOpened',
   'actionCount', 'avgActionMs', 'medianActionMs', 'deadEndTaps', 'receiptViewedCount', 'eventCount', 'page',
-  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'surveyComment', 'surveySubmittedAt',
+  'surveySubmitted', 'rateStartEasy', 'ratePaydayEase', 'rateKnowOnTrack', 'rateWeighUnplanned', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'rateKeepInQuy', 'surveyComment', 'surveySubmittedAt',
   // Round 2 test (the 1-week test, before 14/12/2026): only filled on those older rows
   'day1SpendingAlloc', 'day1SavingAlloc', 'savingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6',
   'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount', 'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary', 'flashSaleOutcome',
   'streakStartCount', 'streakQuickContributeCount', 'widgetPinned',
+  // Round 2's five questions (no longer asked; a different wording, so never read them together with the Round 3 ratings)
+  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter',
 ]
 
 function cell(val) {
@@ -102,9 +104,10 @@ http.route({
 
 const SURVEY_COLUMNS = ['sessionId', 'pid', 'variant', 'page', 'pairOrder', 'pairId', 'runOrder', 'status', 'surveySubmittedAt',
   'testDesign', 'scriptId',
-  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'surveyComment',
+  'rateStartEasy', 'ratePaydayEase', 'rateKnowOnTrack', 'rateWeighUnplanned', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'rateKeepInQuy', 'surveyComment',
   'goalAtDue', 'goalReadyPct', 'dueAsPlanned', 'bigExpenseCovered', 'outcomeClean', 'livingShortTotal', 'savingsDrop', 'autoEverOn', 'spendingEndBalance', 'durationMs',
-  'savingEndBalance', 'savingsRaided', 'flashSaleOutcome']
+  'savingEndBalance', 'savingsRaided', 'flashSaleOutcome',
+  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter']
 
 http.route({
   path: '/survey.csv',

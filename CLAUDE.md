@@ -245,8 +245,8 @@ The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it int
 ## Tester test, Round 3: "3 tháng trước một khoản lớn" (14/12/2026, Liam)
 
 The Round 2 test (7 days of spending) only measured spending. This one follows the core pain point: a big expense the tester
-knows is coming, three paydays to prepare for it, and things that get in the way. Design id `SIM_DESIGN = 'bigexp-3m-v2'`
-(column `testDesign`; first-draft rows are `bigexp-3m`, Round 2 rows are empty; the rounds' numbers are **not comparable**).
+knows is coming, three paydays to prepare for it, and things that get in the way. Design id `SIM_DESIGN = 'bigexp-3m-v3'`
+(column `testDesign`; `bigexp-3m` and `bigexp-3m-v2` were drafts that never reached the tester links, Round 2 rows are empty; the rounds' numbers are **not comparable**).
 
 Flow: `SimIntro` (welcome → who you are in the story → how tasks work + name + recording notice → "Bắt đầu") → 7 tasks →
 `SimSurvey` (7 questions rated 1–10 → optional comment → thank-you with a look back at the three months).
@@ -303,8 +303,16 @@ Screens in `src/components/Sim*.jsx` + `GameParts.jsx`; texts, amounts and dates
   Quỹ (what the MVP promises); `outcomeClean` = that, and the tester never had to borrow for living costs, and the long-term
   savings are not lower than at the start (at no cost elsewhere). Read borrowing (`livingShortTotal`) as a guard-rail for
   automation: it must not be worse in A.
-- **Questions:** `SURVEY_QUESTIONS` → `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`, `rateProtectSavings`,
-  `rateManageBetter` (same wording as Round 2) + `rateReadyBigExpense`, `rateTrustMoneyMoves`, and `surveyComment`.
+- **Questions (14/12/2026, Liam: "the ones that give more insight on the problems"):** seven ratings, 1–10, 10 always the
+  good end, same wording in A and B, never naming a feature. One per problem, in the story's order: `rateStartEasy`
+  (không biết bắt đầu từ đâu, rank 2), `ratePaydayEase` (manual steps are tiring, P2), `rateKnowOnTrack` (kịp hay chậm so
+  với khoản lớn, rank 1 / Certainty), `rateWeighUnplanned` (unexpected costs, rank 3), `rateReadyBigExpense` (the outcome,
+  rank 1), `rateTrustMoneyMoves` (trust), `rateKeepInQuy` (would keep this money in Quỹ rather than at the bank or in cash:
+  P5 and MoMo's "giữ và dùng tiền trong ứng dụng"), then `surveyComment` ("Lúc nào … khó quyết định hoặc bối rối nhất? Vì sao?").
+  `HOSTING.md` has the full wording and the behaviour columns to read each rating with. Round 2's five questions
+  (`rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`, `rateProtectSavings`, `rateManageBetter`) are no longer asked; their
+  columns stay at the end of the exports for Round 2 rows. A changed question gets a new column name. Motivation (P8) is
+  not asked: a ten-minute test can't make anyone lose it. `rateKeepInQuy` is a stated intention: report the A–B difference.
   The look back ("Nhìn lại 3 tháng của bạn") is shown only after the answers are sent, and not between the two versions on
   `/1` and `/2`, so it can't colour the ratings or coach the second run. It states numbers, with no score or advice.
 - **Events:** `sim_day_start`, `sim_day_done`, `sim_income`, `sim_living_cost`, `sim_debt_repaid`, `sim_choice_selected`,
@@ -312,7 +320,8 @@ Screens in `src/components/Sim*.jsx` + `GameParts.jsx`; texts, amounts and dates
   `wallet_pay`, `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`. A saved test from an older design is not resumed (`sim.design`).
 - **Known limits to state with the results:** S1's story equals the "Tết 2027" template's defaults (3tr, 31/01), S2's template
   ("Đám cưới", 1tr in 4 months) does not, so setup numbers differ by story; on `/1` and `/2` the second run benefits from
-  practice; testers pay full attention for ten minutes, which under-states what automation does over three real months;
+  practice and from having read the questions once;
+  testers pay full attention for ten minutes, which under-states what automation does over three real months;
   today's contribution reminder (existing capability) is not simulated in B, the forced split on each payday stands in for it.
 - The Round 2 columns stay at the end of the exports as legacy. `server/google-apps-script.gs` still has the old column list.
 - This layer only guides testers: **don't change app features to make a task easier.**

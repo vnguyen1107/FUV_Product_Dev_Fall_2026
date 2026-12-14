@@ -32,7 +32,7 @@
 // buttons differ), plus one scene per kind (`note`, `pay`, `chat`, `bill`, `list`). Keep B's texts free of A-only
 // features. **bold** is rendered as bold. Don't change amounts mid-round.
 
-export const SIM_DESIGN = 'bigexp-3m-v2' // written to every session row (column testDesign) so rounds can be told apart
+export const SIM_DESIGN = 'bigexp-3m-v3' // written to every session row (column testDesign) so rounds can be told apart (v3 = v2 with the new questions)
 export const SIM_TOTAL_DAYS = 7
 export const SIM_START_DATE = '2026-10-28'
 export const SIM_DUE_DATE = '2027-01-31'
@@ -304,19 +304,23 @@ export const SIM_SCRIPTS = {
   }),
 }
 
-// Questions shown after the 7 tasks (1–10). Q1–Q5 keep Round 2's wording so the rounds can be compared; Q6–Q7 are new
-// (Round 3): readiness for the big expense, and trust that money only moves when the tester knows. Same wording in both
-// versions. `col` is the column name in the data export.
+// Questions shown after the 7 tasks (1–10). Each one asks about one of the problems the project is about, at the moment
+// of the story where the tester just met it, in the story's order (start → paydays → three months → the invitation and
+// the repair → the due date → trust → real life). Behaviour shows what a tester did; these show why, and what they knew.
+// Same wording in both versions, never naming a feature; 10 is always the good end. `col` is the column in the export,
+// `about` is the problem it reads on (RESEARCH.md §3 and §7) and is not shown to the tester.
+// Round 2's five questions (rateTaskSupport, rateKnowLeft, rateSpendWisely, rateProtectSavings, rateManageBetter) were
+// about spending and are no longer asked; their columns stay in the exports for the Round 2 rows.
 export const SURVEY_QUESTIONS = [
-  { key: 'q1', col: 'rateTaskSupport', text: 'Ứng dụng hỗ trợ bạn hoàn thành các nhiệm vụ tốt đến mức nào?', low: 'Không hỗ trợ gì', high: 'Hỗ trợ rất tốt' },
-  { key: 'q2', col: 'rateKnowLeft', text: 'Khi quyết định mua gì, bạn biết rõ mình còn bao nhiêu tiền để tiêu đến mức nào?', low: 'Không biết gì', high: 'Biết rất rõ' },
-  { key: 'q3', col: 'rateSpendWisely', text: 'Ứng dụng giúp bạn cân nhắc trước khi tiêu tiền (như lúc có Flash Sale hay bạn bè rủ đi chơi) đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
-  { key: 'q4', col: 'rateProtectSavings', text: 'Ứng dụng giúp bạn giữ được tiền tiết kiệm cho mục tiêu, kể cả khi có khoản chi bất ngờ, đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
-  { key: 'q5', col: 'rateManageBetter', text: 'Nếu đây là ứng dụng thật, nó sẽ giúp bạn quản lý tiền tốt hơn đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
-  { key: 'q6', col: 'rateReadyBigExpense', text: 'Ứng dụng giúp bạn chuẩn bị đủ tiền cho một khoản lớn biết trước (như Tết hay đám cưới) đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
-  { key: 'q7', col: 'rateTrustMoneyMoves', text: 'Bạn yên tâm rằng tiền của mình chỉ di chuyển khi bạn biết và đồng ý đến mức nào?', low: 'Không yên tâm', high: 'Rất yên tâm' },
+  { key: 'q1', col: 'rateStartEasy', about: 'Not knowing where to start (rank 2)', text: 'Ở nhiệm vụ đầu tiên, việc bắt đầu chuẩn bị cho khoản lớn dễ đến mức nào?', low: 'Không biết bắt đầu từ đâu', high: 'Biết ngay phải làm gì' },
+  { key: 'q2', col: 'ratePaydayEase', about: 'Repeated manual steps are tiring (P2)', text: 'Mỗi lần có lương, việc để riêng tiền cho khoản lớn nhẹ nhàng đến mức nào?', low: 'Rất mất công', high: 'Rất nhẹ nhàng' },
+  { key: 'q3', col: 'rateKnowOnTrack', about: 'Knowing how much is needed and whether it will be enough (rank 1, Certainty)', text: 'Trong 3 tháng đó, bạn biết rõ mình đang kịp hay đang chậm so với số tiền cần cho khoản lớn đến mức nào?', low: 'Không biết gì', high: 'Biết rất rõ' },
+  { key: 'q4', col: 'rateWeighUnplanned', about: 'Money leaks out through unexpected costs (rank 3)', text: 'Khi có khoản chi ngoài dự tính (bạn bè rủ đi chơi, đồ hỏng phải sửa), ứng dụng giúp bạn cân nhắc trước khi trả tiền đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
+  { key: 'q5', col: 'rateReadyBigExpense', about: 'Big known expenses have no compartment (rank 1, the outcome)', text: 'Ứng dụng giúp bạn chuẩn bị đủ tiền cho một khoản lớn biết trước (như Tết hay đám cưới) đến mức nào?', low: 'Không giúp gì', high: 'Giúp rất nhiều' },
+  { key: 'q6', col: 'rateTrustMoneyMoves', about: 'Trust: fear of money moving by itself', text: 'Bạn yên tâm rằng tiền của mình chỉ di chuyển khi bạn biết và đồng ý đến mức nào?', low: 'Không yên tâm', high: 'Rất yên tâm' },
+  { key: 'q7', col: 'rateKeepInQuy', about: 'Big money is kept at the bank, outside the app (P5, value for MoMo)', text: 'Ngoài đời thật, bạn sẵn sàng để tiền cho một khoản lớn như vậy trong Quỹ, thay vì để ở ngân hàng hay giữ tiền mặt, đến mức nào?', low: 'Không sẵn sàng', high: 'Rất sẵn sàng' },
 ]
-export const SURVEY_COMMENT = 'Có điều gì làm bạn bối rối hoặc thấy khó dùng không? (không bắt buộc)'
+export const SURVEY_COMMENT = 'Lúc nào trong 3 tháng đó bạn thấy khó quyết định hoặc bối rối nhất? Vì sao? (không bắt buộc)'
 
 // Shown on every task card: money can be moved at any task. Guidance only (no feature change).
 export const MOVE_MONEY_NOTE = {

@@ -58,11 +58,13 @@ const CSV_COLUMNS = [
   'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount', 'alertSettingsSaved', 'alertsOffAtEnd',
   'streakEndCount', 'streakFreezeUsed', 'streakTurnedOff', 'widgetOpened',
   'actionCount', 'avgActionMs', 'medianActionMs', 'deadEndTaps', 'receiptViewedCount', 'eventCount', 'page',
-  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'surveyComment', 'surveySubmittedAt',
+  'surveySubmitted', 'rateStartEasy', 'ratePaydayEase', 'rateKnowOnTrack', 'rateWeighUnplanned', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'rateKeepInQuy', 'surveyComment', 'surveySubmittedAt',
   // Round 2 test (the 1-week test, before 14/12/2026): only filled on those older rows
   'day1SpendingAlloc', 'day1SavingAlloc', 'savingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6',
   'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount', 'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary', 'flashSaleOutcome',
   'streakStartCount', 'streakQuickContributeCount', 'widgetPinned',
+  // Round 2's five questions (no longer asked; a different wording, so never read them together with the Round 3 ratings)
+  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter',
 ]
 
 function csvCell(val) {

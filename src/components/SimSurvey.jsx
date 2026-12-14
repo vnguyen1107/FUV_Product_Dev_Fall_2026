@@ -4,7 +4,7 @@ import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_TOTAL_DAYS, SIM_GOAL_AMOUNT, SIM_
 import { vnd } from '../lib/format.js'
 
 // After the final task: "you made it" → 7 questions (1–10, one per screen) + optional comment → "Gửi" → the end.
-// Answers are stored on state.sim.survey and sent with the session (columns rateTaskSupport … surveyComment).
+// Answers are stored on state.sim.survey and sent with the session (columns rateStartEasy … rateKeepInQuy, surveyComment).
 // The look back at the tester's three months ("Nhìn lại 3 tháng của bạn") comes only AFTER the answers are sent, and
 // only at the very end (not between the two versions on /1 and /2), so it can't colour the ratings or coach the
 // second run. It states what happened in plain numbers, the same way in both versions, with no verdict.

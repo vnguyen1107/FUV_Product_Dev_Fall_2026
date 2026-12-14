@@ -94,17 +94,37 @@ You can also browse the `sessions` table in the Convex dashboard (**Data**).
 
 ## The end-of-test questions
 
-Each question is rated from 1 to 10 and is the same in both versions, so A and B can be compared. The column names
-are the ones used in the CSV files.
+Each question is rated from 1 to 10 (10 is always the good end) and is the same in both versions, so A and B can be
+compared. The column names are the ones used in the CSV files. Rows of the current test have `testDesign` = `bigexp-3m-v3`.
 
-| Column | Question (Vietnamese, as shown) | What it measures |
+**Round 3 (from 14/12/2026).** One question per problem the project is about, asked in the story's order. Behaviour
+shows what a tester did; the rating shows what they knew or felt at that moment, so read each one next to its behaviour columns.
+
+| Column | Question (Vietnamese, as shown) | Problem it reads on (RESEARCH.md) | Read it with |
+|---|---|---|---|
+| `rateStartEasy` | Ở nhiệm vụ đầu tiên, việc bắt đầu chuẩn bị cho khoản lớn dễ đến mức nào? (1 = Không biết bắt đầu từ đâu, 10 = Biết ngay phải làm gì) | Not knowing where to start (rank 2) | `setupMs`, `hintOpenAtSetup`, `goalSet`, `quickStartUsed` |
+| `ratePaydayEase` | Mỗi lần có lương, việc để riêng tiền cho khoản lớn nhẹ nhàng đến mức nào? (1 = Rất mất công, 10 = Rất nhẹ nhàng) | Repeated manual steps are tiring (P2) | `payday1–3Ms`, `payday1–3Steps`, `autoRunCount` |
+| `rateKnowOnTrack` | Trong 3 tháng đó, bạn biết rõ mình đang kịp hay đang chậm so với số tiền cần cho khoản lớn đến mức nào? (1 = Không biết gì, 10 = Biết rất rõ) | Big known expenses: knowing how much is needed and whether it will be enough (rank 1) | `behindAtLastPayday`, `caughtUpByDue`, `goalAtDue` |
+| `rateWeighUnplanned` | Khi có khoản chi ngoài dự tính (bạn bè rủ đi chơi, đồ hỏng phải sửa), ứng dụng giúp bạn cân nhắc trước khi trả tiền đến mức nào? (1 = Không giúp gì, 10 = Giúp rất nhiều) | Money leaks out through unexpected costs (rank 3) | `temptRank`, `temptDowngraded`, `temptAlertShown`, `raidCount`, `emergencyPaidFrom` |
+| `rateReadyBigExpense` | Ứng dụng giúp bạn chuẩn bị đủ tiền cho một khoản lớn biết trước (như Tết hay đám cưới) đến mức nào? (1 = Không giúp gì, 10 = Giúp rất nhiều) | Big known expenses have no compartment (rank 1, the outcome) | `bigExpenseCovered`, `outcomeClean`, `goalReadyPct` |
+| `rateTrustMoneyMoves` | Bạn yên tâm rằng tiền của mình chỉ di chuyển khi bạn biết và đồng ý đến mức nào? (1 = Không yên tâm, 10 = Rất yên tâm) | Trust: fear of money moving by itself (constraint) | `autoEverOn`, `autoOnAtEnd`, `autoSkipCount`, `livingShortTotal` |
+| `rateKeepInQuy` | Ngoài đời thật, bạn sẵn sàng để tiền cho một khoản lớn như vậy trong Quỹ, thay vì để ở ngân hàng hay giữ tiền mặt, đến mức nào? (1 = Không sẵn sàng, 10 = Rất sẵn sàng) | Big money is kept at the bank, outside the app (P5; "giữ và dùng tiền trong ứng dụng") | `rateTrustMoneyMoves`, `bigExpenseCovered` |
+| `surveyComment` | Lúc nào trong 3 tháng đó bạn thấy khó quyết định hoặc bối rối nhất? Vì sao? (không bắt buộc) | Open answer: the hardest moment and why | – |
+
+Not asked: losing motivation (P8, rank 5). A ten-minute test can't make anyone lose motivation, so a rating would say little.
+`rateKeepInQuy` is a stated intention, not behaviour: use the difference between A and B, not the number itself.
+
+**Round 2 (the 1-week spending test, before 14/12/2026).** No longer asked; these columns are only filled on Round 2 rows.
+The wording is different, so never average them with the Round 3 ratings.
+
+| Column | Question (Vietnamese, as shown) | What it measured |
 |---|---|---|
 | `rateTaskSupport` | Ứng dụng hỗ trợ bạn hoàn thành các nhiệm vụ tốt đến mức nào? | Usability |
 | `rateKnowLeft` | Khi quyết định mua gì, bạn biết rõ mình còn bao nhiêu tiền để tiêu đến mức nào? | Seeing what's left to spend |
 | `rateSpendWisely` | Ứng dụng giúp bạn cân nhắc trước khi tiêu tiền (như lúc có Flash Sale hay bạn bè rủ đi chơi) đến mức nào? | Impulse spending |
-| `rateProtectSavings` | Ứng dụng giúp bạn giữ được tiền tiết kiệm cho mục tiêu, kể cả khi có khoản chi bất ngờ, đến mức nào? | Savings taken for other things (the core problem) |
+| `rateProtectSavings` | Ứng dụng giúp bạn giữ được tiền tiết kiệm cho mục tiêu, kể cả khi có khoản chi bất ngờ, đến mức nào? | Savings taken for other things |
 | `rateManageBetter` | Nếu đây là ứng dụng thật, nó sẽ giúp bạn quản lý tiền tốt hơn đến mức nào? | Overall value |
 | `surveyComment` | Có điều gì làm bạn bối rối hoặc thấy khó dùng không? (không bắt buộc) | Open feedback |
 
-The question texts live in `SURVEY_QUESTIONS` in `src/lib/sim.js`. If you change one, change this table too, and don't
-change wording in the middle of a test round, or the answers can't be compared.
+The question texts live in `SURVEY_QUESTIONS` in `src/lib/sim.js`. If you change one, change this table too, give the
+changed question a new column name, and don't change wording in the middle of a test round, or the answers can't be compared.
