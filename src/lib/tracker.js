@@ -166,6 +166,7 @@ export function buildSessionSummary(state, overrideStatus = null) {
     payday3Ms: p3.ms, payday3Steps: p3.steps, payday3GoalIn: p3.goalIn,
     goalContribTotal,
     autoSplitUsedCount: count('auto_split_used'),
+    splitPlanUsedCount: count('auto_split_used', (e) => e.preset === 'plan'), // Chia tiền tự động left on "Theo kế hoạch"
     autoEverOn: has('auto_pull_created'),
     autoOnAtEnd: !!goal?.autoPull && (!!goal.autoPull.active || !!goal.autoPull.doneAt),
     autoRunCount,
@@ -192,6 +193,8 @@ export function buildSessionSummary(state, overrideStatus = null) {
     goalBeforeLastPayday,
     behindAtLastPayday,
     caughtUpByDue: behindAtLastPayday && goalAtDue !== null ? goalAtDue >= SIM_GOAL_AMOUNT : null,
+    catchUpOffered: has('catchup_offered'), // version A: the Tự động góp heads-up said the Quỹ would be short on its due date
+    catchUpUsed: has('catchup_contribute'), // … and the tester sent the difference with one tap
     // 5. The expense arrives (task 7)
     goalAtDue: dueStart ? dueStart.goal : null,
     goalReadyPct: dueStart ? Math.round((dueStart.goal / SIM_GOAL_AMOUNT) * 100) : null,

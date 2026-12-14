@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { Sheet, Btn, Chip } from './ui.jsx'
 import { IChevron } from './icons.jsx'
@@ -69,13 +69,30 @@ export function PlanReadySheet({ q, onClose }) {
 export function AutoNoticeSheet({ nav }) {
   const { state, dispatch } = useStore()
   const n = state.autoNotice
-  if (!n || state.variant !== 'A') return null
+  const show = !!n && state.variant === 'A'
+  // Certainty at the money moment (14/12/2026): if the schedule as it stands will leave a Quỹ short on its due date
+  // (for example after a skipped transfer), say so here and offer to send the difference together with this transfer.
+  const behind = (show ? n.items : []).map((it) => {
+    const q = state.quys.find((x) => x.id === it.quyId)
+    const proj = q?.goal?.due && q.autoPull ? projectGoal(q, q.autoPull) : null
+    return proj && !proj.onTime && proj.shortfall > 0 ? { q, shortfall: proj.shortfall, from: it.from || 'wallet' } : null
+  }).filter(Boolean)[0] || null
+  useEffect(() => {
+    if (behind) dispatch({ type: 'LOG', name: 'catchup_offered', props: { quyId: behind.q.id, shortfall: behind.shortfall } })
+  }, [n?.date, behind?.q.id, behind?.shortfall])
+  if (!show) return null
   // money comes from each schedule's own source (Ví MoMo, linked bank, Túi Thần Tài)
   const bySrc = {}
   n.items.forEach((it) => { const k = it.from || 'wallet'; bySrc[k] = (bySrc[k] || 0) + it.amount })
   const srcKeys = Object.keys(bySrc)
   const shortKeys = srcKeys.filter((k) => bySrc[k] > sourceBalance(state, k))
   const short = shortKeys.length > 0
+  const canCatchUp = !!behind && !short && sourceBalance(state, behind.from) - bySrc[behind.from] >= behind.shortfall
+  const catchUp = () => {
+    dispatch({ type: 'AUTO_PULL_RUN_NEXT', confirmed: true })
+    dispatch({ type: 'GOP', id: behind.q.id, amount: behind.shortfall, from: behind.from, source: 'catchup', note: 'Góp bù để kịp hạn' })
+    dispatch({ type: 'LOG', name: 'catchup_contribute', props: { quyId: behind.q.id, amount: behind.shortfall, from: behind.from } })
+  }
   return (
     <Sheet open onClose={() => dispatch({ type: 'AUTO_NOTICE_DISMISS' })} title="Nhắc trước · Tự động góp" className="sheet-gray">
       <div className="an">
@@ -92,7 +109,15 @@ export function AutoNoticeSheet({ nav }) {
           {srcKeys.filter((k) => k !== 'bank').map((k) => `${sourceLabel(k)} hiện có ${vnd(sourceBalance(state, k))}. `).join('')}
           {short ? `Chưa đủ ở ${shortKeys.map(sourceLabel).join(', ')}: hãy nạp thêm trước ngày mai, nếu không lần này sẽ được bỏ qua và chuỗi được bảo vệ nếu còn lượt.` : 'Đủ cho lần chuyển này.'}
         </div>
+        {behind && (
+          <div className="an-behind">
+            ⚠ Theo lịch này, <b>{behind.q.name}</b> sẽ còn thiếu <b>{vnd(behind.shortfall)}</b> vào hạn {fmtDate(behind.q.goal.due)}.
+          </div>
+        )}
         <Btn className="w100" onClick={() => dispatch({ type: 'AUTO_PULL_RUN_NEXT', confirmed: true })}>Để nguyên, chuyển như lịch</Btn>
+        {canCatchUp && (
+          <Btn kind="outline" className="w100 mt8" onClick={catchUp}>Chuyển thêm {vnd(behind.shortfall)} lần này để kịp hạn</Btn>
+        )}
         <Btn kind="outline" className="w100 mt8" onClick={() => dispatch({ type: 'AUTO_PULL_SKIP_DUE' })}>Bỏ qua lần này</Btn>
         <div className="an-foot">Bỏ qua không mất chuỗi nếu còn lượt bảo vệ chuỗi. Sửa hoặc tắt lịch bất cứ lúc nào.</div>
       </div>

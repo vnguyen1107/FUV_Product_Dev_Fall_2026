@@ -1007,6 +1007,7 @@ h1, h2, h3 { margin: 0; }
 .an-total { display: flex; padding: 11px 0; font-size: 15px; }
 .an-wallet { font-size: 13.5px; color: #0E7A3E; background: #ECFDF3; border-radius: 10px; padding: 9px 11px; margin-bottom: 14px; line-height: 1.4; }
 .an-wallet.warn { color: #92400E; background: #FFF7E6; }
+.an-behind { font-size: 13.5px; color: #92400E; background: #FFF7E6; border-radius: 10px; padding: 9px 11px; margin: -6px 0 14px; line-height: 1.4; }
 .an-foot { margin-top: 10px; font-size: 12.5px; color: #8e8e93; text-align: center; }
 
 /* schedule overview */
@@ -1069,6 +1070,10 @@ h1, h2, h3 { margin: 0; }
 .split-preset span { font-size: 11px; font-weight: 600; color: #71717A; }
 .split-preset.on { border-color: var(--pink); background: #FFF0F7; }
 .split-preset.on b { color: var(--pink-text); }
+.split-preset.is-plan { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 8px; padding: 10px 8px; }
+.split-preset.is-plan b { white-space: nowrap; }
+.split-preset.is-plan span { font-size: 12px; text-align: left; }
+.split-reserved { margin: -4px 0 12px; padding: 8px 10px; border-radius: 10px; background: #EEF5FF; color: #1E3A8A; font-size: 12.5px; line-height: 1.4; }
 .split-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #F4F4F5; gap: 2px; margin-bottom: 12px; }
 .split-bar-seg { height: 100%; transition: width .18s ease; }
 .split-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }

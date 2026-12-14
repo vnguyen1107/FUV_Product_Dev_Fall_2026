@@ -182,6 +182,21 @@ demo panel) runs the next scheduled date; with "Nhắc trước 1 ngày" on, a h
 Events: `auto_pull_open`, `auto_pull_created/updated/paused/resumed/deleted/skipped`, `auto_pull_notice_shown`,
 `auto_pull_run`, `auto_overview_open`, `kickstart_contribute`, `raid_redirect_buffer`, `quick_start_used`, `mascot_tap`.
 
+**Two version A fixes found in the Round 3 dry run (14/12/2026, before any tester; they apply the Certainty and Defaults rules below):**
+- **Heads-up answers "am I on track?"** (`AutoNoticeSheet`): when the schedule will no longer reach the goal by its due date
+  (`projectGoal` → `shortfall`), the heads-up says "⚠ Theo lịch này, X sẽ còn thiếu Y vào hạn …" and, if the source has enough,
+  offers "Chuyển thêm Y lần này để kịp hạn" (outline button between "Để nguyên, chuyển như lịch" and "Bỏ qua lần này"): the
+  scheduled transfer plus a top-up of the shortfall (GOP `source: 'catchup'`). Nothing changes when the plan is on track, so
+  the first heads-up and the video capture look as before. Events `catchup_offered`, `catchup_contribute`.
+- **Chia tiền tự động follows the plan by default** (`AutoSplitSheet`, Alex's feature): when a savings Quỹ has a plan
+  (`streak.cycleTarget`), the first preset is "Theo kế hoạch" (`planSplit`): each savings Quỹ gets what is left of this
+  period's amount, the rest goes to the spending Quỹ. A Quỹ whose period is paid or protected, whose streak is off or that
+  has no plan gets 0đ; a Quỹ whose Tự động góp (from Ví MoMo) will pay this period gets 0đ and its amount stays in Ví MoMo
+  ("🔁 Để lại X trong Ví MoMo cho lần Tự động góp sắp tới."). 70/30, 80/20 and 60/40 are still one tap away. Before, 70/30
+  split the savings share evenly over every goal Quỹ, ignored the plan and what Tự động góp had already moved, and left the
+  month's living money short. The row cue follows the streak wording rules and is hidden for a streak-off Quỹ.
+  `auto_split_opened` carries `planOffered`; `auto_split_used` carries `preset: 'plan'`.
+
 **Journey psychology rules (version A, 05/12/2026, Liam).** Every new feature should respect these:
 - **Finish line:** end each setup on a "done" moment that restates the plan and offers a small first step
   (`PlanReadySheet`: peak-end rule, commitment, endowed progress). Never end a flow on a settings screen.
@@ -279,10 +294,10 @@ Screens in `src/components/Sim*.jsx` + `GameParts.jsx`; texts, amounts and dates
 - **No demo controls during a test:** "Chế độ trình diễn" boxes are hidden and `SET_STREAK_STAGE` / manual run-next are ignored.
 - **What it measures** (`buildSessionSummary` in tracker.js): help asked for (`hintOpenCount`, `hintOpenAtSetup`,
   `hintOpenAtPayday`, `notesOpenCount`), setup (`setupMs`, `goalQuyCreated`, `goalSet`, `quickStartUsed`, `autoOnAtSetup`…),
-  paydays (`payday1–3Ms/Steps/GoalIn`, `goalContribTotal`, `autoSplitUsedCount`, `autoRunCount`, `autoNoticeCount`,
+  paydays (`payday1–3Ms/Steps/GoalIn`, `goalContribTotal`, `autoSplitUsedCount`, `splitPlanUsedCount`, `autoRunCount`, `autoNoticeCount`,
   `autoSkipCount`, `autoSkippedTightMonth`), the invitation and the emergency (`temptRank`, `temptSpendBefore`, `temptAlertShown`,
   `temptDowngraded(AfterAlert)`, `temptPaidFrom`, `emergencyPaidFrom`, `raidCount`, `raidAmount`), living (`livingShortTotal`,
-  `livingShortTimes`, `debtAtEnd`), getting back on track (`goalBeforeLastPayday`, `behindAtLastPayday`, `caughtUpByDue`) and the
+  `livingShortTimes`, `debtAtEnd`), getting back on track (`goalBeforeLastPayday`, `behindAtLastPayday`, `caughtUpByDue`, `catchUpOffered`, `catchUpUsed`) and the
   outcome (`goalAtDue`, `goalReadyPct`, `dueGiftRank`, `dueFromGoal/Spend/Savings`, `dueAsPlanned`, `dueCleanlyCovered`,
   `savingsDrop`, end balances). **Headlines:** `bigExpenseCovered` = the expense was paid as planned, all of it from its own
   Quỹ (what the MVP promises); `outcomeClean` = that, and the tester never had to borrow for living costs, and the long-term
