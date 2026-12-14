@@ -1,24 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
 import { USER } from '../lib/config.js'
+import { simFunds } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { Btn } from './ui.jsx'
 import { BudgetBar, LowBalanceDialog, checkAlert } from './BudgetGuard.jsx'
 import { LegalReceipt } from './LegalReceipt.jsx'
 
-// Simulated MoMo QR Checkout Sheet for the 7-day game.
-// Flow: 0.45s animated QR scan -> Checkout Sheet (Variant A shows Live BudgetBar + <20% Alert + Clean Legal Receipt;
-// Variant B shows plain Stock MoMo balance text) -> auto-advances to next day on payment.
+// Simulated MoMo QR checkout for the tester test.
+// Flow: animated QR scan -> checkout sheet with every Quỹ (and Ví MoMo when it holds money) as a source. Version A shows
+// the live BudgetBar, the low-balance pop-up and the clean receipt; version B shows plain balances like today's app.
 export function SimCheckout({ pending, onBackToOptions, onComplete }) {
   const { state, dispatch } = useStore()
   const isA = state.variant === 'A'
   const openedAtRef = useRef(Date.now())
 
-  const spendQuy = state.quys.find((q) => !q.goal) || state.quys[0]
-  const savingQuy = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
-  const orderedQuys = [spendQuy, savingQuy].filter(Boolean)
+  const { spend: spendQuy, goal: goalQuy, savings: savingsQuy, others } = simFunds(state)
+  // Ví MoMo is offered like in the real app, but only when it holds money (it is empty after each payday split)
+  const walletSrc = state.wallet > 0 ? { id: 'wallet', name: 'Ví MoMo', balance: state.wallet, isWallet: true } : null
+  const orderedQuys = [spendQuy, goalQuy, savingsQuy, ...others, walletSrc].filter(Boolean)
 
-  // Always default to Spending fund so users must explicitly choose to raid Savings if Spending is short
+  // The spending Quỹ is preselected, so paying from a savings Quỹ is always the tester's own choice
   const defaultFund = spendQuy || orderedQuys[0]
 
   const [phase, setPhase] = useState('scan') // 'scan' | 'pay' | 'confirm_low' | 'receipt'
@@ -33,22 +35,27 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
   }, [pending])
 
   const fund = orderedQuys.find((q) => q.id === selectedId) || orderedQuys[0]
-  const metrics = fund ? checkAlert(fund, pending.amount) : null
+  const metrics = fund && !fund.isWallet ? checkAlert(fund, pending.amount) : null
   const canPay = !!fund && fund.balance >= pending.amount
-  const canSwitchOption = pending.kind === 'choice'
+  const canSwitchOption = !!pending.options
 
   const finishPayment = (afterAlert = false) => {
     if (!fund || !canPay) return
     const elapsedMs = Math.max(0, Date.now() - openedAtRef.current)
-    dispatch({
-      type: 'MONEY_OUT',
-      id: fund.id,
-      amount: pending.amount,
-      dest: 'transfer',
-      note: pending.category || 'Mua sắm',
-      afterAlert,
-      silentToast: isA,
-    })
+    if (fund.isWallet) {
+      dispatch({ type: 'SIM_WALLET_PAY', amount: pending.amount, note: pending.itemLabel })
+    } else {
+      dispatch({
+        type: 'MONEY_OUT',
+        id: fund.id,
+        amount: pending.amount,
+        dest: 'transfer',
+        note: pending.category || 'Mua sắm',
+        afterAlert,
+        silentToast: isA,
+        checkout: true,
+      })
+    }
     dispatch({
       type: 'LOG',
       name: 'action_completed',
@@ -132,9 +139,6 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
         day: pending.day,
       },
     })
-    if (pending.kind === 'flash_sale') {
-      dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'cancelled_at_alert' })
-    }
     onBackToOptions({ afterAlert: true })
   }
 
@@ -195,11 +199,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
 
   // Phase 3 (Variant A): >=25% Impulse / <20% Low Balance Soft-Friction Alert
   if (phase === 'confirm_low' && fund) {
-    const editLabel = pending.kind === 'flash_sale'
-      ? '← Bỏ qua Flash Sale, giữ tiền'
-      : canSwitchOption
-        ? '← Quay lại chọn món rẻ hơn'
-        : '← Quay lại kiểm tra'
+    const editLabel = canSwitchOption ? '← Quay lại chọn mức khác' : '← Quay lại kiểm tra'
     return (
       <LowBalanceDialog
         q={fund}
@@ -240,7 +240,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
               >
                 <div className="qr-fund-main">
                   <b>
-                    {isA ? (q.goal ? '🎯 ' : '💳 ') : ''}
+                    {isA && !q.isWallet ? (q.goal ? `${q.goal.emoji || '🎯'} ` : '💳 ') : ''}
                     {q.name}
                   </b>
                   <span className={!enough ? 'qr-short-txt' : ''}>
@@ -253,13 +253,13 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
           })}
         </div>
 
-        {isA && fund && (
+        {isA && fund && !fund.isWallet && (
           <div className="mt12">
             <BudgetBar balance={fund.balance} refBalance={fund.refBalance} amount={pending.amount} q={fund} />
           </div>
         )}
 
-        {fund?.goal && canPay && (
+        {isA && fund?.goal && canPay && (
           <div className="qr-raid-warn">
             ⚠️ Bạn đang thanh toán từ <b>Quỹ tiết kiệm ({fund.name})</b>.
           </div>
@@ -267,7 +267,7 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
 
         {!canPay && (
           <div className="qr-raid-warn">
-            Quỹ này không đủ {vnd(pending.amount)}. Hãy chọn quỹ còn lại hoặc chọn món rẻ hơn.
+            {fund?.name || 'Nguồn này'} không đủ {vnd(pending.amount)}. Hãy chọn nguồn tiền khác{canSwitchOption ? ' hoặc chọn mức thấp hơn' : ''}.
           </div>
         )}
 
@@ -275,11 +275,9 @@ export function SimCheckout({ pending, onBackToOptions, onComplete }) {
           <Btn className="w100" disabled={!canPay} onClick={handlePayClick}>
             Thanh toán {vnd(pending.amount)}
           </Btn>
-          {(canSwitchOption || pending.kind === 'flash_sale') && (
-            <Btn kind="outline" className="w100" onClick={handleBackFromBar}>
-              {canSwitchOption ? '← Chọn món khác' : '← Quay lại Flash Sale'}
-            </Btn>
-          )}
+          <Btn kind="outline" className="w100" onClick={handleBackFromBar}>
+            {canSwitchOption ? '← Chọn mức khác' : '← Quay lại nhiệm vụ'}
+          </Btn>
         </div>
       </div>
     </div>

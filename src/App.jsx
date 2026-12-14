@@ -134,7 +134,7 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       )}
 
       <button className={`pbtn ${state.sim?.active ? 'pbtn-sim-on' : ''}`} onClick={onToggleSim}>
-        {state.sim?.active ? '🧪 Đang bật Tuần mô phỏng 6 nhiệm vụ (Tắt)' : '🧪 Bật Tuần mô phỏng 6 nhiệm vụ (?sim=1)'}
+        {state.sim?.active ? '🧪 Đang bật thử nghiệm 7 nhiệm vụ (Tắt)' : '🧪 Bật thử nghiệm 7 nhiệm vụ (?sim=1)'}
       </button>
 
       <button className="pbtn" onClick={onToggleFullscreen}>
@@ -155,11 +155,13 @@ function DemoPanel({ onReset, onSwitchVariant, onOpenWidgets, onToggleSim, onTog
       <h2>Phiên hiện tại · {summary.sessionId}</h2>
       <div className="pmetrics">
         <div><span>Kịch bản / Lượt</span><b>{summary.scriptId} · Lượt {summary.runOrder}</b></div>
-        <div><span>Quỹ tiết kiệm</span><b>{vnd(summary.savingEndBalance)}</b></div>
-        <div><span>Chi tiêu còn lại</span><b>{vnd(summary.spendingEndBalance)} ({summary.spendingEndPct}%)</b></div>
-        <div><span>Rút tiết kiệm</span><b>{summary.savingsRaided ? `Có (${vnd(summary.savingsRaidAmount)})` : 'Không'}</b></div>
-        <div><span>Đổi món rẻ hơn</span><b>{summary.downgradeCount} lần ({summary.downgradeAfterAlertCount} sau cảnh báo)</b></div>
-        <div><span>Flash Sale / &lt;20%</span><b>{summary.flashSaleOutcome} · {summary.alertCancelledCount}/{summary.alertShownCount} dừng</b></div>
+        <div><span>Quỹ cho khoản lớn</span><b>{summary.goalQuyCreated ? `${vnd(summary.goalEndBalance)}${summary.goalSet ? ` / ${vnd(summary.goalAmount)}` : ' · chưa đặt mục tiêu'}` : 'Chưa tạo'}</b></div>
+        <div><span>Đã góp cho khoản lớn</span><b>{vnd(summary.goalContribTotal)}{summary.goalAtDue != null ? ` · có ${summary.goalReadyPct}% lúc đến hạn` : ''}</b></div>
+        <div><span>Tự động góp</span><b>{summary.autoEverOn ? `${summary.autoRunCount} lần chạy · ${summary.autoSkipCount} lần bỏ qua` : 'Chưa bật'}</b></div>
+        <div><span>Chi tiêu / Tiết kiệm còn</span><b>{vnd(summary.spendingEndBalance)} · {vnd(summary.savingsEndBalance)}</b></div>
+        <div><span>Thiếu tiền sinh hoạt</span><b>{summary.livingShortTotal ? `${vnd(summary.livingShortTotal)} (${summary.livingShortMonths} tháng)` : 'Không'}</b></div>
+        <div><span>Lấy tiền tiết kiệm</span><b>{summary.savingsDrop ? vnd(summary.savingsDrop) : 'Không'}{summary.raidCount ? ` · ${summary.raidCount} lần trả khoản khác` : ''}</b></div>
+        <div><span>Cảnh báo số dư</span><b>{summary.alertCancelledCount}/{summary.alertShownCount} lần dừng lại</b></div>
         <div><span>Chuỗi / Bảo vệ</span><b>Chuỗi {summary.streakEndCount} · {summary.streakFreezeUsed ? 'Đã bảo vệ' : 'Chưa'}</b></div>
         <div><span>Tốc độ thao tác</span><b>{summary.avgActionMs ? `${(summary.avgActionMs / 1000).toFixed(1)}s` : '—'} ({summary.actionCount} lần)</b></div>
         <div><span>Lưu trữ phiên</span><b>{endpoint ? `Auto → ${endpoint}` : `Local (${localSessions.length} phiên)`}</b></div>

@@ -1,14 +1,17 @@
 import React, { useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
-import { SIM_START_WALLET, SIM_CYCLE_TARGET, SIM_TOTAL_DAYS, getSimScript, scriptForVariant } from '../lib/sim.js'
+import { SIM_TOTAL_DAYS, SIM_GOAL_AMOUNT, SIM_LIVING_COST, SIM_SEED_QUYS, SURVEY_QUESTIONS, getSimScript } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { resolveTelemetryEndpoint } from '../lib/tracker.js'
 
-// Full-screen introduction before the 7-task weekly test (3 short screens, then "Bắt đầu").
-// Testers see what Quỹ is, their 1.000.000đ weekly salary + 400k weekly streak target, and must enter a name/code to begin.
+// Full-screen introduction before the 7-task test (3 short screens, then "Bắt đầu").
+// Testers see what Quỹ is, who they are in the story (salary, two Quỹ, the big expense in 3 months), how tasks work,
+// and must enter a name/code to begin.
 export function SimIntro() {
   const { state, dispatch } = useStore()
-  const sc = getSimScript(scriptForVariant(state.variant))
+  const sc = getSimScript(state.sim?.scriptId)
+  const nQ = SURVEY_QUESTIONS.length
+  const savingsSeed = SIM_SEED_QUYS.find((q) => q.key === 'savings')
   const [step, setStep] = useState(0)
   const [name, setName] = useState(state.participant || '')
   const go = (n) => {
@@ -39,8 +42,8 @@ export function SimIntro() {
             </p>
             {twoRuns ? (
               <p className="intro-p">
-                Bạn sẽ thử <b>2 phiên bản khác nhau</b> của Quỹ, lần lượt từng bản. Với mỗi bản, bạn làm một thử thách
-                1 tuần ({SIM_TOTAL_DAYS} nhiệm vụ) rồi trả lời 5 câu hỏi ngắn về bản đó.
+                Bạn sẽ thử <b>2 phiên bản khác nhau</b> của Quỹ, lần lượt từng bản. Với mỗi bản, bạn làm {SIM_TOTAL_DAYS} nhiệm vụ
+                ngắn rồi trả lời {nQ} câu hỏi về bản đó.
               </p>
             ) : (
               <p className="intro-p">
@@ -49,9 +52,9 @@ export function SimIntro() {
               </p>
             )}
             <div className="intro-facts">
-              <div><span aria-hidden="true">⏱</span>{twoRuns ? 'Khoảng 10–15 phút' : 'Khoảng 5–7 phút'}</div>
+              <div><span aria-hidden="true">⏱</span>{twoRuns ? 'Khoảng 15–20 phút' : 'Khoảng 8–10 phút'}</div>
               <div><span aria-hidden="true">🎯</span>{twoRuns ? `2 bản × ${SIM_TOTAL_DAYS} nhiệm vụ` : `${SIM_TOTAL_DAYS} nhiệm vụ ngắn`}</div>
-              <div><span aria-hidden="true">💬</span>{twoRuns ? '5 câu hỏi sau mỗi bản' : '5 câu hỏi cuối'}</div>
+              <div><span aria-hidden="true">💬</span>{twoRuns ? `${nQ} câu hỏi sau mỗi bản` : `${nQ} câu hỏi cuối`}</div>
             </div>
             <p className="intro-small">
               Đây là bản mẫu cho bài tập lớp, không phải ứng dụng thật: không có tiền thật, không cần tài khoản.
@@ -62,26 +65,30 @@ export function SimIntro() {
         {step === 1 && (
           <>
             <div className="intro-emoji" aria-hidden="true">📅</div>
-            <h1 className="intro-h1">{twoRuns ? 'Phiên bản 1: Thử thách 1 tuần' : 'Thử thách 1 tuần'}</h1>
+            <h1 className="intro-h1">{twoRuns ? 'Phiên bản 1: 3 tháng trước một khoản lớn' : '3 tháng trước một khoản lớn'}</h1>
             <p className="intro-p">
-              Đầu tuần bạn vừa nhận lương <b>{vnd(SIM_START_WALLET)}</b> trong Ví MoMo — dùng cho cả 7 ngày, không có thêm thu nhập.
-              Bạn sẽ chia số tiền này vào 2 quỹ:
+              Trong thử thách này, bạn là sinh viên đi làm thêm. Lương khoảng <b>4.000.000đ</b> về Ví MoMo vào <b>ngày 4 hằng tháng</b>.
+              Bạn đang có 2 quỹ:
             </p>
             <div className="intro-cards">
               <div className="intro-card">
                 <span className="intro-card-ico" aria-hidden="true">💳</span>
-                <div><b>Quỹ Chi tiêu &amp; Dự phòng</b><br />Cho ăn uống, mua sắm và các khoản phát sinh trong tuần.</div>
+                <div><b>Quỹ Chi tiêu tháng</b><br />Ăn ở, đi lại: khoảng <b>{vnd(SIM_LIVING_COST)}</b> mỗi tháng. Bản thử tự trừ khoản này vào cuối tháng.</div>
               </div>
               <div className="intro-card">
-                <span className="intro-card-ico" aria-hidden="true">{sc.goalEmoji}</span>
-                <div><b>Quỹ {sc.goalFundName}</b><br />Mục tiêu {vnd(sc.goalAmount)} · Góp đủ <b>{vnd(SIM_CYCLE_TARGET)}/tuần</b> để tăng chuỗi tiết kiệm từ <b>6 lên 7 tuần 🔥</b>.</div>
+                <span className="intro-card-ico" aria-hidden="true">{savingsSeed.goal.emoji}</span>
+                <div><b>Quỹ {savingsSeed.name}</b><br />Tiền tiết kiệm dài hạn, đang có {vnd(savingsSeed.balance)}.</div>
               </div>
             </div>
+            <p className="intro-p">
+              Còn 3 tháng nữa là <b>{sc.expense}</b>: bạn cần khoảng <b>{vnd(SIM_GOAL_AMOUNT)}</b>. Bạn sẽ đi qua {SIM_TOTAL_DAYS} mốc
+              thời gian, từ hôm nay đến ngày đó.
+            </p>
             <p className="intro-p intro-strong">
               Không có đáp án đúng hay sai. Hãy chọn đúng như bạn vẫn làm ngoài đời thật.
             </p>
             {twoRuns && (
-              <p className="intro-small">Phiên bản 2 có tình huống tương tự, với một mục tiêu tiết kiệm khác.</p>
+              <p className="intro-small">Phiên bản 2 có tình huống tương tự, với một khoản lớn khác.</p>
             )}
           </>
         )}
@@ -96,8 +103,8 @@ export function SimIntro() {
               <span className="intro-demo-cta">Bấm để xem ▾</span>
             </div>
             <ol className="intro-steps">
-              <li>Nhiệm vụ của mỗi ngày nằm trong <b>thanh đen ở trên cùng</b> màn hình, như hình trên.</li>
-              <li>Đọc nhiệm vụ, rồi chọn và thanh toán như bạn vẫn dùng điện thoại.</li>
+              <li>Nhiệm vụ nằm trong <b>thanh đen ở trên cùng</b> màn hình, như hình trên.</li>
+              <li>Đọc nhiệm vụ, rồi dùng ứng dụng như bạn vẫn dùng điện thoại.</li>
               <li>Làm xong, bạn tự động sang nhiệm vụ tiếp theo.</li>
               <li>Lỡ đóng nhiệm vụ? Bấm vào thanh đen trên cùng để mở lại.</li>
             </ol>

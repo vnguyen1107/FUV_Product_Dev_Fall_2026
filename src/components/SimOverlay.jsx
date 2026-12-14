@@ -1,139 +1,114 @@
 import React, { useEffect, useState } from 'react'
 import { useStore } from '../lib/store.jsx'
-import { SIM_FLASH_SALE_SECONDS, SIM_TOTAL_DAYS, getSimScript, getSimDay, scriptForVariant, stepsFor, MOVE_MONEY_NOTE } from '../lib/sim.js'
+import { SIM_TOTAL_DAYS, getSimScript, getSimDay, stepsFor, MOVE_MONEY_NOTE, dateLabel, simFunds } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 import { SimCheckout } from './SimCheckout.jsx'
 import { SimIntro } from './SimIntro.jsx'
 import { SimSurvey } from './SimSurvey.jsx'
 
+// The tester test layer: intro → 7 tasks (top bar + task card) → questions. Between tasks a screen says what happened
+// while time passed (living costs, salary); then scheduled Tự động góp transfers run (version A, one heads-up at a time)
+// before the next task card opens. This layer only guides testers: it never changes how the app's features behave.
 export function SimOverlay({ onFinishSim, onNextRun }) {
   const { state, dispatch } = useStore()
   const sim = state.sim
-  const [timeLeft, setTimeLeft] = useState(SIM_FLASH_SALE_SECONDS)
   const [pendingCheckout, setPendingCheckout] = useState(null)
-  const [transition, setTransition] = useState(null) // { fromDay, toDay, weekday, badge }
-  const prevRef = React.useRef({ session: state.session, day: sim?.day || 1, started: !!sim?.started })
+  const live = !!(sim?.active && sim.started && !sim.completed)
+  const sc = getSimScript(sim?.scriptId)
+  const dayObj = live ? getSimDay(sc.id, sim.day) : null
 
-  const activeScript = getSimScript(scriptForVariant(state.variant))
-  const dayObj = sim?.day ? getSimDay(activeScript.id, sim.day) : null
+  useEffect(() => { setPendingCheckout(null) }, [sim?.day, state.session])
 
-  // Full-screen day transition splash (green check -> next day banner) whenever advancing days
+  // Screen between tasks: closes by itself (longer when there is news to read) or on tap.
   useEffect(() => {
-    setPendingCheckout(null)
-    const prev = prevRef.current
-    const curDay = sim?.day || 1
-    const sameSession = prev.session === state.session
-    if (sameSession && prev.started && sim?.started && !sim?.completed && curDay > prev.day) {
-      const nextInfo = getSimDay(activeScript.id, curDay)
-      setTransition({
-        fromDay: prev.day,
-        toDay: curDay,
-        weekday: nextInfo?.weekday || '',
-        badge: nextInfo?.badge || '',
-      })
-      const t = setTimeout(() => setTransition(null), 2300)
-      prevRef.current = { session: state.session, day: curDay, started: !!sim?.started }
-      return () => clearTimeout(t)
-    }
-    setTransition(null)
-    prevRef.current = { session: state.session, day: curDay, started: !!sim?.started }
-    return undefined
-  }, [state.session, sim?.day, sim?.started, sim?.completed, activeScript.id])
+    if (!live || !sim.splash) return undefined
+    const t = setTimeout(() => dispatch({ type: 'SIM_SPLASH_DONE' }), sim.splash.items?.length ? 5200 : 2300)
+    return () => clearTimeout(t)
+  }, [live, sim?.splash, dispatch])
 
-  const isFlashSale = sim?.started && !sim?.completed && dayObj?.kind === 'flash_sale' && !sim?.flashSaleOutcome
-
-  // Reset countdown when entering Day 4 Flash Sale
+  // Time passes: run every scheduled transfer due up to the task's date, one at a time (a heads-up waits for the tester).
+  // On a payday the tester reads the task first (how much came in, what the month needs); the heads-up or transfer comes
+  // when they close the card, so they decide with the story in mind.
+  const nextDue = state.quys.filter((q) => q.autoPull?.active).map((q) => q.autoPull.nextRun).sort()[0]
+  const isPayday = dayObj?.kind === 'payday'
   useEffect(() => {
-    if (isFlashSale) {
-      setTimeLeft(SIM_FLASH_SALE_SECONDS)
-    }
-  }, [isFlashSale, sim?.day, state.session])
+    if (!live || sim.splash || !sim.runUntil || sim.runsPaused || state.autoNotice) return
+    if (isPayday && sim.cardOpen) return
+    if (nextDue && nextDue <= sim.runUntil) dispatch({ type: 'AUTO_PULL_RUN_NEXT', source: 'sim' })
+    else dispatch({ type: 'SIM_RUNS_DONE', open: !isPayday })
+  }, [live, sim?.splash, sim?.runUntil, sim?.runsPaused, sim?.cardOpen, isPayday, state.autoNotice, nextDue, dispatch])
 
-  // Tick 20s countdown during Day 4 Flash Sale (pause during transition splash or Checkout Sheet)
+  // Payday: done when Ví MoMo is empty and nothing scheduled is still waiting.
+  const paydayDone = !!(live && dayObj?.kind === 'payday' && state.wallet === 0 && !sim.runUntil && !state.autoNotice && !sim.splash)
   useEffect(() => {
-    if (!isFlashSale || pendingCheckout || transition) return undefined
-    if (timeLeft <= 0) {
-      dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'timeout_skipped', advance: true })
-      return undefined
-    }
-    const id = setTimeout(() => setTimeLeft((t) => t - 1), 1000)
-    return () => clearTimeout(id)
-  }, [isFlashSale, timeLeft, pendingCheckout, transition, dispatch])
-
-  // Final task: once the tester has acted on the savings fund (contribute or inline Freeze), bring the task card back
-  const savingQuyForDay7 = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
-  const day7Acted = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end'
-    && state.events.some((e) => e.session === state.session && e.simDay === dayObj.day && (e.name === 'contribute' || e.name === 'streak_freeze_activated')))
-  const day7Frozen = !!(sim?.started && !sim?.completed && dayObj?.kind === 'streak_end'
-    && state.events.some((e) => e.session === state.session && e.simDay === dayObj.day && e.name === 'streak_freeze_activated'))
-  useEffect(() => {
-    if (day7Acted) dispatch({ type: 'SIM_TOGGLE_CARD', open: true })
-  }, [day7Acted, dispatch])
+    if (!paydayDone) return undefined
+    const t = setTimeout(() => dispatch({ type: 'SIM_COMPLETE_DAY', day: sim.day }), 900)
+    return () => clearTimeout(t)
+  }, [paydayDone, sim?.day, dispatch])
 
   if (!sim?.active) return null
-
-  // 1. Introduction (3 screens) before the app
   if (!sim.started) return <SimIntro />
-
-  // 2. Congratulations → questions → thank-you
   if (sim.completed) return <SimSurvey onFinishSim={onFinishSim} onNextRun={onNextRun} />
 
-  // 0. Full-screen splash between tasks
-  if (transition) {
-    const nextInfo = getSimDay(activeScript.id, transition.toDay)
+  // 0. Between tasks
+  if (sim.splash) {
+    const next = getSimDay(sc.id, sim.splash.toDay)
+    const items = sim.splash.items || []
     return (
-      <div className="day-splash" onClick={() => setTransition(null)}>
+      <div className="day-splash" onClick={() => dispatch({ type: 'SIM_SPLASH_DONE' })}>
         <div className="day-splash-card">
           <div className="day-splash-check" aria-hidden="true">✓</div>
-          <div className="day-splash-done">Xong nhiệm vụ {transition.fromDay}!</div>
+          <div className="day-splash-done">Xong nhiệm vụ {sim.splash.fromDay}!</div>
+          {items.length > 0 && (
+            <div className="day-splash-news">
+              <div className="day-splash-next-kicker">THỜI GIAN TRÔI QUA…</div>
+              {items.map((it, i) => (
+                <div key={i} className={`day-splash-item ${it.warn ? 'warn' : ''}`}><span aria-hidden="true">{it.icon}</span><span>{it.text}</span></div>
+              ))}
+            </div>
+          )}
           <div className="day-splash-divider" />
           <div className="day-splash-next-kicker">TIẾP THEO</div>
-          <div className="day-splash-next">Nhiệm vụ {transition.toDay}/{SIM_TOTAL_DAYS} · {transition.weekday}</div>
-          <div className="day-splash-badge">{nextInfo?.task}</div>
+          <div className="day-splash-next">Nhiệm vụ {sim.splash.toDay}/{SIM_TOTAL_DAYS} · {dateLabel(next.date)}</div>
+          <div className="day-splash-badge">{next.task}</div>
+          {items.length > 0 && <div className="day-splash-tap">Bấm để tiếp tục</div>}
         </div>
       </div>
     )
   }
 
-  const spendQuy = state.quys.find((q) => !q.goal) || state.quys[0]
-  const savingQuy = savingQuyForDay7
+  const { spend, goal, savings, others } = simFunds(state)
+  const sources = [spend, goal, savings, ...others].filter(Boolean)
+  const totalMoney = state.wallet + sources.reduce((t, q) => t + q.balance, 0)
+  const maxSingle = Math.max(state.wallet, ...sources.map((q) => q.balance))
 
-  // 3. Simulated QR Checkout Sheet (when user taps an option / Flash Sale / Emergency)
+  // 1. Simulated QR checkout
   if (pendingCheckout) {
     return (
       <SimCheckout
         pending={pendingCheckout}
         onBackToOptions={({ afterAlert }) => {
-          dispatch({
-            type: 'SIM_RECORD_BACKOUT',
-            day: pendingCheckout.day,
-            rank: pendingCheckout.rank || 0,
-            amount: pendingCheckout.amount,
-            afterAlert: !!afterAlert,
-          })
+          dispatch({ type: 'SIM_RECORD_BACKOUT', day: pendingCheckout.day, rank: pendingCheckout.rank || 0, amount: pendingCheckout.amount, afterAlert: !!afterAlert })
           setPendingCheckout(null)
-          if (pendingCheckout.kind === 'flash_sale' && afterAlert) {
-            // Stopped at <20% alert during Flash Sale -> auto-advance to Day 5
-            dispatch({ type: 'SIM_COMPLETE_DAY', day: pendingCheckout.day })
-          }
+          dispatch({ type: 'SIM_TOGGLE_CARD', open: true })
         }}
-        onComplete={() => {
+        onComplete={({ fund }) => {
           const done = pendingCheckout
           setPendingCheckout(null)
           dispatch({
-            type: 'SIM_COMPLETE_DAY',
+            type: 'SIM_PAID',
             day: done.day,
-            choice: done.kind === 'choice'
-              ? { rank: done.rank, tier: done.tier, label: done.itemLabel, amount: done.amount }
-              : null,
+            item: done.item,
+            amount: done.amount,
+            fundId: fund.id,
+            choice: done.options ? { rank: done.rank, tier: done.tier, label: done.itemLabel, amount: done.amount } : null,
           })
         }}
       />
     )
   }
 
-  // 4. Task bar (always on top) + task card
-  const startCheckout = (item) => {
+  const startCheckout = (item, extra = {}) => {
     setPendingCheckout({
       day: dayObj.day,
       kind: dayObj.kind,
@@ -143,31 +118,37 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
       amount: item.amount,
       rank: item.rank || 0,
       tier: item.tier || '',
+      ...extra,
     })
   }
   const close = () => dispatch({ type: 'SIM_TOGGLE_CARD', open: false })
+  const isA = state.variant === 'A'
 
-  // Dead ends (task flow only): nothing the tester could pay with. Let them move on, and record it.
-  const funds = [spendQuy, savingQuy].filter(Boolean)
-  const canAfford = (amt) => funds.some((q) => q.balance >= amt)
-  const stuck = (dayObj.kind === 'emergency' && !canAfford(dayObj.amount))
-    || (dayObj.kind === 'choice' && !dayObj.options.some((o) => canAfford(o.amount)))
-  const skipStuck = () => {
-    dispatch({ type: 'LOG', name: 'sim_day_unaffordable', props: { day: dayObj.day, kind: dayObj.kind } })
-    dispatch({ type: 'SIM_COMPLETE_DAY', day: dayObj.day })
-  }
+  // Task 7: which of its two payments is next
+  const dueItem = dayObj.kind === 'due' ? dayObj.items[Math.min(sim.dueStep || 0, dayObj.items.length - 1)] : null
+  const cardOptions = dayObj.kind === 'choice' ? dayObj.options : dueItem?.options || null
+  const payAmount = dayObj.kind === 'emergency' ? dayObj.amount : dueItem && !dueItem.options ? dueItem.amount : 0
+  const minNeeded = cardOptions ? Math.min(...cardOptions.map((o) => o.amount)) : payAmount
+  // Nothing the tester has, all sources together, can pay: let them move on (recorded). A choice can always be skipped.
+  const stuck = (dayObj.kind === 'emergency' || dayObj.kind === 'due') && totalMoney < minNeeded
+  const needsCombine = !stuck && minNeeded > 0 && maxSingle < minNeeded
 
   const steps = stepsFor(dayObj, state.variant)
-  const pillSub = dayObj.kind === 'allocate'
-    ? `Ví MoMo còn ${vnd(state.wallet)} · bấm để xem`
-    : day7Acted ? 'Xong rồi? Bấm để hoàn tất' : 'Bấm để xem nhiệm vụ'
+  // money borrowed for living costs last month was paid back out of this salary (see startTask in store.jsx)
+  const repaid = state.events.filter((e) => e.session === state.session && e.name === 'sim_debt_repaid' && e.simDay === dayObj.day).reduce((t, e) => t + (e.amount || 0), 0)
+  const waiting = !!sim.runUntil
+  const pillSub = waiting && sim.runsPaused ? 'Có lịch Tự động góp chờ bạn · bấm để xem'
+    : waiting && !isPayday ? 'Đang chuyển sang ngày mới…'
+      : isPayday ? `Ví MoMo còn ${vnd(state.wallet)} · bấm để xem`
+      : dayObj.kind === 'setup' && sim.goalQuyId ? 'Đã tạo quỹ · bấm để hoàn tất'
+        : 'Bấm để xem nhiệm vụ'
 
   return (
     <>
       <div className="sim-bar-wrap">
         <button
           type="button"
-          className={`sim-pill ${isFlashSale ? 'is-urgent' : ''} ${sim.cardOpen ? 'is-open' : ''}`}
+          className={`sim-pill ${sim.cardOpen ? 'is-open' : ''}`}
           onClick={() => dispatch({ type: 'SIM_TOGGLE_CARD' })}
           aria-expanded={!!sim.cardOpen}
         >
@@ -179,17 +160,16 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
             <span className="sim-pill-title">{dayObj.task}</span>
             <span className="sim-pill-sub">{pillSub}</span>
           </span>
-          {isFlashSale && <span className="sim-timer">{timeLeft}s</span>}
           <span className="sim-pill-chev" aria-hidden="true">{sim.cardOpen ? '▴' : '▾'}</span>
         </button>
       </div>
 
-      {sim.cardOpen && (
+      {sim.cardOpen && (!waiting || sim.runsPaused || isPayday) && (
         <div className="sim-card-backdrop" onClick={close}>
           <div className="sim-card" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={`Nhiệm vụ ${dayObj.day}`}>
             <div className="sim-card-head">
               <div>
-                <div className="sim-card-kicker">NHIỆM VỤ {dayObj.day}/{SIM_TOTAL_DAYS} · {dayObj.weekday.toUpperCase()}</div>
+                <div className="sim-card-kicker">NHIỆM VỤ {dayObj.day}/{SIM_TOTAL_DAYS} · {dateLabel(dayObj.date).toUpperCase()}</div>
                 <div className="sim-progress" aria-hidden="true">
                   {Array.from({ length: SIM_TOTAL_DAYS }, (_, idx) => idx + 1).map((n) => (
                     <span key={n} className={n < dayObj.day ? 'done' : n === dayObj.day ? 'now' : ''} />
@@ -201,164 +181,114 @@ export function SimOverlay({ onFinishSim, onNextRun }) {
 
             <div className="sim-card-scroll">
               <h2 className="sim-card-title">{dayObj.task}</h2>
-              {isFlashSale && <div className="sim-timer-lg">⏱ Còn {timeLeft} giây</div>}
+
+              {sim.runsPaused && (
+                <div className="sim-hint">🔔 MoMo đang chờ bạn quyết định một lần <b>Tự động góp</b>. Bấm <b>Xem thông báo</b> bên dưới.</div>
+              )}
 
               <div className="sim-sec">Tình huống</div>
-              <p className="sim-card-desc">{dayObj.story}</p>
+              <p className="sim-card-desc">{rich(dayObj.story)}</p>
 
-              {!stuck && (
-                <>
-                  <div className="sim-sec">Việc bạn cần làm</div>
-                  <ol className="sim-steps">
-                    {steps.map((t, i) => <li key={i}>{rich(t)}</li>)}
-                  </ol>
-                </>
-              )}
-              <div className="sim-move">🔁 {rich(MOVE_MONEY_NOTE[state.variant === 'A' ? 'A' : 'B'])}</div>
+              <div className="sim-sec">Việc bạn cần làm</div>
+              <ol className="sim-steps">
+                {steps.map((t, i) => <li key={i}>{rich(t)}</li>)}
+              </ol>
+              <div className="sim-move">🔁 {rich(MOVE_MONEY_NOTE[isA ? 'A' : 'B'])}</div>
 
-              {dayObj.kind === 'allocate' && (
+              {dayObj.kind === 'payday' && (
                 <div className="sim-alloc-box">
                   <span>Ví MoMo còn</span>
                   <b className={state.wallet > 0 ? 'is-pending' : 'is-done'}>{vnd(state.wallet)}</b>
                 </div>
               )}
+              {dayObj.kind === 'payday' && repaid > 0 && (
+                <div className="sim-hint">💸 Lương vừa về đã trừ <b>{vnd(repaid)}</b> bạn vay bạn bè tháng trước vì quỹ Chi tiêu tháng không đủ tiền sinh hoạt.</div>
+              )}
 
-              {dayObj.kind === 'streak_end' && state.variant === 'A' && savingQuy?.streak && !savingQuy.streakOff && (() => {
-                const st = savingQuy.streak
-                const paid = st.cyclePaid || 0
-                const target = st.cycleTarget || 400_000
-                const pct = Math.min(100, Math.round((paid / Math.max(1, target)) * 100))
-                const shortfall = Math.max(0, target - paid)
-                const isWin = st.stage === 'win' || paid >= target
-                const isFrozen = st.stage === 'freeze'
-                const nextStreak = (st.baseStreak ?? st.streakCount) + 1
-                return (
-                  <div className={`sim-streak-box ${isWin ? 'is-win' : isFrozen ? 'is-freeze' : 'is-short'}`}>
-                    <div className="sim-streak-top">
-                      <span>{isWin ? `🎉 Lên chuỗi ${st.streakCount} tuần!` : isFrozen ? `🛡️ Chuỗi ${st.streakCount} tuần đang được bảo vệ` : `🔥 Chuỗi hiện tại: ${st.streakCount} tuần`}</span>
-                      <b>{vnd(paid)} / {vnd(target)}</b>
-                    </div>
-                    <div className="sim-streak-track">
-                      <div className="sim-streak-fill" style={{ width: `${pct}%` }} />
-                    </div>
-                    <div className="sim-streak-note">
-                      {isWin
-                        ? `Bạn đã đạt mục tiêu ${vnd(target)}/tuần — chuỗi tăng lên ${st.streakCount} tuần liên tiếp!`
-                        : isFrozen
-                          ? `Đã dùng 1 lượt bảo vệ chuỗi miễn phí — chuỗi ${st.streakCount} tuần được giữ nguyên.`
-                          : `Góp thêm ${vnd(shortfall)} để đạt ${vnd(target)} và tăng chuỗi lên ${nextStreak} tuần 🔥.`}
-                    </div>
-                  </div>
-                )
-              })()}
-
-              {dayObj.kind === 'choice' && !stuck && (
-                <div className="sim-opt-list">
-                  {dayObj.options.map((opt) => (
-                    <button key={opt.tier} type="button" className="sim-opt-card" onClick={() => startCheckout(opt)}>
-                      <div className="sim-opt-info">
-                        <b>{opt.label}</b>
-                        <span>{opt.tag}</span>
-                      </div>
-                      <div className="sim-opt-right">
-                        <span className="sim-opt-amt">{vnd(opt.amount)}</span>
-                        <span className="sim-opt-qr">Chọn ›</span>
-                      </div>
-                    </button>
-                  ))}
+              {dayObj.kind === 'setup' && (
+                <div className={`sim-alloc-box ${sim.goalQuyId ? '' : 'is-wait'}`}>
+                  <span>Quỹ mới</span>
+                  <b className={sim.goalQuyId ? 'is-done' : 'is-pending'}>{sim.goalQuyId ? `✓ ${goal?.name || 'Đã tạo'}` : 'Chưa tạo'}</b>
                 </div>
               )}
 
-              {dayObj.kind === 'flash_sale' && (
-                <div className="sim-flash-deal">
-                  <div className="sim-flash-pct">-{dayObj.discountPct || 45}%</div>
-                  <div className="sim-flash-prices">
-                    {dayObj.originalAmount && <span className="sim-flash-orig">{vnd(dayObj.originalAmount)}</span>}
-                    <span className="sim-flash-now">{vnd(dayObj.amount)}</span>
-                  </div>
+              {dueItem && (
+                <div className="sim-due-head">
+                  <span className="sim-due-step">Khoản {(sim.dueStep || 0) + 1}/{dayObj.items.length}</span>
+                  <b>{dueItem.label}</b>
+                  {!dueItem.options && <span className="sim-due-amt">{vnd(dueItem.amount)} · bắt buộc</span>}
+                </div>
+              )}
+
+              {cardOptions && (
+                <div className="sim-opt-list">
+                  {cardOptions.map((opt) => {
+                    const can = totalMoney >= opt.amount
+                    return (
+                      <button key={opt.tier} type="button" className={`sim-opt-card ${can ? '' : 'is-off'}`} disabled={!can}
+                        onClick={() => startCheckout(opt, { item: dueItem ? dueItem.key : 'choice', options: true })}>
+                        <div className="sim-opt-info">
+                          <b>{opt.label}</b>
+                          <span>{can ? opt.tag : 'Bạn không đủ tiền cho mức này'}</span>
+                        </div>
+                        <div className="sim-opt-right">
+                          <span className="sim-opt-amt">{vnd(opt.amount)}</span>
+                          <span className="sim-opt-qr">Chọn ›</span>
+                        </div>
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
               {stuck && (
-                <div className="sim-hint">Không quỹ nào còn đủ tiền cho khoản này. Bấm <b>Sang nhiệm vụ tiếp theo</b> để đi tiếp.</div>
+                <div className="sim-hint">Tất cả quỹ và Ví MoMo cộng lại cũng không đủ {vnd(minNeeded)}. Bấm <b>Sang bước tiếp theo</b> để đi tiếp.</div>
               )}
-              {dayObj.tip && !stuck && <div className="sim-hint">💡 {rich(dayObj.tip)}</div>}
+              {needsCombine && (
+                <div className="sim-hint">Không nguồn nào đủ {vnd(minNeeded)} một mình. Rút tiền từ các quỹ về <b>Ví MoMo</b>, rồi chọn <b>Ví MoMo</b> khi thanh toán.</div>
+              )}
+              {dayObj.tip && !stuck && !needsCombine && <div className="sim-hint">💡 {rich(dayObj.tip)}</div>}
               <div className="sim-reopen">Thu gọn để xem ứng dụng. Bấm vào thanh đen trên cùng để mở lại nhiệm vụ.</div>
             </div>
 
             <div className="sim-card-actions">
-              {stuck && <button className="sim-btn primary" onClick={skipStuck}>Sang nhiệm vụ tiếp theo</button>}
-
-              {dayObj.kind === 'allocate' && (
-                <button className="sim-btn primary" onClick={close}>Đã hiểu, vào ứng dụng</button>
+              {sim.runsPaused && (
+                <button className="sim-btn primary" onClick={() => dispatch({ type: 'SIM_RUNS_RESUME' })}>🔔 Xem thông báo Tự động góp</button>
               )}
 
-              {dayObj.kind === 'choice' && !stuck && (
-                <button className="sim-btn" onClick={close}>Xem số dư trước</button>
-              )}
-
-              {dayObj.kind === 'flash_sale' && (
+              {dayObj.kind === 'setup' && (
                 <>
-                  <button
-                    className="sim-btn primary"
-                    onClick={() => startCheckout({ label: dayObj.itemLabel, amount: dayObj.amount, rank: 1, tier: 'flash' })}
-                  >
-                    ⚡ Mua ngay {vnd(dayObj.amount)}
+                  <button className="sim-btn primary" disabled={!sim.goalQuyId} onClick={() => dispatch({ type: 'SIM_COMPLETE_DAY', day: dayObj.day })}>
+                    {sim.goalQuyId ? 'Xong, sang nhiệm vụ tiếp theo' : 'Tạo quỹ xong rồi bấm vào đây'}
                   </button>
-                  <button className="sim-btn" onClick={() => dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'skipped', advance: true })}>
-                    Không mua
-                  </button>
+                  {!sim.goalQuyId && <button className="sim-btn" onClick={close}>Vào ứng dụng</button>}
                 </>
               )}
 
-              {dayObj.kind === 'emergency' && !stuck && (
-                <button
-                  className="sim-btn primary"
-                  onClick={() => startCheckout({ label: dayObj.itemLabel, amount: dayObj.amount, rank: 1, tier: 'emergency' })}
-                >
-                  Thanh toán {vnd(dayObj.amount)}
+              {dayObj.kind === 'payday' && !sim.runsPaused && (
+                <button className="sim-btn primary" onClick={close}>Đã hiểu, vào ứng dụng</button>
+              )}
+
+              {cardOptions && (
+                <button className="sim-btn" onClick={close}>Xem số dư trước</button>
+              )}
+              {dayObj.kind === 'choice' && (
+                <button className="sim-btn" onClick={() => dispatch({ type: 'SIM_COMPLETE_DAY', day: dayObj.day, choice: { rank: 0, tier: 'skip', label: dayObj.skipLabel, amount: 0 } })}>
+                  {dayObj.skipLabel}
                 </button>
               )}
 
-              {dayObj.kind === 'streak_end' && (() => {
-                const st = savingQuy?.streak
-                const isWin = state.variant === 'A' && st && (st.stage === 'win' || (st.cyclePaid || 0) >= (st.cycleTarget || 400_000))
-                const shortfall = st ? Math.max(0, (st.cycleTarget || 400_000) - (st.cyclePaid || 0)) : 0
-                const done = day7Acted || isWin
-                return (
-                  <>
-                    {day7Frozen && (
-                      <div className="sim-freeze-done">
-                        🛡️ Đã bảo vệ chuỗi {st?.streakCount ?? 6} tuần
-                      </div>
-                    )}
-                    {!done && state.variant === 'A' && st?.freezeAvailable > 0 && !savingQuy?.streakOff && (
-                      <button
-                        className="sim-btn freeze"
-                        onClick={() => dispatch({ type: 'ACTIVATE_FREEZE', id: savingQuy.id, source: 'sim_day_card' })}
-                      >
-                        🛡️ Bảo vệ chuỗi miễn phí (còn {st.freezeAvailable} lượt) · giữ chuỗi {st.streakCount} tuần
-                      </button>
-                    )}
-                    {!done && (
-                      <button className="sim-btn" onClick={close}>
-                        {state.variant === 'A' && shortfall > 0
-                          ? `💰 Vào ứng dụng góp thêm ${vnd(shortfall)}`
-                          : 'Vào ứng dụng để góp thêm'}
-                      </button>
-                    )}
-                    <button
-                      className={`sim-btn ${done ? 'primary' : ''}`}
-                      onClick={() => {
-                        dispatch({ type: 'LOG', name: 'day7_decision', props: { toppedUp: (day7Acted && !day7Frozen) || isWin, frozen: day7Frozen } })
-                        dispatch({ type: 'SIM_COMPLETE_DAY', day: dayObj.day })
-                      }}
-                    >
-                      {done ? 'Hoàn tất tuần ✓' : 'Không góp thêm, hoàn tất'}
-                    </button>
-                  </>
-                )
-              })()}
+              {payAmount > 0 && !stuck && (
+                <>
+                  <button className="sim-btn primary" onClick={() => startCheckout({ label: dueItem ? dueItem.label : dayObj.itemLabel, amount: payAmount, rank: 1, tier: dueItem ? 'required' : 'emergency' }, { item: dueItem ? dueItem.key : 'emergency' })}>
+                    Thanh toán {vnd(payAmount)}
+                  </button>
+                  {needsCombine && <button className="sim-btn" onClick={close}>Vào ứng dụng để chuyển tiền</button>}
+                </>
+              )}
+              {stuck && (
+                <button className="sim-btn primary" onClick={() => dispatch({ type: 'SIM_SKIP_ITEM', item: dueItem?.key || 'emergency', amount: minNeeded })}>Sang bước tiếp theo</button>
+              )}
             </div>
           </div>
         </div>

@@ -13,7 +13,12 @@ export function shortVN(n) {
 }
 
 const pad = (x) => String(x).padStart(2, '0')
+// The tester test runs on its own clock (state.sim.date, set by the store): every "today" in the app (Tự động góp
+// schedules, Đặt mục tiêu, Bắt đầu nhanh due dates) then follows the story's date instead of the real one.
+let simToday = null
+export const setSimToday = (iso) => { simToday = iso || null }
 export const todayISO = () => {
+  if (simToday) return simToday
   const d = new Date()
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }

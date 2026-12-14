@@ -17,17 +17,25 @@ const CORS = {
 const MAX_BYTES = 800_000 // Convex documents are capped at 1 MB
 
 const SESSION_COLUMNS = [
-  'sessionId', 'pid', 'variant', 'simMode', 'scriptId', 'runOrder', 'pairOrder', 'pairId', 'status',
+  'sessionId', 'pid', 'variant', 'simMode', 'testDesign', 'scriptId', 'runOrder', 'pairOrder', 'pairId', 'status',
   'startedAt', 'updatedAt', 'durationMs', 'lastDayReached',
-  'day1SpendingAlloc', 'day1SavingAlloc',
-  'savingEndBalance', 'spendingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6', 'totalEndBalance',
-  'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount',
-  'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary',
+  // Round 3 test ("3 tháng trước một khoản lớn", testDesign = bigexp-3m)
+  'setupMs', 'goalQuyCreated', 'goalSet', 'goalAmount', 'goalDue', 'quickStartUsed', 'quickStartTemplate',
+  'autoOnAtSetup', 'autoAmount', 'autoFreq', 'autoDay', 'autoFrom', 'autoRemind',
+  'payday1Ms', 'payday1Steps', 'payday1GoalIn', 'payday2Ms', 'payday2Steps', 'payday2GoalIn', 'payday3Ms', 'payday3Steps', 'payday3GoalIn',
+  'goalContribTotal', 'autoSplitUsedCount', 'autoEverOn', 'autoOnAtEnd', 'autoRunCount', 'autoNoticeCount', 'autoSkipCount', 'autoSkippedTightMonth', 'autoShortCount',
+  'temptRank', 'temptAmount', 'temptPaidFrom', 'emergencyPaidFrom', 'raidCount', 'raidAmount', 'livingShortTotal', 'livingShortMonths', 'debtAtEnd', 'savingsDrop',
+  'goalAtDue', 'goalReadyPct', 'dueRequiredPaid', 'dueGiftRank', 'dueGiftAmount', 'duePaidTotal', 'dueFromGoal', 'dueFromSpend', 'dueFromSavings', 'dueAsPlanned', 'dueCleanlyCovered',
+  'spendingEndBalance', 'savingsEndBalance', 'goalEndBalance', 'walletEndBalance', 'totalEndBalance',
   'downgradeCount', 'downgradeAfterAlertCount', 'checkoutBackoutCount',
-  'flashSaleOutcome', 'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount', 'alertSettingsSaved', 'alertsOffAtEnd',
-  'streakStartCount', 'streakEndCount', 'streakQuickContributeCount', 'streakFreezeUsed', 'widgetOpened', 'widgetPinned',
-  'actionCount', 'avgActionMs', 'medianActionMs', 'receiptViewedCount', 'eventCount', 'page',
-  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment', 'surveySubmittedAt',
+  'alertShownCount', 'alertCancelledCount', 'alertProceededCount', 'selfCorrectedCount', 'alertDontShowAgain', 'alertSuppressedCount', 'alertSettingsSaved', 'alertsOffAtEnd',
+  'streakEndCount', 'streakFreezeUsed', 'streakTurnedOff', 'widgetOpened',
+  'actionCount', 'avgActionMs', 'medianActionMs', 'deadEndTaps', 'receiptViewedCount', 'eventCount', 'page',
+  'surveySubmitted', 'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'surveyComment', 'surveySubmittedAt',
+  // Round 2 test (the 1-week test, before 14/12/2026): only filled on those older rows
+  'day1SpendingAlloc', 'day1SavingAlloc', 'savingEndBalance', 'spendingEndPct', 'bufferSurvivedDay6',
+  'savingsRaided', 'savingsRaidCount', 'savingsRaidAmount', 'totalChoiceSpend', 'avgChoiceRank', 'choicesSummary', 'flashSaleOutcome',
+  'streakStartCount', 'streakQuickContributeCount', 'widgetPinned',
 ]
 
 function cell(val) {
@@ -90,8 +98,10 @@ http.route({
 })
 
 const SURVEY_COLUMNS = ['sessionId', 'pid', 'variant', 'page', 'pairOrder', 'pairId', 'runOrder', 'status', 'surveySubmittedAt',
-  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'surveyComment',
-  'savingEndBalance', 'spendingEndBalance', 'savingsRaided', 'flashSaleOutcome', 'durationMs']
+  'testDesign', 'scriptId',
+  'rateTaskSupport', 'rateKnowLeft', 'rateSpendWisely', 'rateProtectSavings', 'rateManageBetter', 'rateReadyBigExpense', 'rateTrustMoneyMoves', 'surveyComment',
+  'goalAtDue', 'goalReadyPct', 'dueAsPlanned', 'dueCleanlyCovered', 'livingShortTotal', 'savingsDrop', 'autoEverOn', 'spendingEndBalance', 'durationMs',
+  'savingEndBalance', 'savingsRaided', 'flashSaleOutcome']
 
 http.route({
   path: '/survey.csv',

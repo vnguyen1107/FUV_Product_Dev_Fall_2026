@@ -212,7 +212,7 @@ export default function QuyDetail({ nav, params }) {
           <button onClick={() => { setSheet(null); dispatch({ type: 'LOG', name: 'widget_preview_open', props: { source: 'detail', quyId: q.id } }); nav.go('widgets') }}><span>📱</span><span className="grow">Xem Widget iOS</span><IChevron size={18} /></button>
           <button onClick={() => dispatch({ type: 'TOGGLE_WIDGET_PIN', id: q.id })}><span>📌</span><span className="grow">{q.streak?.widgetPinned ? `Đã ghim Widget ${q.streak.widgetPinned} · bỏ ghim` : 'Ghim Widget lên màn hình chính'}</span></button>
         </div>
-        {!q.streakOff && (
+        {!q.streakOff && !state.sim?.active && (
           <div className="demo-box">
             <div className="demo-label">Chế độ trình diễn · xem các trạng thái của chuỗi</div>
             <StreakStagePills activeStage={q.streak?.stage || 'start'} onSelect={(stage) => dispatch({ type: 'SET_STREAK_STAGE', id: q.id, stage, source: 'detail' })} />
@@ -410,12 +410,7 @@ function GopRutSheet({ q, open, initialMode = 'gop', initialDest = 'wallet', onC
     })
   }
 
-  const handleClose = () => {
-    if (cancelledAtAlertRef.current && state.sim?.active && state.sim.day === 4 && !state.sim.flashSaleOutcome) {
-      dispatch({ type: 'SIM_FLASH_OUTCOME', outcome: 'cancelled_at_alert' })
-    }
-    onClose()
-  }
+  const handleClose = () => onClose()
 
   const executeOut = (afterAlert = false) => {
     if (peakAmtRef.current > amt && amt > 0) {

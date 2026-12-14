@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useReducer, useRef } from 'react'
 import { USER, START_WALLET, START_TTT, START_BANK, SEED_QUYS, SEED_QUYS_A } from './config.js'
-import { firstRun, followingRun, sourceLabel, sourceBalance } from './autopull.js'
-import { SIM_START_WALLET, SIM_CYCLE_TARGET, SIM_TOTAL_DAYS, getSimScript, getSimDay, scriptForVariant } from './sim.js'
+import { firstRun, followingRun, sourceLabel, sourceBalance, addDays } from './autopull.js'
+import { SIM_DESIGN, SIM_TOTAL_DAYS, SIM_START, SIM_SEED_QUYS, SIM_START_DATE, SIM_LIVING_COST, getSimDay, scriptForRun, simFunds, simBalances, fundRole } from './sim.js'
+import { todayISO, setSimToday } from './format.js'
 import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 
 // ---------------------------------------------------------------------------
@@ -10,7 +11,8 @@ import { buildSessionSummary, flushSessionSnapshot } from './tracker.js'
 //            'B' = today's Quỹ (faithful control in A/B user tests).
 // `refBalance`: cycle high-water mark so 20% threshold stays anchored across
 //            multiple sequential withdrawals.
-// `sim`: opt-in 7-day tight-budget A/B testing simulation (?sim=1).
+// `sim`: the tester test (?sim=1, /a, /b, /1, /2): 7 tasks over the 3 months before a big expense, on its own clock
+//        (`sim.date`, see sim.js and setSimToday in format.js).
 // `events`: per-session analytics log auto-flushed on updates & page exit.
 // ---------------------------------------------------------------------------
 
@@ -40,9 +42,9 @@ const nowISO = () => new Date().toISOString()
 export function periodTargetFor(goal, balance = 0) {
   const left = Math.max(0, goal.amount - balance)
   if (!goal.due) return Math.max(100_000, Math.round((goal.amount / 10) / 50_000) * 50_000 || 500_000)
-  const now = new Date()
+  const [ty, tm] = todayISO().split('-').map(Number) // the test's clock when it runs
   const [y, m] = goal.due.split('-').map(Number)
-  const months = Math.max(1, (y - now.getFullYear()) * 12 + (m - 1 - now.getMonth()))
+  const months = Math.max(1, (y - ty) * 12 + (m - tm))
   return Math.max(100_000, Math.ceil(left / months / 10_000) * 10_000)
 }
 
@@ -75,92 +77,80 @@ function hydrateStreak(q, variant) {
   }
 }
 
-function seedQuy(q, variant, simActive = false, scriptId = 'S1') {
+function seedQuy(q, variant) {
   const created = new Date(Date.now() - (q.daysAgo || 0) * 86_400_000).toISOString()
   const id = uid()
-  let name = q.name
-  let bal = q.balance || 0
-  let goal = q.goal || null
-  let streakSeed = q.streak
-  let isSimGoal = false
-
-  // In simulation mode, both Quỹ start at 0đ while 1.000.000đ weekly salary sits in Ví MoMo for Day 1 split.
-  if (simActive) {
-    bal = 0
-    if (q.name.includes('Đà Lạt')) {
-      const sc = getSimScript(scriptId)
-      isSimGoal = true
-      name = sc.goalFundName
-      goal = { name: sc.goalName, emoji: sc.goalEmoji, amount: sc.goalAmount, due: '2027-01-15' }
-      if (variant === 'A') {
-        streakSeed = {
-          ...(q.streak || {}),
-          streakCount: 6,
-          baseStreak: 6,
-          cycleNumber: 7,
-          cycleTarget: SIM_CYCLE_TARGET,
-          cyclePaid: 0,
-          baseBalance: 0,
-          freezeAvailable: 1,
-          stage: 'start',
-          theme: sc.goalTheme || 'dalat',
-          widgetPinned: '4x2',
-        }
-      }
-    }
-  }
-
+  const bal = q.balance || 0
+  const goal = q.goal || null
   const base = {
-    id, name, desc: q.desc || '', type: q.type, art: q.art,
-    balance: bal, refBalance: bal, goal, isSimGoal,
+    id, name: q.name, desc: q.desc || '', type: q.type, art: q.art,
+    balance: bal, refBalance: bal, goal,
     category: categoryFor(variant, goal, q.category),
     members: q.members || [USER], role: 'Chủ quỹ', createdAt: created,
     tx: bal ? [{ id: uid(), at: created, kind: 'in', amount: bal, note: 'Góp quỹ', by: USER.name }] : [],
     activity: [{ id: uid(), at: created, kind: 'created', by: USER.name, likes: 0, liked: false }],
   }
   if (variant === 'A' && goal) {
-    base.streak = hydrateStreak({ ...base, streak: streakSeed }, 'A')
+    base.streak = hydrateStreak({ ...base, streak: q.streak }, 'A')
+    if (q.streakOff) base.streakOff = true
   }
   return base
 }
 
-function emptySim(active = false, scriptId = 'S1', runOrder = 1) {
+function emptySim(active = false, runOrder = 1) {
   return {
     active,
+    design: SIM_DESIGN, // a saved test from an older design is not resumed (see load)
     started: false,
-    scriptId: scriptId === 'S2' ? 'S2' : 'S1',
+    scriptId: scriptForRun(runOrder),
     runOrder: runOrder || 1,
     day: 1,
+    date: SIM_START_DATE, // the test's clock (todayISO() follows it while the test runs)
     cardOpen: false,
     completed: false,
-    choices: {},
-    day1Alloc: null,
+    spendQuyId: '', // seeded "Chi tiêu tháng" (living costs leave from here)
+    savingsQuyId: '', // seeded long-term savings ("Mua laptop")
+    goalQuyId: '', // the first Quỹ the tester creates in task 1
+    choices: {}, // day → { rank, amount, label } (rank 0 = skipped)
+    payments: [], // { day, item, amount, role } every simulated QR payment
+    living: [], // { month, paid, short } living costs taken at each month's end
+    debt: 0, // living money borrowed from friends and not yet paid back (repaid from the next salary)
+    results: {}, // day → { kind, durationMs, start, end } balances by role at the start and end of the task
+    snap: null, // balances when the current task started
+    dayStartedAt: '',
+    runUntil: null, // scheduled Tự động góp transfers up to this date still have to run before the task card opens
+    runsPaused: false, // the tester closed a heads-up without deciding; the card offers to open it again
+    splash: null, // { fromDay, toDay, items: [{ icon, text }] } screen between tasks
+    dueStep: 0, // task 7: which of its two payments is next
+    dueStart: null, // balances when task 7 started
     lastBackout: null,
-    flashSaleOutcome: '',
-    survey: null, // { q1..q5: 1–10, comment, submittedAt } after the end-of-test questions
+    survey: null, // { q1..q7: 1–10, comment, submittedAt } after the end-of-test questions
   }
 }
 
 export function seed(v = 'A', { simActive = false, runOrder = 1 } = {}) {
   const variant = pickVariant(v)
-  const scriptId = scriptForVariant(variant)
-  const rawSrc = variant === 'A' ? SEED_QUYS_A : SEED_QUYS
-  // In simulation mode, strictly keep 2 Quỹ (both start at 0đ; 1.000.000đ in Ví MoMo for Day 1 allocation)
-  const src = simActive
-    ? rawSrc.filter((q) => !q.goal || q.name.includes('Đà Lạt'))
-    : rawSrc
   const now = nowISO()
+  const sim = emptySim(simActive, runOrder)
+  let quys
+  if (simActive) {
+    quys = SIM_SEED_QUYS.map((q) => seedQuy(q, variant))
+    sim.spendQuyId = quys[SIM_SEED_QUYS.findIndex((q) => q.key === 'spend')].id
+    sim.savingsQuyId = quys[SIM_SEED_QUYS.findIndex((q) => q.key === 'savings')].id
+  } else {
+    quys = (variant === 'A' ? SEED_QUYS_A : SEED_QUYS).map((q) => seedQuy(q, variant))
+  }
   return {
     variant,
     participant: '',
     session: uid(),
     pairId: uid(), // links one tester's two runs (kept by SIM_START_NEXT_RUN)
     sessionStartedAt: now,
-    wallet: simActive ? SIM_START_WALLET : START_WALLET,
-    ttt: START_TTT,
-    bank: START_BANK,
-    quys: src.map((q) => seedQuy(q, variant, simActive, scriptId)),
-    sim: emptySim(simActive, scriptId, runOrder),
+    wallet: simActive ? SIM_START.wallet : START_WALLET,
+    ttt: simActive ? SIM_START.ttt : START_TTT,
+    bank: simActive ? SIM_START.bank : START_BANK,
+    quys,
+    sim,
     dismissed: simActive ? { payOrder: true } : {},
     starred: false,
     toast: null,
@@ -179,6 +169,10 @@ function load() {
     const raw = getStorage().getItem(KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
+      // A test saved by an older test design (Round 2) has another shape: start clean instead of resuming it.
+      if (parsed.sim?.active && parsed.sim.design !== SIM_DESIGN) {
+        return { ...seed(pickVariant(parsed.variant), { simActive: SIM_URL }), participant: parsed.participant || '', events: parsed.events || [] }
+      }
       const variant = pickVariant(parsed.variant)
       const quys = (parsed.quys || []).map((q) => {
         const next = {
@@ -196,7 +190,7 @@ function load() {
         ...parsed,
         variant,
         quys,
-        sim: { ...emptySim(false), ...(parsed.sim || {}) },
+        sim: { ...emptySim(false, parsed.sim?.runOrder || 1), ...(parsed.sim || {}) },
         sessionStartedAt: parsed.sessionStartedAt || nowISO(),
         toast: null,
         celebrate: null,
@@ -266,14 +260,96 @@ function skipPeriod(s, quyId, source) {
   return { state: out, note: ' · chuỗi sẽ bắt đầu lại, không sao cả' }
 }
 
+// ---- Tester test: time passing between tasks (see sim.js) -------------------------------------------------------------
+const unpause = (st) => (st.sim?.runsPaused ? { ...st, sim: { ...st.sim, runsPaused: false } } : st)
+
+// Living costs leave the spending Quỹ at the end of each month. Anything it can't cover is recorded as a shortfall and
+// borrowed from friends in the story (`sim.debt`), then paid back out of the next salary, so no money appears from
+// nowhere. Running short of living money is the problem the test measures.
+function payLiving(s, month) {
+  const { spend } = simFunds(s)
+  const paid = Math.min(spend?.balance || 0, SIM_LIVING_COST)
+  const short = SIM_LIVING_COST - paid
+  let out = s
+  if (spend && paid > 0) {
+    out = mapQuy(out, spend.id, (q) => ({
+      ...q,
+      balance: q.balance - paid,
+      tx: [{ id: uid(), at: nowISO(), kind: 'out', dest: 'transfer', amount: paid, note: `Ăn ở, đi lại ${month}`, by: USER.name }, ...q.tx],
+      activity: [act('out', { amount: paid, dest: 'transfer', label: `đã chi ăn ở, đi lại ${month}` }), ...q.activity],
+    }))
+  }
+  out = { ...out, sim: { ...out.sim, living: [...(out.sim.living || []), { month, paid, short }], debt: (out.sim.debt || 0) + short } }
+  return log(out, 'sim_living_cost', { month, paid, short })
+}
+
+// A new pay period for the tester's goal Quỹ in version A when no Tự động góp schedule drives it (a schedule rolls its
+// own periods on each transfer): a finished or protected period rolls over; an unpaid one uses a protection if one is
+// left, otherwise the streak restarts gently (same rules as a skipped transfer).
+function simPeriodBoundary(s) {
+  const { goal } = simFunds(s)
+  if (s.variant !== 'A' || !goal?.goal || !goal.streak || goal.streakOff || goal.autoPull?.active) return s
+  const st = hydrateStreak(goal, 'A')
+  if (st.stage === 'win' || st.stage === 'freeze') return mapQuy(s, goal.id, (q) => ({ ...q, streak: rollPeriod(st) }))
+  return log(skipPeriod(s, goal.id, 'sim_period_unpaid').state, 'sim_period_unpaid', { quyId: goal.id, paid: st.cyclePaid || 0, target: st.cycleTarget })
+}
+
+// Move the story to task `n`: month-end living costs, a new period, the salary, then the scheduled transfers up to the
+// task's date (they run in SimOverlay, one heads-up at a time, before the task card opens).
+function startTask(s, n) {
+  const dayObj = getSimDay(s.sim.scriptId, n)
+  const prevDay = s.sim.day
+  let out = { ...s, sim: { ...s.sim, day: n, date: dayObj.date } }
+  setSimToday(dayObj.date)
+  const items = []
+  if (dayObj.livingBefore) {
+    out = payLiving(out, dayObj.livingBefore)
+    const l = out.sim.living[out.sim.living.length - 1]
+    items.push({ icon: '🏠', text: `Cuối ${dayObj.livingBefore}: đã tiêu ${fmtMoney(l.paid)} cho ăn ở, đi lại từ quỹ Chi tiêu tháng.` })
+    if (l.short > 0) items.push({ icon: '⚠️', text: `Quỹ Chi tiêu tháng thiếu ${fmtMoney(l.short)} tiền sinh hoạt, nên bạn phải vay bạn bè${dayObj.income ? ' và trả lại ngay khi có lương' : ''}.`, warn: true })
+  }
+  if (dayObj.kind === 'payday' && dayObj.paydayNo > 1) out = simPeriodBoundary(out)
+  if (dayObj.income) {
+    // a new month: the spending budget (refBalance) starts from what is left, then grows with what is put in
+    out = { ...out, wallet: out.wallet + dayObj.income, quys: out.quys.map((q) => (q.goal ? q : { ...q, refBalance: q.balance })) }
+    out = log(out, 'sim_income', { amount: dayObj.income, label: dayObj.incomeLabel })
+    items.push({ icon: '💰', text: `${dayObj.incomeLabel} đã về Ví MoMo: ${fmtMoney(dayObj.income)}.` })
+    const repay = Math.min(out.sim.debt || 0, out.wallet)
+    if (repay > 0) {
+      out = { ...out, wallet: out.wallet - repay, sim: { ...out.sim, debt: out.sim.debt - repay } }
+      out = log(out, 'sim_debt_repaid', { amount: repay })
+      items.push({ icon: '💸', text: `Bạn trả lại ${fmtMoney(repay)} đã vay bạn bè. Ví MoMo còn ${fmtMoney(out.wallet)}.`, warn: true })
+    }
+  }
+  const snap = simBalances(out)
+  out = {
+    ...out,
+    sim: {
+      ...out.sim,
+      snap,
+      dayStartedAt: nowISO(),
+      dueStep: 0,
+      dueStart: dayObj.kind === 'due' ? snap : out.sim.dueStart,
+      lastBackout: null,
+      // a heads-up comes the day before, so on payday the next day's transfers are handled too
+      runUntil: dayObj.kind === 'payday' ? addDays(dayObj.date, 1) : dayObj.date,
+      runsPaused: false,
+      cardOpen: dayObj.kind === 'payday' || n === 1, // payday: read the task first, then the scheduled transfers come
+      splash: n > 1 ? { fromDay: prevDay, toDay: n, items } : null,
+    },
+  }
+  return log(out, 'sim_day_start', { day: n, date: dayObj.date, kind: dayObj.kind, scriptId: out.sim.scriptId, ...snap })
+}
+const fmtMoney = (n) => (Math.round(n) || 0).toLocaleString('vi-VN').replace(/,/g, '.') + 'đ'
+
 function reducer(s, a) {
   switch (a.type) {
     case 'RESET': {
       finalizeCurrentSession(s)
       const simActive = a.simActive !== undefined ? a.simActive : !!s.sim?.active
       const v = PAIR_ORDER ? PAIR_ORDER[0] : s.variant // on /1 and /2 a new tester starts with the link's first version
-      const scriptId = scriptForVariant(v)
       const runOrder = a.runOrder || 1
+      const scriptId = scriptForRun(runOrder)
       const next = {
         ...seed(v, { simActive, runOrder }),
         participant: a.clearPid ? '' : s.participant,
@@ -286,49 +362,31 @@ function reducer(s, a) {
       if (v === s.variant) return s
       finalizeCurrentSession(s)
       const simActive = !!s.sim?.active
-      const scriptId = scriptForVariant(v)
       const runOrder = s.sim?.runOrder || 1
+      const scriptId = scriptForRun(runOrder)
       const next = { ...seed(v, { simActive, runOrder }), participant: s.participant, events: s.events }
       return log(next, 'variant_switch', { to: v, simMode: simActive, scriptId, runOrder })
     }
     case 'SIM_TOGGLE_MODE': {
       const nextActive = a.active !== undefined ? !!a.active : !s.sim?.active
       finalizeCurrentSession(s)
-      const scriptId = scriptForVariant(s.variant)
+      const scriptId = scriptForRun(1)
       const next = { ...seed(s.variant, { simActive: nextActive, runOrder: 1 }), participant: s.participant, events: s.events }
       return log(next, 'session_start', { simMode: nextActive, scriptId, runOrder: 1 })
     }
     case 'SIM_BEGIN': {
       const pid = a.pid !== undefined ? a.pid : (s.participant || '')
-      const scriptId = scriptForVariant(s.variant)
       const runOrder = s.sim?.runOrder || 1
-      const base = scriptId !== s.sim?.scriptId
-        ? { ...seed(s.variant, { simActive: true, runOrder }), events: s.events }
-        : s
-      const next = {
-        ...base,
-        participant: pid,
-        sessionStartedAt: nowISO(),
-        sim: {
-          ...base.sim,
-          active: true,
-          started: true,
-          scriptId,
-          runOrder,
-          day: 1,
-          cardOpen: true,
-          completed: false,
-          choices: {},
-          flashSaleOutcome: '',
-        },
-      }
-      return log(next, 'sim_start', { scriptId, runOrder })
+      // a test always starts from its own seed (2 Quỹ, empty wallet, the story's first date)
+      const base = s.sim?.spendQuyId ? s : { ...seed(s.variant, { simActive: true, runOrder }), events: s.events, pairId: s.pairId }
+      const next = { ...base, participant: pid, sessionStartedAt: nowISO(), sim: { ...base.sim, active: true, started: true, cardOpen: true } }
+      return log(startTask(next, 1), 'sim_start', { scriptId: next.sim.scriptId, runOrder })
     }
     case 'SIM_START_NEXT_RUN': {
       finalizeCurrentSession(s)
       const nextVariant = pickVariant(s.variant === 'A' ? 'B' : 'A')
-      const nextScript = scriptForVariant(nextVariant)
       const nextRunOrder = (s.sim?.runOrder || 1) + 1
+      const nextScript = scriptForRun(nextRunOrder)
       const fresh = seed(nextVariant, { simActive: true, runOrder: nextRunOrder })
       const next = {
         ...fresh,
@@ -341,7 +399,7 @@ function reducer(s, a) {
           cardOpen: true,
         },
       }
-      return log(next, 'sim_start', { scriptId: nextScript, runOrder: nextRunOrder, pairedFrom: s.variant })
+      return log(startTask(next, 1), 'sim_start', { scriptId: nextScript, runOrder: nextRunOrder, pairedFrom: s.variant })
     }
     case 'SIM_SURVEY_SUBMIT': {
       if (!s.sim?.active || !s.sim.completed || s.sim.survey?.submittedAt) return s
@@ -367,15 +425,38 @@ function reducer(s, a) {
       const open = a.open !== undefined ? !!a.open : !s.sim?.cardOpen
       return { ...s, sim: { ...s.sim, cardOpen: open } }
     }
-    case 'SIM_FLASH_OUTCOME': {
-      if (!s.sim?.active || s.sim.flashSaleOutcome) return s
-      let next = log({ ...s, sim: { ...s.sim, flashSaleOutcome: a.outcome } }, 'flash_sale_outcome', { outcome: a.outcome })
-      if (a.advance) {
-        const nextDay = Math.min(SIM_TOTAL_DAYS, (next.sim.day || 4) + 1)
-        next = { ...next, sim: { ...next.sim, day: nextDay, cardOpen: true, lastBackout: null } }
-        next = log(next, 'sim_day_start', { day: nextDay, scriptId: next.sim.scriptId })
+    case 'SIM_SPLASH_DONE':
+      return s.sim?.splash ? { ...s, sim: { ...s.sim, splash: null } } : s
+    case 'SIM_RUNS_DONE': // every scheduled transfer up to the task's date has run (or been skipped): show the task
+      return s.sim?.runUntil ? { ...s, sim: { ...s.sim, runUntil: null, runsPaused: false, cardOpen: a.open !== false } } : s
+    case 'SIM_RUNS_RESUME': // the tester reopens a heads-up they had closed
+      return log({ ...s, sim: { ...s.sim, runsPaused: false, cardOpen: false } }, 'sim_runs_resume')
+    // Paying a simulated QR from Ví MoMo (a Quỹ pays through MONEY_OUT).
+    case 'SIM_WALLET_PAY':
+      if (a.amount > s.wallet) return { ...s, toast: 'Số dư Ví MoMo không đủ' }
+      return log({ ...s, wallet: s.wallet - a.amount }, 'wallet_pay', { amount: a.amount, note: a.note || '', day: s.sim?.day })
+    // A simulated QR payment is finished (money already moved): record it, then the next payment of task 7 or the next task.
+    case 'SIM_PAID': {
+      if (!s.sim?.active || s.sim.completed || a.day !== s.sim.day) return s
+      let next = s
+      const role = fundRole(s, a.fundId)
+      next = { ...next, sim: { ...next.sim, payments: [...(next.sim.payments || []), { day: a.day, item: a.item, amount: a.amount, role }] } }
+      next = log(next, 'sim_payment', { day: a.day, item: a.item, amount: a.amount, role, rank: a.choice?.rank || 0 })
+      const dayObj = getSimDay(next.sim.scriptId, next.sim.day)
+      if (dayObj.kind === 'due' && (next.sim.dueStep || 0) < dayObj.items.length - 1) {
+        return { ...next, sim: { ...next.sim, dueStep: (next.sim.dueStep || 0) + 1, cardOpen: true, lastBackout: null } }
       }
-      return next
+      return reducer(next, { type: 'SIM_COMPLETE_DAY', day: a.day, choice: a.choice || null })
+    }
+    // Nothing the tester has can pay this item (all sources together are short): record it and move on.
+    case 'SIM_SKIP_ITEM': {
+      if (!s.sim?.active || s.sim.completed) return s
+      const dayObj = getSimDay(s.sim.scriptId, s.sim.day)
+      let next = log(s, 'sim_day_unaffordable', { day: s.sim.day, kind: dayObj.kind, item: a.item || '', amount: a.amount || 0 })
+      if (dayObj.kind === 'due' && (s.sim.dueStep || 0) < dayObj.items.length - 1) {
+        return { ...next, sim: { ...next.sim, dueStep: (s.sim.dueStep || 0) + 1, cardOpen: true } }
+      }
+      return reducer(next, { type: 'SIM_COMPLETE_DAY', day: s.sim.day })
     }
     case 'AUTO_SPLIT': {
       const items = (a.allocations || []).filter((it) => it.amount > 0)
@@ -423,79 +504,54 @@ function reducer(s, a) {
       })
       const nextWallet = Math.max(0, s.wallet - total)
       const toastText = hitWinStreak
-        ? `⚡ Đã chia tự động · Lên chuỗi ${hitWinStreak} tuần 🔥!`
+        ? `⚡ Đã chia tự động · Chuỗi lên ${hitWinStreak} 🔥`
         : `⚡ Đã chia tự động vào ${items.length} quỹ!`
-      let out = log(
+      const out = log(
         { ...s, quys: nextQuys, wallet: nextWallet, toast: toastText },
         'auto_split_used',
-        { preset: a.preset || 'custom', source: a.source || 'day1_card', quyCount: items.length, total },
+        { preset: a.preset || 'custom', source: a.source || 'home_banner', quyCount: items.length, total,
+          split: items.map((it) => `${fundRole(s, it.id)}:${it.amount}`).join(';') },
       )
-      if (out.sim?.active && out.sim.started && !out.sim.completed && getSimDay(out.sim.scriptId, out.sim.day)?.kind === 'allocate' && nextWallet === 0) {
-        const spendQ = out.quys.find((q) => !q.goal) || out.quys[0]
-        const saveQ = out.quys.find((q) => q.goal && q.isSimGoal) || out.quys.find((q) => q.goal)
-        const alloc = { spending: spendQ?.balance || 0, saving: saveQ?.balance || 0 }
-        out = {
-          ...out,
-          toast: hitWinStreak
-            ? `⚡ Đã chia xong · Lên chuỗi ${hitWinStreak} tuần 🔥!`
-            : '⚡ Đã chia xong lương tuần! Sang Ngày 2 ›',
-          sim: { ...out.sim, day1Alloc: alloc, day: 2, cardOpen: true },
-        }
-        out = log(out, 'day1_allocated', { ...alloc, method: 'auto_split', preset: a.preset || 'custom' })
-        out = log(out, 'sim_day_start', { day: 2, scriptId: out.sim.scriptId })
-      }
       return out
     }
-    case 'SIM_COMPLETE_DAY':
-    case 'SIM_NEXT_DAY': {
-      if (!s.sim?.active) return s
+    case 'SIM_COMPLETE_DAY': {
+      if (!s.sim?.active || s.sim.completed) return s
       const cur = a.day || s.sim.day || 1
+      if (cur !== s.sim.day) return s // a late or doubled tap
       let next = s
+      const dayObj = getSimDay(s.sim.scriptId, cur)
 
       if (a.choice) {
-        const nextChoices = { ...(next.sim.choices || {}), [cur]: a.choice }
-        next = { ...next, sim: { ...next.sim, choices: nextChoices } }
-        next = log(next, 'sim_choice_selected', {
-          day: cur,
-          rank: a.choice.rank,
-          tier: a.choice.tier,
-          amount: a.choice.amount,
-          label: a.choice.label,
-        })
+        next = { ...next, sim: { ...next.sim, choices: { ...(next.sim.choices || {}), [cur]: a.choice } } }
+        next = log(next, 'sim_choice_selected', { day: cur, rank: a.choice.rank, tier: a.choice.tier, amount: a.choice.amount, label: a.choice.label })
         const prev = s.sim.lastBackout
         if (prev && prev.day === cur && a.choice.amount < prev.amount) {
           next = log(next, 'choice_downgraded', {
-            day: cur,
-            fromAmount: prev.amount,
-            toAmount: a.choice.amount,
-            fromRank: prev.rank,
-            toRank: a.choice.rank,
-            afterAlert: !!prev.afterAlert,
+            day: cur, fromAmount: prev.amount, toAmount: a.choice.amount, fromRank: prev.rank, toRank: a.choice.rank, afterAlert: !!prev.afterAlert,
           })
         }
       }
 
-      if (cur >= SIM_TOTAL_DAYS) {
-        next = { ...next, sim: { ...next.sim, completed: true, cardOpen: false, lastBackout: null } }
-        return log(next, 'sim_completed', { day: SIM_TOTAL_DAYS, scriptId: next.sim.scriptId, runOrder: next.sim.runOrder })
-      }
-
-      const nextDay = cur + 1
-      let quys = next.quys
-      if (nextDay === SIM_TOTAL_DAYS && next.variant === 'A') {
-        quys = next.quys.map((q) => {
-          if (!q.goal || !q.isSimGoal) return q
-          const st = hydrateStreak(q, 'A')
-          if (st.stage === 'win' || st.stage === 'freeze') return q
-          return { ...q, streak: { ...st, stage: 'urgent' } }
+      // what this task changed (balances by role), and how long it took
+      const end = simBalances(next)
+      const durationMs = next.sim.dayStartedAt ? Math.max(0, Date.now() - Date.parse(next.sim.dayStartedAt)) : 0
+      const result = { kind: dayObj.kind, durationMs, start: next.sim.snap || end, end }
+      if (dayObj.kind === 'setup') {
+        const { goal } = simFunds(next)
+        Object.assign(result, {
+          goalSet: !!goal?.goal, goalAmount: goal?.goal?.amount || 0, goalDue: goal?.goal?.due || '',
+          autoOn: !!goal?.autoPull?.active, autoAmount: goal?.autoPull?.amount || 0, autoFreq: goal?.autoPull?.freq || '',
+          autoDay: goal?.autoPull?.day || 0, autoFrom: goal?.autoPull?.from || '', autoRemind: !!goal?.autoPull?.remind,
         })
       }
-      next = {
-        ...next,
-        quys,
-        sim: { ...next.sim, day: nextDay, cardOpen: true, lastBackout: null },
+      next = { ...next, sim: { ...next.sim, results: { ...(next.sim.results || {}), [cur]: result } } }
+      next = log(next, 'sim_day_done', { day: cur, kind: dayObj.kind, durationMs, ...end })
+
+      if (cur >= SIM_TOTAL_DAYS) {
+        next = { ...next, sim: { ...next.sim, completed: true, cardOpen: false, lastBackout: null, runUntil: null } }
+        return log(next, 'sim_completed', { day: SIM_TOTAL_DAYS, scriptId: next.sim.scriptId, runOrder: next.sim.runOrder })
       }
-      return log(next, 'sim_day_start', { day: nextDay, scriptId: next.sim.scriptId })
+      return startTask(next, cur + 1)
     }
 
     case 'PARTICIPANT':
@@ -519,7 +575,10 @@ function reducer(s, a) {
         category: 'Quỹ chi tiêu', members: [USER], role: 'Chủ quỹ', createdAt: nowISO(), tx: [],
         activity: [act('created')],
       }
-      return log({ ...s, quys: [q, ...s.quys] }, 'quy_created', { quyType: a.qtype, art: a.art, nameLen: a.name.length })
+      let out = { ...s, quys: [q, ...s.quys] }
+      const simSetup = s.sim?.active && s.sim.started && !s.sim.completed && !s.sim.goalQuyId && getSimDay(s.sim.scriptId, s.sim.day)?.kind === 'setup'
+      if (simSetup) out = { ...out, sim: { ...out.sim, goalQuyId: a.id } }
+      return log(out, 'quy_created', { quyType: a.qtype, art: a.art, nameLen: a.name.length, ...(simSetup ? { simGoalQuy: true } : {}) })
     }
 
     case 'SET_GOAL': {
@@ -575,7 +634,7 @@ function reducer(s, a) {
         }
       })
       const paid = from === 'ttt' ? { ttt: s0.ttt - a.amount } : from === 'bank' ? { bank: s0.bank - a.amount } : { wallet: s.wallet - a.amount }
-      let out = log({ ...next, ...paid, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount, from })
+      let out = log({ ...next, ...paid, toast: toastText }, 'contribute', { quyId: a.id, amount: a.amount, from, source: a.source || 'manual', ...(s.sim?.active ? { role: fundRole(s, a.id) } : {}) })
       // Version A: paced feedback. Big celebration only for moments that matter (goal reached, first period,
       // streak milestones 3/5/10…); other progress gets a small speech bubble from the mascot (no habituation).
       if (s.variant === 'A') {
@@ -597,19 +656,6 @@ function reducer(s, a) {
       }
       if (a.source === 'streak' || a.source === 'widget') {
         out = log(out, 'streak_quick_contribute', { quyId: a.id, amount: a.amount, source: a.source })
-      }
-      // Only auto-advance if the active task is an 'allocate' task (not used in pre-funded MVP 2)
-      if (out.sim?.active && out.sim.started && !out.sim.completed && getSimDay(out.sim.scriptId, out.sim.day)?.kind === 'allocate' && nextWallet === 0) {
-        const spendQ = out.quys.find((q) => !q.goal) || out.quys[0]
-        const saveQ = out.quys.find((q) => q.goal && q.isSimGoal) || out.quys.find((q) => q.goal)
-        const alloc = { spending: spendQ?.balance || 0, saving: saveQ?.balance || 0 }
-        out = {
-          ...out,
-          toast: 'Đã chia xong lương tuần! Sang Ngày 2 ›',
-          sim: { ...out.sim, day1Alloc: alloc, day: 2, cardOpen: true },
-        }
-        out = log(out, 'day1_allocated', alloc)
-        out = log(out, 'sim_day_start', { day: 2, scriptId: out.sim.scriptId })
       }
       return out
     }
@@ -685,6 +731,7 @@ function reducer(s, a) {
 
     case 'SET_STREAK_STAGE': {
       if (s.variant !== 'A') return s
+      if (s.sim?.active && s.sim.started && !s.sim.completed) return s // demo control: it rewrites balances, so not during a test
       const stage = a.stage
       const next = mapQuy(s, a.id, (q) => {
         if (!q.goal) return q
@@ -760,7 +807,7 @@ function reducer(s, a) {
         activity: isNew ? [act('auto_on', { amount: sched.amount }), ...q.activity] : q.activity,
       }))
       // first time: show the "plan ready" moment instead of a toast (see components/AutoSheets.jsx)
-      return log({ ...next, toast: isNew ? null : 'Đã lưu thay đổi', planReady: isNew ? { quyId: a.id } : s.planReady },
+      return log({ ...unpause(next), toast: isNew ? null : 'Đã lưu thay đổi', planReady: isNew ? { quyId: a.id } : s.planReady },
         isNew ? 'auto_pull_created' : 'auto_pull_updated',
         { quyId: a.id, amount: sched.amount, freq: sched.freq, day: sched.day, untilGoal: !!sched.untilGoal, remind: !!sched.remind, from: sched.from || 'wallet' })
     }
@@ -773,7 +820,7 @@ function reducer(s, a) {
       if (!q0?.autoPull) return s
       const active = !q0.autoPull.active
       const next = mapQuy(s, a.id, (q) => ({ ...q, autoPull: { ...q.autoPull, active, nextRun: active ? firstRun(q.autoPull) : q.autoPull.nextRun } }))
-      return log({ ...next, toast: active ? 'Đã tiếp tục tự động góp' : 'Đã tạm dừng tự động góp' }, active ? 'auto_pull_resumed' : 'auto_pull_paused', { quyId: a.id })
+      return log({ ...unpause(next), toast: active ? 'Đã tiếp tục tự động góp' : 'Đã tạm dừng tự động góp' }, active ? 'auto_pull_resumed' : 'auto_pull_paused', { quyId: a.id })
     }
     case 'AUTO_PULL_SKIP_NEXT': { // skip one transfer for one Quỹ (tight month); the streak is protected by a Freeze
       const q0 = s.quys.find((q) => q.id === a.id)
@@ -786,9 +833,12 @@ function reducer(s, a) {
     }
     case 'AUTO_PULL_DELETE': {
       const next = mapQuy(s, a.id, (q) => { const { autoPull, ...rest } = q; return rest })
-      return log({ ...next, toast: 'Đã tắt tự động góp' }, 'auto_pull_deleted', { quyId: a.id })
+      return log({ ...unpause(next), toast: 'Đã tắt tự động góp' }, 'auto_pull_deleted', { quyId: a.id })
     }
     case 'AUTO_NOTICE_DISMISS':
+      if (s.sim?.runUntil && s.autoNotice) {
+        return log({ ...s, autoNotice: null, sim: { ...s.sim, runsPaused: true } }, 'auto_notice_closed', { date: s.autoNotice.date })
+      }
       return { ...s, autoNotice: null }
     case 'AUTO_PULL_SKIP_DUE': { // "Bỏ qua lần này" from the heads-up: skip every transfer due that day
       const n = s.autoNotice
@@ -803,6 +853,8 @@ function reducer(s, a) {
       return log({ ...out, toast: `Đã bỏ qua lần ${dmy(n.date)}${notes}` }, 'auto_pull_skipped', { date: n.date, count: n.items.length, source: 'notice' })
     }
     case 'AUTO_PULL_RUN_NEXT': { // demo: jump to the next scheduled date and run every schedule due that day
+      // in a tester test only the story's clock (SimOverlay) and the heads-up's own button run a transfer
+      if (s.sim?.active && s.sim.started && !s.sim.completed && a.source !== 'sim' && !a.confirmed) return s
       const due = s.quys.filter((q) => q.autoPull?.active).map((q) => q.autoPull.nextRun).sort()[0]
       if (!due) return { ...s, toast: 'Chưa có lịch tự động góp nào đang bật' }
       const dueQuys = s.quys.filter((x) => x.autoPull?.active && x.autoPull.nextRun === due)
@@ -877,14 +929,10 @@ function reducer(s, a) {
       const nextWallet = dest === 'wallet' ? s.wallet + a.amount : s.wallet
       const ref = Math.max(q0.refBalance || q0.balance, q0.balance, 1)
       const remainPct = Math.round(((q0.balance - a.amount) / ref) * 100)
-      let nextSim = s.sim
-      if (s.sim?.active && getSimDay(s.sim.scriptId, s.sim.day)?.kind === 'flash_sale' && !s.sim.flashSaleOutcome) {
-        nextSim = { ...s.sim, flashSaleOutcome: a.afterAlert ? 'bought_after_alert' : 'bought_no_alert' }
-      }
       return log(
-        { ...next, sim: nextSim, wallet: nextWallet, toast: a.silentToast ? null : meta.toast },
+        { ...next, wallet: nextWallet, toast: a.silentToast ? null : meta.toast },
         'money_out',
-        { quyId: a.id, isGoalFund: !!q0.goal, amount: a.amount, dest, note: a.note || '', remainPct },
+        { quyId: a.id, isGoalFund: !!q0.goal, amount: a.amount, dest, note: a.note || '', remainPct, ...(s.sim?.active ? { role: fundRole(s, a.id), checkout: !!a.checkout } : {}) },
       )
     }
 
@@ -945,8 +993,15 @@ function initState() {
   return st
 }
 
+// While a test runs, todayISO() follows the story's date (sim.date); otherwise the real date.
+function syncClock(st) {
+  setSimToday(st?.sim?.active && st.sim.started && !st.sim.completed ? st.sim.date : null)
+  return st
+}
+const rootReducer = (s, a) => syncClock(reducer(s, a))
+
 export function StoreProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, undefined, initState)
+  const [state, dispatch] = useReducer(rootReducer, undefined, () => syncClock(initState()))
   const latestStateRef = useRef(state)
   latestStateRef.current = state
 

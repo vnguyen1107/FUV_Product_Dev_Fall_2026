@@ -123,10 +123,13 @@ export function AutoOverviewSheet({ open, onClose, nav }) {
           )
         })}
       </div>
-      <div className="demo-box">
-        <div className="demo-label">Chế độ trình diễn · tua đến lần chuyển tiếp theo</div>
-        <Btn kind="outline" className="w100" onClick={() => { onClose(); dispatch({ type: 'AUTO_PULL_RUN_NEXT' }) }}>⏩ Chạy lần tự động góp tiếp theo</Btn>
-      </div>
+      {/* in a tester test the story's clock runs the schedules, so the demo shortcut is hidden */}
+      {!state.sim?.active && (
+        <div className="demo-box">
+          <div className="demo-label">Chế độ trình diễn · tua đến lần chuyển tiếp theo</div>
+          <Btn kind="outline" className="w100" onClick={() => { onClose(); dispatch({ type: 'AUTO_PULL_RUN_NEXT' }) }}>⏩ Chạy lần tự động góp tiếp theo</Btn>
+        </div>
+      )}
     </Sheet>
   )
 }

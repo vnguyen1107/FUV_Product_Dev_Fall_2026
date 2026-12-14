@@ -148,7 +148,7 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
   "🛡️ Bảo vệ chuỗi · còn N" button until this period is paid in full; once it is (or the streak went up), the button disappears.
   The store still refuses an unneeded protection (event `streak_protect_not_needed`).
   Tiện ích → **"Tắt chuỗi"** (savings Quỹ, A, after a confirm sheet) sets `q.streakOff`: every streak element of that Quỹ is hidden
-  (balance card, home card, Day 7 streak box) and the streak stops counting; it becomes **"Bật chuỗi"**, which brings the same streak back
+  (balance card, home card) and the streak stops counting; it becomes **"Bật chuỗi"**, which brings the same streak back
   (action `STREAK_TOGGLE`, events `streak_turned_off` / `streak_turned_on`).
   The illustrated `StreakCard4x2` is only for the iOS widget preview.
 - Home cards: name + role, amount, then a ring (saving) or a thin bar (spending). No extra pills.
@@ -157,11 +157,11 @@ flow, "Quỹ tiết kiệm" label, budget bar and Thai's streak/widget are A onl
 **Low-budget pop-up (A only, 13/12/2026, Liam):** testers ignored the bars, so a payment or withdrawal that pushes a spending
 Quỹ under 20% of its budget (or takes ≥25% at once) opens `LowBalanceDialog` (BudgetGuard.jsx): a centred MoMo-style card with the
 mascot, "Khoan đã nè!", what's left after, "Để mình xem lại" (highlighted) and "Vẫn chuyển/rút/thanh toán X". Used by the Rút / Chuyển
-sheet and the 7-day test's QR checkout. Events: `low_balance_alert_shown/cancelled/proceeded` (`alertReason`), `low_balance_dont_show_again`,
+sheet and the tester test's QR checkout. Events: `low_balance_alert_shown/cancelled/proceeded` (`alertReason`), `low_balance_dont_show_again`,
 `low_balance_alert_suppressed`; summary columns `alertDontShowAgain`, `alertSuppressedCount`, `alertSettingsSaved`, `alertsOffAtEnd`.
 **Cảnh báo số dư (13/12/2026, Liam):** the alert is a per-Quỹ setting in Tiện ích ("Cảnh báo số dư", MỚI tag, "TẮT" tag when off),
 **on by default**. `LowAlertSheet.jsx`: on/off + when to alert: `default` ("Mặc định", the original 20% / ≥25% of the period budget
-`refBalance` rule, so the 7-day test is unchanged), `pctBase` (left under X% of the Quỹ's **live balance** at the moment of paying, or of
+`refBalance` rule, so the tester test is unchanged), `pctBase` (left under X% of the Quỹ's **live balance** at the moment of paying, or of
 "Số tiền khác"), `pctCurrent` (one payment takes ≥X% of the live balance) or `amount` (left under X đ). The sheet shows "Quỹ đang có X" and
 a preview in the Quỹ's live numbers; nothing is copied, every number is read from `q.balance` / `q.refBalance` when shown.
 Stored as `q.lowAlert` (action `LOW_ALERT_SET`, events `low_alert_open/toggle/mode_pick/saved`).
@@ -220,32 +220,55 @@ The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it int
 - Both-version links `/1` (B then A) and `/2` (A then B) are copies of the A/B build: `PAIR_ORDER` in `store.jsx` picks
   the first version, one intro, questions after each version, then `SIM_START_NEXT_RUN` (transition screen in
   `SimSurvey`). Rows carry `pairOrder` (`BA`/`AB`) and a shared `pairId`; a reload between versions resumes.
-- Tester links `/a` (A) and `/b` (B) are copies of the locked builds that start the 7-day test by themselves
+- Tester links `/a` (A) and `/b` (B) are copies of the locked builds that start the tester test by themselves
   (`SIM_PATH` in `store.jsx`). Test sessions use their own storage key (`-sim`) and resume after a reload until the
   questions are sent; `?reset` starts a new tester.
 - If you add a metric, add it to `buildSessionSummary` and to `SESSION_COLUMNS` in `convex/http.js` (and the CSV list in
   `server/telemetry-server.mjs`). Pushing to `main` redeploys the site and the Convex functions.
 - Keys (`CONVEX_DEPLOY_KEY`, `EXPORT_KEY`) live only in the Vercel / Convex dashboards, never in the repo or TRACKER.md.
 
-## 7-day test: what testers see (09/12/2026, Liam)
+## Tester test, Round 3: "3 tháng trước một khoản lớn" (14/12/2026, Liam)
 
-Flow: `SimIntro` (3 screens: what Quỹ is and that versions differ → the 7-day challenge → how tasks work + name +
-recording notice → "Bắt đầu") → 7 tasks → `SimSurvey` (congratulations → 5 questions rated 1–10, one per screen →
-optional comment → "Gửi câu trả lời" → thank-you). All in `src/components/Sim*.jsx`; texts in `src/lib/sim.js`.
-- **Task texts:** each day has `task` (short name for the top bar), `story` (situation) and `steps` (numbered; `{ A, B }`
-  when the buttons differ: A says "Góp quỹ" / "Rút / Chuyển", B says "Góp/Rút" → "Góp quỹ" / "Rút quỹ"). Keep B's
-  texts free of A-only features (streak, Freeze). Options and amounts are the experiment: don't change them mid-round.
-- **Move money any time:** every card shows `MOVE_MONEY_NOTE` (sim.js) under the steps: money can move between Ví MoMo
-  and the Quỹ at any task, not only task 1 (button names per version).
-- **Large, readable:** top bar "NHIỆM VỤ n/7" + task name + "bấm để xem"; card body ≥16px; buttons ≥54px.
-- **No dead ends:** if no fund can pay a required or chosen item, the card offers "Sang nhiệm vụ tiếp theo" and logs
-  `sim_day_unaffordable`. Day 7 explains that Ví MoMo is 0đ, so money has to be withdrawn from Chi tiêu first.
-- **Day 7 is the same choice for everyone** ("Vào ứng dụng để góp thêm" / "Không góp thêm, hoàn tất"), even when an A
-  tester already met the weekly target on Day 1. Only a top-up or Freeze done on Day 7 switches the card to
-  "Hoàn tất 7 ngày ✓". Event `day7_decision` (`toppedUp`).
-- **Questions:** `SURVEY_QUESTIONS` (sim.js) → columns `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`,
-  `rateProtectSavings`, `rateManageBetter`, `surveyComment` (summary, Convex exports incl. `survey.csv`, local server CSV).
-  Same wording in both versions. Events: `intro_step`, `survey_open`, `survey_submitted`, `sim_resumed`.
+The Round 2 test (7 days of spending) only measured spending. This one follows the core pain point: a big expense the tester
+knows is coming, three paydays to prepare for it, and things that get in the way. Design id `SIM_DESIGN = 'bigexp-3m'`
+(column `testDesign`; Round 2 rows have it empty, and the two rounds' numbers are **not comparable**).
+
+Flow: `SimIntro` (3 screens: what Quỹ is → the situation → how tasks work + name + recording notice → "Bắt đầu") → 7 tasks →
+`SimSurvey` (congratulations with the three Quỹ balances → 7 questions rated 1–10 → optional comment → thank-you).
+All in `src/components/Sim*.jsx`; texts, amounts and dates in `src/lib/sim.js`; the engine is in `store.jsx` (`startTask`).
+
+- **Start:** Chi tiêu tháng 300k, Mua laptop 2tr (long-term savings; in A its streak is off so it adds no A-only pressure),
+  Ví MoMo / bank / Túi Thần Tài 0đ. The tester is a student with a part-time job paid on the 4th.
+- **The 7 tasks** (`kind`): 1 `setup` 28/10 create a Quỹ for the expense (3tr before 31/01/2027; A can use Bắt đầu nhanh +
+  Tự động góp, B uses Tạo quỹ + Đặt mục tiêu) · 2 `payday` 04/11 +4.0tr · 3 `choice` 14/11 an invitation (150k / 350k / 650k
+  or "Không đi") · 4 `payday` 04/12 +2.8tr (tight month) · 5 `emergency` 16/12 450k, must be paid · 6 `payday` 04/01 +4.5tr ·
+  7 `due` 30/01 vé xe 800k (required), then gifts at 1.4tr / 2.2tr (the plan) / 3.0tr.
+- **The test has its own clock:** `sim.date`; `setSimToday` (format.js) makes `todayISO()` return it, so due dates, Tự động góp
+  schedules and streak periods follow the story. Payday is the 4th because Tự động góp's default day is the 5th ("Ngày mai").
+- **Time passing** (shown on the splash between tasks, "THỜI GIAN TRÔI QUA…"): living costs of 2.5tr/month leave the spending
+  Quỹ at each month's end (`payLiving`). A shortfall becomes `sim.debt` ("vay bạn bè") and is repaid from the next salary.
+  Slack over the three months is about 650k, so not everything fits.
+- **Tự động góp really runs:** on a payday the task card shows first; when it is closed, `SimOverlay` runs the schedules due up
+  to the next day (`AUTO_PULL_RUN_NEXT` with `source: 'sim'`), each with its heads-up when "Nhắc trước 1 ngày" is on. Closing
+  the heads-up with ✕ pauses (`sim.runsPaused`; the card offers "Xem thông báo Tự động góp"). A payday ends when Ví MoMo is 0đ.
+- **Paying:** `SimCheckout` lists every Quỹ, plus Ví MoMo when it has money (`SIM_WALLET_PAY`), so a tester can combine Quỹ by
+  withdrawing to Ví MoMo. If everything together can't pay, the card offers "Sang bước tiếp theo" (`sim_day_unaffordable`).
+- **Story by run:** `scriptForRun`: the first run (and `/a`, `/b`) is S1 "Tết về quê"; the second run on `/1` and `/2` is S2
+  "đám cưới anh trai" with the same amounts, so story and order are balanced across versions.
+- **Task texts:** each task has `task`, `story` and `steps` (`{ A, B }` where buttons differ). Keep B's texts free of A-only
+  features. Options and amounts are the experiment: don't change them mid-round.
+- **No demo controls during a test:** "Chế độ trình diễn" boxes are hidden and `SET_STREAK_STAGE` / manual run-next are ignored.
+- **What it measures** (`buildSessionSummary` in tracker.js): setup (`setupMs`, `goalQuyCreated`, `goalSet`, `quickStartUsed`,
+  `autoOnAtSetup`…), paydays (`payday1–3Ms/Steps/GoalIn`, `goalContribTotal`, `autoSplitUsedCount`, `autoRunCount`,
+  `autoNoticeCount`, `autoSkipCount`, `autoSkippedTightMonth`), temptation and emergency (`temptRank`, `temptPaidFrom`,
+  `emergencyPaidFrom`, `raidCount`, `raidAmount`), living (`livingShortTotal`, `debtAtEnd`), the outcome (`goalAtDue`,
+  `goalReadyPct`, `dueGiftRank`, `dueFromGoal/Spend/Savings`, `dueAsPlanned`, `dueCleanlyCovered`, `savingsDrop`, end balances).
+- **Questions:** `SURVEY_QUESTIONS` → `rateTaskSupport`, `rateKnowLeft`, `rateSpendWisely`, `rateProtectSavings`,
+  `rateManageBetter` (same wording as Round 2) + `rateReadyBigExpense`, `rateTrustMoneyMoves`, and `surveyComment`.
+- **Events:** `sim_day_start`, `sim_day_done`, `sim_income`, `sim_living_cost`, `sim_debt_repaid`, `sim_choice_selected`,
+  `sim_payment` (`item`, `role`), `sim_period_unpaid`, `auto_notice_closed`, `sim_runs_resume`, `wallet_pay`, `intro_step`,
+  `survey_open`, `survey_submitted`, `sim_resumed`. A saved test from an older design is not resumed (`sim.design`).
+- The Round 2 columns stay at the end of the exports as legacy. `server/google-apps-script.gs` still has the old column list.
 - This layer only guides testers: **don't change app features to make a task easier.**
 
 ## Concept ad video (`video/`, 14/12/2026, Liam)

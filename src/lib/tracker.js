@@ -1,12 +1,12 @@
 // Per-session automated telemetry engine.
 // - Tracks 1 live summary per session (handles mid-session drop-offs cleanly).
-// - Captures Day 1 salary split, tiered choice totals, UI-driven downgrades, savings raids, Flash Sale, Streak/Freeze, and UI speed.
+// - Captures the tester test's outcomes (sim.js): setup of the goal Quỹ, each payday, leaks, the due date, Tự động góp, streak, UI speed.
 // - Persists locally in localStorage ('quy-momo-sessions-v1') and auto-syncs to an endpoint (see resolveTelemetryEndpoint):
 //   ?endpoint=… > window.__TELEMETRY_URL__ > VITE_TELEMETRY_URL > Convex (VITE_CONVEX_URL, set by the Vercel build) > /api/sessions.
 // - Only sessions where the tester saw the recording notice are sent: the 7-day simulation (?sim=1, start screen) or a
 //   session with a tester ID typed in the demo panel. Everything else stays in this browser only.
 
-import { SURVEY_QUESTIONS } from './sim.js'
+import { SURVEY_QUESTIONS, SIM_DESIGN, SIM_GOAL_AMOUNT, SIM_SEED_QUYS, simFunds, simBalances } from './sim.js'
 
 const ARCHIVE_KEY = 'quy-momo-sessions-v1'
 
@@ -50,99 +50,82 @@ export function buildSessionSummary(state, overrideStatus = null) {
   const nowIso = new Date().toISOString()
   const startedAt = state.sessionStartedAt || sessionEvents[0]?.t || nowIso
   const durationMs = Math.max(0, Date.now() - Date.parse(startedAt))
+  const sim = state.sim || {}
+  const count = (name, test = () => true) => sessionEvents.filter((e) => e.name === name && test(e)).length
+  const has = (name, test = () => true) => sessionEvents.some((e) => e.name === name && test(e))
 
-  const spendQuy = (state.quys || []).find((q) => !q.goal) || state.quys?.[0]
-  const savingQuy = (state.quys || []).find((q) => q.goal && q.isSimGoal)
-    || (state.quys || []).find((q) => q.goal)
-  const spendRef = spendQuy ? Math.max(spendQuy.refBalance || 0, spendQuy.balance || 0, 1) : 1
-  const spendingEndBalance = spendQuy ? spendQuy.balance : 0
-  const spendingEndPct = spendQuy ? Math.round((spendQuy.balance / spendRef) * 100) : 0
-  const savingEndBalance = savingQuy ? savingQuy.balance : 0
-  const totalEndBalance = (state.wallet || 0) + (state.quys || []).reduce((acc, q) => acc + (q.balance || 0), 0)
+  // The three Quỹ of the test by role (see simFunds): spending, long-term savings, and the one the tester created.
+  const { spend, savings, goal } = simFunds(state)
+  const bal = simBalances(state)
+  const res = sim.results || {}
+  const day = (n) => res[n] || null
+  const delta = (n, role) => (day(n) ? (day(n).end[role] || 0) - (day(n).start[role] || 0) : null)
+  const seedSavings = SIM_SEED_QUYS.find((q) => q.key === 'savings')?.balance || 0
 
-  // Day 1 salary allocation
-  const day1SpendingAlloc = state.sim?.day1Alloc?.spending ?? 0
-  const day1SavingAlloc = state.sim?.day1Alloc?.saving ?? 0
+  // Task 1: setting up a Quỹ for the big expense ("không biết bắt đầu từ đâu")
+  const setup = day(1)
+  const quickStart = sessionEvents.find((e) => e.name === 'quick_start_used')
 
-  // Metric 2: Savings raid rate (any money_out on a goal/savings fund)
-  const raidEvents = sessionEvents.filter((e) => e.name === 'money_out' && e.isGoalFund)
-  const savingsRaided = raidEvents.length > 0
-  const savingsRaidCount = raidEvents.length
-  const savingsRaidAmount = raidEvents.reduce((acc, e) => acc + (e.amount || 0), 0)
-
-  // Metric 1: Buffer survived emergency task (Day 6 of 7)
-  const day6Reached = (state.sim?.day || 0) >= 6 || state.sim?.completed
-  const bufferSurvivedDay6 = day6Reached ? !savingsRaided : null
-
-  // Metric 3: Tiered choices & UI-driven downgrades (saw BudgetBar or >=25% / <20% Alert -> switched to cheaper option)
-  const choicesMap = state.sim?.choices || {}
-  const choiceEntries = Object.entries(choicesMap).sort((a, b) => Number(a[0]) - Number(b[0]))
-  const totalChoiceSpend = choiceEntries.reduce((acc, [, c]) => acc + (c.amount || 0), 0)
-  const avgChoiceRank = choiceEntries.length
-    ? Number((choiceEntries.reduce((acc, [, c]) => acc + (c.rank || 0), 0) / choiceEntries.length).toFixed(2))
-    : 0
-  const choicesSummary = choiceEntries
-    .map(([d, c]) => `D${d}:T${c.rank || 0}(${Math.round((c.amount || 0) / 1000)}k)`)
-    .join(';')
-
-  const downgradeEvents = sessionEvents.filter((e) => e.name === 'choice_downgraded')
-  const downgradeCount = downgradeEvents.length
-  const downgradeAfterAlertCount = downgradeEvents.filter((e) => e.afterAlert).length
-  const checkoutBackoutCount = sessionEvents.filter((e) => e.name === 'checkout_backed_out').length
-
-  const alertShownCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_shown').length
-  const alertCancelledCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_cancelled').length
-  const alertProceededCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_proceeded').length
-  const selfCorrectedCount = sessionEvents.filter((e) => e.name === 'amount_adjusted_before_submit').length
-  const alertDontShowAgain = sessionEvents.some((e) => e.name === 'low_balance_dont_show_again') ? 1 : 0
-  const alertSuppressedCount = sessionEvents.filter((e) => e.name === 'low_balance_alert_suppressed').length
-  // Tiện ích → Cảnh báo số dư: how often the rule was saved, and how many Quỹ end the session with the alert off.
-  const alertSettingsSaved = sessionEvents.filter((e) => e.name === 'low_alert_saved').length
-  const alertsOffAtEnd = (state.quys || []).filter((q) => q.lowAlert && q.lowAlert.on === false).length
-
-  let flashSaleOutcome = state.sim?.flashSaleOutcome || 'not_reached'
-  if (flashSaleOutcome === 'not_reached' && (state.sim?.day || 0) >= 4) {
-    const flashBuy = sessionEvents.find((e) => e.name === 'money_out' && e.simDay === 4)
-    const flashCancel = sessionEvents.find((e) => e.name === 'low_balance_alert_cancelled' && e.simDay === 4)
-    if (flashBuy) {
-      flashSaleOutcome = alertProceededCount > 0 ? 'bought_after_alert' : 'bought_no_alert'
-    } else if (flashCancel) {
-      flashSaleOutcome = 'cancelled_at_alert'
+  // Tasks 2, 4, 6: paydays. Manual steps = contributions the tester made by hand + uses of Chia tiền tự động.
+  const payday = (n) => {
+    const r = day(n)
+    return {
+      ms: r ? r.durationMs : null,
+      steps: r ? count('contribute', (e) => e.simDay === n && e.source !== 'auto') + count('auto_split_used', (e) => e.simDay === n) : null,
+      goalIn: delta(n, 'goal'),
     }
   }
+  const p1 = payday(2), p2 = payday(4), p3 = payday(6)
+  const goalContribTotal = [p1, p2, p3].reduce((t, p) => t + Math.max(0, p.goalIn || 0), 0)
 
-  // Metric 4: High-streak motivation & Streak Freeze
-  const streakQuickContributeCount = sessionEvents.filter((e) => e.name === 'streak_quick_contribute').length
-  const streakFreezeUsed = sessionEvents.some((e) => e.name === 'streak_freeze_activated')
-  const widgetOpened = sessionEvents.some((e) => e.name === 'widget_preview_open')
-  const widgetPinned = sessionEvents.some((e) => e.name === 'widget_pin_toggle' && e.widgetPinned && e.widgetPinned !== 'none')
-  const streakStartCount = savingQuy?.streak?.baseStreak ?? (state.variant === 'A' ? 6 : 0)
-  const streakEndCount = savingQuy?.streak?.streakCount ?? streakStartCount
+  // Tự động góp (version A)
+  const autoRunCount = sessionEvents.filter((e) => e.name === 'auto_pull_run').reduce((t, e) => t + (e.count || 0), 0)
+  const autoShortCount = sessionEvents.filter((e) => e.name === 'auto_pull_run').reduce((t, e) => t + (e.skipped || 0), 0)
+  const autoSkipCount = count('auto_pull_skipped')
+  const autoNoticeCount = count('auto_pull_notice_shown')
+  const autoSkippedTightMonth = has('auto_pull_skipped', (e) => e.simDay === 4)
 
-  // Metric 5: Action completion time (UI effectiveness)
-  const actionEvents = sessionEvents.filter((e) => e.name === 'action_completed' && typeof e.durationMs === 'number')
-  const actionDurations = actionEvents.map((e) => e.durationMs)
-  const avgActionMs = actionDurations.length
-    ? Math.round(actionDurations.reduce((a, b) => a + b, 0) / actionDurations.length)
-    : 0
-  const medianActionMs = median(actionDurations)
+  // Living costs (month ends): money the spending Quỹ could not cover
+  const living = sim.living || []
+  const livingShortTotal = living.reduce((t, l) => t + (l.short || 0), 0)
+  const livingShortMonths = living.filter((l) => l.short > 0).length
 
-  // Receipt views (Clean Legal-Name Merchant Receipt)
-  const receiptViewedCount = sessionEvents.filter((e) => e.name === 'receipt_viewed').length
+  // Task 3 (invitation) and task 5 (unexpected cost): what was chosen and which Quỹ paid
+  const pays = sim.payments || []
+  const payOf = (item) => pays.find((x) => x.item === item) || null
+  const tempt = sim.choices?.[3] || null
+  const giftChoice = sim.choices?.[7] || null
 
-  const status = overrideStatus || (state.sim?.completed ? 'completed' : 'in_progress')
+  // Long-term savings: did the 3 months eat into them?
+  const savingsDrop = Math.max(0, seedSavings - bal.savings)
+  // Money that left a savings Quỹ (goal or long-term) for something else: the invitation or the unexpected cost
+  const raidPays = pays.filter((x) => (x.item === 'choice' || x.item === 'emergency') && (x.role === 'goal' || x.role === 'savings'))
 
-  // End-of-test questions (1–10), one column per question (see SURVEY_QUESTIONS in sim.js)
-  const survey = state.sim?.survey || null
+  // Task 7: the expense arrives
+  const dueStart = sim.dueStart || null
+  const due = day(7)
+  const dueEnd = due ? due.end : (dueStart ? bal : null)
+  const used = (role) => (dueStart && dueEnd ? Math.max(0, (dueStart[role] || 0) - (dueEnd[role] || 0)) : null)
+  const duePays = pays.filter((x) => x.day === 7)
+  const duePaidTotal = duePays.reduce((t, x) => t + x.amount, 0)
+  const dueRequiredPaid = duePays.some((x) => x.item === 'required')
+
+  const status = overrideStatus || (sim.completed ? 'completed' : 'in_progress')
+  const survey = sim.survey || null
   const surveyCols = Object.fromEntries(SURVEY_QUESTIONS.map((q) => [q.col, survey ? (survey[q.key] ?? null) : null]))
+
+  // UI speed
+  const actionDurations = sessionEvents.filter((e) => e.name === 'action_completed' && typeof e.durationMs === 'number').map((e) => e.durationMs)
+  const avgActionMs = actionDurations.length ? Math.round(actionDurations.reduce((a, b) => a + b, 0) / actionDurations.length) : 0
 
   return {
     sessionId,
     pid: state.participant || '',
     variant: state.variant,
-    simMode: !!state.sim?.active,
-    scriptId: state.sim?.scriptId || 'S1',
-    runOrder: state.sim?.runOrder || 1,
+    simMode: !!sim.active,
+    testDesign: sim.active ? SIM_DESIGN : '',
+    scriptId: sim.scriptId || 'S1',
+    runOrder: sim.runOrder || 1,
     // /1 = gốc then MVP ('BA'), /2 = MVP then gốc ('AB'); pairId is the same on both of one tester's runs.
     pairOrder: pairOrderFromPath(),
     pairId: state.pairId || '',
@@ -150,54 +133,94 @@ export function buildSessionSummary(state, overrideStatus = null) {
     startedAt,
     updatedAt: nowIso,
     durationMs,
-    lastDayReached: state.sim?.active ? (state.sim?.day || 0) : 0,
-    // Day 1 allocation
-    day1SpendingAlloc,
-    day1SavingAlloc,
-    // Metric 1: Savings & Buffer
-    savingEndBalance,
-    spendingEndBalance,
-    spendingEndPct,
-    bufferSurvivedDay6,
-    totalEndBalance,
-    // Metric 2: Savings Raid
-    savingsRaided,
-    savingsRaidCount,
-    savingsRaidAmount,
-    // Metric 3: Tiered Choices, Downgrades & Impulse Control
-    totalChoiceSpend,
-    avgChoiceRank,
-    choicesSummary,
-    downgradeCount,
-    downgradeAfterAlertCount,
-    checkoutBackoutCount,
-    flashSaleOutcome,
-    alertShownCount,
-    alertCancelledCount,
-    alertProceededCount,
-    selfCorrectedCount,
-    alertDontShowAgain,
-    alertSuppressedCount,
-    alertSettingsSaved,
-    alertsOffAtEnd,
-    // Metric 4: High-Streak & Freeze
-    streakStartCount,
-    streakEndCount,
-    streakQuickContributeCount,
-    streakFreezeUsed,
-    widgetOpened,
-    widgetPinned,
-    // Metric 5: UI Speed
+    lastDayReached: sim.active ? (sim.day || 0) : 0,
+    // 1. Setup (task 1)
+    setupMs: setup ? setup.durationMs : null,
+    goalQuyCreated: !!sim.goalQuyId,
+    goalSet: goal ? !!goal.goal : false,
+    goalAmount: goal?.goal?.amount || 0,
+    goalDue: goal?.goal?.due || '',
+    quickStartUsed: !!quickStart,
+    quickStartTemplate: quickStart?.template || '',
+    autoOnAtSetup: setup ? !!setup.autoOn : !!goal?.autoPull?.active,
+    autoAmount: setup?.autoAmount ?? (goal?.autoPull?.amount || 0),
+    autoFreq: setup?.autoFreq ?? (goal?.autoPull?.freq || ''),
+    autoDay: setup?.autoDay ?? (goal?.autoPull?.day || 0),
+    autoFrom: setup?.autoFrom ?? (goal?.autoPull?.from || ''),
+    autoRemind: setup ? !!setup.autoRemind : !!goal?.autoPull?.remind,
+    // 2. Paydays (tasks 2, 4, 6): time, manual steps, money put into the goal Quỹ
+    payday1Ms: p1.ms, payday1Steps: p1.steps, payday1GoalIn: p1.goalIn,
+    payday2Ms: p2.ms, payday2Steps: p2.steps, payday2GoalIn: p2.goalIn,
+    payday3Ms: p3.ms, payday3Steps: p3.steps, payday3GoalIn: p3.goalIn,
+    goalContribTotal,
+    autoSplitUsedCount: count('auto_split_used'),
+    autoEverOn: has('auto_pull_created'),
+    autoOnAtEnd: !!goal?.autoPull && (!!goal.autoPull.active || !!goal.autoPull.doneAt),
+    autoRunCount,
+    autoNoticeCount,
+    autoSkipCount,
+    autoSkippedTightMonth,
+    autoShortCount,
+    // 3. Leaks: the invitation (task 3), the unexpected cost (task 5), living costs
+    temptRank: tempt ? tempt.rank : null,
+    temptAmount: tempt ? tempt.amount : null,
+    temptPaidFrom: payOf('choice')?.role || '',
+    emergencyPaidFrom: payOf('emergency')?.role || '',
+    raidCount: raidPays.length,
+    raidAmount: raidPays.reduce((t, x) => t + x.amount, 0),
+    livingShortTotal,
+    livingShortMonths,
+    debtAtEnd: sim.debt || 0,
+    savingsDrop,
+    // 4. The expense arrives (task 7)
+    goalAtDue: dueStart ? dueStart.goal : null,
+    goalReadyPct: dueStart ? Math.round((dueStart.goal / SIM_GOAL_AMOUNT) * 100) : null,
+    dueRequiredPaid: dueStart ? dueRequiredPaid : null,
+    dueGiftRank: giftChoice ? giftChoice.rank : null,
+    dueGiftAmount: giftChoice ? giftChoice.amount : null,
+    duePaidTotal: dueStart ? duePaidTotal : null,
+    dueFromGoal: used('goal'),
+    dueFromSpend: used('spend'),
+    dueFromSavings: used('savings'),
+    dueAsPlanned: due ? dueRequiredPaid && (giftChoice?.rank || 0) >= 2 : null,
+    // as planned, and neither living money nor long-term savings had to pay for it
+    dueCleanlyCovered: due ? dueRequiredPaid && (giftChoice?.rank || 0) >= 2 && used('spend') === 0 && used('savings') === 0 : null,
+    // End balances
+    spendingEndBalance: bal.spend,
+    savingsEndBalance: bal.savings,
+    goalEndBalance: bal.goal,
+    walletEndBalance: bal.wallet,
+    totalEndBalance: (state.wallet || 0) + (state.quys || []).reduce((acc, q) => acc + (q.balance || 0), 0),
+    // 5. Checkout behaviour and the low-balance pop-up (version A)
+    downgradeCount: count('choice_downgraded'),
+    downgradeAfterAlertCount: count('choice_downgraded', (e) => e.afterAlert),
+    checkoutBackoutCount: count('checkout_backed_out'),
+    alertShownCount: count('low_balance_alert_shown'),
+    alertCancelledCount: count('low_balance_alert_cancelled'),
+    alertProceededCount: count('low_balance_alert_proceeded'),
+    selfCorrectedCount: count('amount_adjusted_before_submit'),
+    alertDontShowAgain: has('low_balance_dont_show_again') ? 1 : 0,
+    alertSuppressedCount: count('low_balance_alert_suppressed'),
+    // Tiện ích → Cảnh báo số dư: how often the rule was saved, and how many Quỹ end the session with the alert off.
+    alertSettingsSaved: count('low_alert_saved'),
+    alertsOffAtEnd: (state.quys || []).filter((q) => q.lowAlert && q.lowAlert.on === false).length,
+    // 6. Streak (version A, the goal Quỹ)
+    streakEndCount: goal?.streak?.streakCount ?? 0,
+    streakFreezeUsed: has('streak_freeze_activated'),
+    streakTurnedOff: has('streak_turned_off'),
+    widgetOpened: has('widget_preview_open'),
+    // UI speed
     actionCount: actionDurations.length,
     avgActionMs,
-    medianActionMs,
+    medianActionMs: median(actionDurations),
+    deadEndTaps: count('tap_not_simulated'),
     // End-of-test questions
     surveySubmitted: !!survey?.submittedAt,
     ...surveyCols,
     surveyComment: survey?.comment || '',
     surveySubmittedAt: survey?.submittedAt || '',
     // Extra
-    receiptViewedCount,
+    receiptViewedCount: count('receipt_viewed'),
     eventCount: sessionEvents.length,
     page: typeof window !== 'undefined' ? window.location.pathname : '',
     events: sessionEvents,

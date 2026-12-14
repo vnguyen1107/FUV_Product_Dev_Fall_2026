@@ -1,9 +1,9 @@
 import React, { useState } from 'react'
 import { useStore, LOCKED_VARIANT } from '../lib/store.jsx'
-import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_START_WALLET, SIM_TOTAL_DAYS, getSimScript, scriptForVariant } from '../lib/sim.js'
+import { SURVEY_QUESTIONS, SURVEY_COMMENT, SIM_TOTAL_DAYS, SIM_GOAL_AMOUNT, getSimScript, scriptForRun, simFunds } from '../lib/sim.js'
 import { vnd } from '../lib/format.js'
 
-// After the final task: congratulations → 5 questions (1–10, one per screen) + optional comment → "Gửi" → thank-you.
+// After the final task: congratulations → 7 questions (1–10, one per screen) + optional comment → "Gửi" → thank-you.
 // Answers are stored on state.sim.survey and sent with the session (columns rateTaskSupport … surveyComment).
 export function SimSurvey({ onFinishSim, onNextRun }) {
   const { state, dispatch } = useStore()
@@ -13,13 +13,13 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
   const [answers, setAnswers] = useState({})
   const [comment, setComment] = useState('')
 
-  const spendQuy = state.quys.find((q) => !q.goal) || state.quys[0]
-  const savingQuy = state.quys.find((q) => q.goal && q.isSimGoal) || state.quys.find((q) => q.goal)
+  const { spend: spendQuy, goal: goalQuy, savings: savingsQuy } = simFunds(state)
+  const sc = getSimScript(sim.scriptId)
   // A/B build (/1, /2, ?sim=1): the tester uses both versions, with questions after each one.
   const twoRuns = !LOCKED_VARIANT
   const run = sim.runOrder || 1
   const canPairNext = twoRuns && run < 2
-  const nextSc = getSimScript(scriptForVariant(state.variant === 'A' ? 'B' : 'A'))
+  const nextSc = getSimScript(scriptForRun(run + 1))
   const total = SURVEY_QUESTIONS.length
 
   const submit = () => {
@@ -34,17 +34,23 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
           <div className="intro-emoji big" aria-hidden="true">🎉</div>
           <h1 className="intro-h1">{twoRuns ? `Xong phiên bản ${run}/2!` : 'Chúc mừng bạn!'}</h1>
           <p className="intro-p">
-            Bạn đã hoàn thành <b>thử thách 1 tuần ({SIM_TOTAL_DAYS} nhiệm vụ)</b>{twoRuns ? <> với phiên bản {run}</> : ''}. Cảm ơn bạn rất nhiều!
+            Bạn đã đi hết <b>3 tháng trước {sc.expense} ({SIM_TOTAL_DAYS} nhiệm vụ)</b>{twoRuns ? <> với phiên bản {run}</> : ''}. Cảm ơn bạn rất nhiều!
           </p>
           <div className="intro-cards">
             <div className="intro-card">
-              <span className="intro-card-ico" aria-hidden="true">{savingQuy?.goal?.emoji || '🎯'}</span>
-              <div><b>{savingQuy?.name || 'Quỹ tiết kiệm'}</b><br />Còn {vnd(savingQuy?.balance || 0)}</div>
+              <span className="intro-card-ico" aria-hidden="true">💳</span>
+              <div><b>{spendQuy?.name || 'Chi tiêu tháng'}</b><br />Còn {vnd(spendQuy?.balance || 0)}</div>
             </div>
             <div className="intro-card">
-              <span className="intro-card-ico" aria-hidden="true">💳</span>
-              <div><b>{spendQuy?.name || 'Quỹ chi tiêu'}</b><br />Còn {vnd(spendQuy?.balance || 0)}</div>
+              <span className="intro-card-ico" aria-hidden="true">{savingsQuy?.goal?.emoji || '💻'}</span>
+              <div><b>{savingsQuy?.name || 'Tiết kiệm'}</b><br />Còn {vnd(savingsQuy?.balance || 0)}</div>
             </div>
+            {goalQuy && (
+              <div className="intro-card">
+                <span className="intro-card-ico" aria-hidden="true">{goalQuy.goal?.emoji || '🎯'}</span>
+                <div><b>{goalQuy.name}</b><br />Còn {vnd(goalQuy.balance || 0)}</div>
+              </div>
+            )}
           </div>
           <p className="intro-p">
             {twoRuns
@@ -138,11 +144,11 @@ export function SimSurvey({ onFinishSim, onNextRun }) {
           <div className="intro-cards">
             <div className="intro-card">
               <span className="intro-card-ico" aria-hidden="true">💰</span>
-              <div><b>Bắt đầu lại từ đầu</b><br />Lương tuần {vnd(SIM_START_WALLET)} đang chờ trong Ví MoMo để bạn chia vào 2 quỹ.</div>
+              <div><b>Bắt đầu lại từ đầu</b><br />Vẫn là bạn 3 tháng trước, với 2 quỹ và mức lương như lúc nãy.</div>
             </div>
             <div className="intro-card">
-              <span className="intro-card-ico" aria-hidden="true">{nextSc.goalEmoji}</span>
-              <div><b>Mục tiêu mới: Quỹ {nextSc.goalFundName}</b><br />{vnd(nextSc.goalAmount)}: {nextSc.briefGoal}.</div>
+              <span className="intro-card-ico" aria-hidden="true">🎯</span>
+              <div><b>Khoản lớn mới: {nextSc.expense}</b><br />Cần khoảng {vnd(SIM_GOAL_AMOUNT)} trước 31/01.</div>
             </div>
           </div>
           <p className="intro-p">

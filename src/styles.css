@@ -1515,3 +1515,20 @@ h1, h2, h3 { margin: 0; }
 .la-bal b { color: #1d1d1f; }
 .la-off { color: #6b6b70; font-size: 14px; line-height: 1.45; }
 .util-new.is-off { background: #8E8E93; }
+
+/* ---- Tester test, Round 3 ("3 tháng trước một khoản lớn", 14/12/2026) ---- */
+/* Between tasks: what happened while time passed (living costs, salary). Large and readable; tap to go on. */
+.day-splash-card { max-width: 330px; }
+.day-splash-news { margin-top: 18px; width: 100%; display: flex; flex-direction: column; gap: 8px; animation: slideUp .38s .2s ease both; }
+.day-splash-news .day-splash-next-kicker { margin-bottom: 2px; }
+.day-splash-item { display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 11px 13px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 16px; line-height: 1.4; }
+.day-splash-item.warn { background: rgba(251,191,36,.16); border-color: rgba(251,191,36,.55); color: #FEF3C7; }
+.day-splash-tap { margin-top: 18px; font-size: 14px; color: rgba(255,255,255,.6); animation: splashFade .4s 1.2s ease both; }
+/* Task 1: "Quỹ mới" status; task 7: which payment is next */
+.sim-card .sim-alloc-box.is-wait { background: #F4F4F5; border-color: #E4E4E7; }
+.sim-card .sim-alloc-box.is-wait b.is-pending { color: #71717A; font-size: 17px; }
+.sim-due-head { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: #FFF4FA; border: 1.5px solid #F5AEDA; display: flex; flex-direction: column; gap: 3px; color: #18181B; font-size: 17px; }
+.sim-due-step { font-size: 12px; font-weight: 800; letter-spacing: .08em; color: var(--pink-text); text-transform: uppercase; }
+.sim-due-amt { font-size: 16px; font-weight: 700; color: #3F3F46; }
+.sim-card .sim-opt-card.is-off { opacity: .5; }
+.sim-btn:disabled { opacity: .55; }
