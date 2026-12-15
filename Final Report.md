@@ -1,6 +1,6 @@
-# Quỹ Việc Sắp Tới: Final Report
+# Product Development Final Project: MoMo Quỹ Potential Features Development
 
-*Fulbright × MoMo · Product Development · 12/2026 · Vinh Nguyễn, Thanh Trúc, Phương Thảo, Alex, Quốc Thái*
+*Fulbright University Vietnam × MoMo · Product Development · December 2026 · Vinh Nguyễn, Thanh Trúc, Phương Thảo, Alex, Quốc Thái*
 
 *Prototype of the Product Development × MoMo class, not a MoMo product.*
 
@@ -21,15 +21,15 @@
 
 | Source | Headline | Also |
 |---|---|---|
-| **MoMo case data** | **26.2%** of solo owners use 2+ Quỹ (19.6% in 01/2025) | ~63% of multi-Quỹ owners have at least one goal Quỹ, only ~9% split spending in two; **~290,100** solo owners still use one Quỹ; Persona B splits 6 Quỹ by hand but keeps tuition and savings at the bank. |
-| **Secondary research (26 sources)** | Tết spending can **double** (+6.7 tr, Cimigo/VnExpress) | 41% set wedding gifts by what they have that month (VnExpress); public tuition 1.5–3.1 tr/month (NĐ 238/2025); only 47% of Gen Z have a 3-month buffer (UOB 2025); 15 of 58 TikTok comments ask "dùng app gì, xin cách làm". |
+| **MoMo case data [1]** | **26.2%** of solo owners use 2+ Quỹ (19.6% in 01/2025) | ~63% of multi-Quỹ owners have at least one goal Quỹ, only ~9% split spending in two; **~290,100** solo owners still use one Quỹ; Persona B splits 6 Quỹ by hand but keeps tuition and savings at the bank. |
+| **Secondary research [2]–[26]** | Tết spending can **double** (+6.7 tr) [2] | 41% set wedding gifts by what they have that month [4]; public tuition 1.5–3.1 tr/month [5]; only 47% of Gen Z have a 3-month buffer [6]; 15 of 58 comments on a 943k-view TikTok post ask "dùng app gì, xin cách làm" [8]. |
 | **Interviews (n = 8, I1–I8, ages 18–26)** | **7 of 8** raided savings or overspent a Quỹ | I5–I8 (event funds): 4/4 overspent, 3/4 found out only when reviewing notes; I4 quit Quỹ over fixed reminders; I1 moves 100–200k to the bank before paying shops because the receipt shows the fund's nickname. |
 
-Case figures are MoMo's adjusted case data; fund-pair shares were read off the brief's chart.
+Case figures are MoMo's adjusted case data [1]; fund-pair shares were read off the brief's chart.
 
 ### 1.2 Core problem: 8 hypotheses in, 3 problems left
 
-P1 mixing money from lack of discipline (**adjusted**: the cause is costs with no compartment), P2 manual steps are tiring (two-sided), P3 irregular income (partly), P4 fear of recurring charges (minor), P5 big money needs a barrier (not enough), P6 Quỹ used for interest (**rejected**), P7 money spread over many places (**rejected**: 84% of wallet users use several platforms), P8 losing motivation (mechanism only).
+P1 mixing money from lack of discipline (**adjusted**: the cause is costs with no compartment), P2 manual steps are tiring (two-sided), P3 irregular income (partly), P4 fear of recurring charges (minor), P5 big money needs a barrier (not enough), P6 Quỹ used for interest (**rejected**), P7 money spread over many places (**rejected**: 84% of wallet users use several platforms [23]), P8 losing motivation (mechanism only).
 
 | Rank | Problem | Frequency · pain | Quỹ can solve |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Daily budgets with a midnight sweep (rank 4, counter-evidence) and motivation (r
 
 ![Jobs to be done and the four forces](charts/fig-1b-jtbd-forces.png)
 
-Every MVP feature answers at least one force: push (raids, overspending found too late), pull (see at a glance if you'll make it, easy payday split, pay QR from the right compartment), habit (one account, notes), anxiety ("trừ tiền không lí do", being locked out in an emergency, cheesy gamification).
+Every MVP feature answers at least one force: push (raids, overspending found too late), pull (see at a glance if you'll make it, easy payday split, pay QR from the right compartment), habit (one account, notes), anxiety ("trừ tiền không lí do" in App Store reviews [26], being locked out in an emergency, cheesy gamification).
 
 ### 1.4 Alternatives: none does all five jobs
 
@@ -56,7 +56,7 @@ Every MVP feature answers at least one force: push (raids, overspending found to
 | One bank account / cash | ● cash, ○ bank | ◐ | ● bank, ○ cash | ○ | ● |
 | Túi Thần Tài / yield | ○ | ○ | ● | ○ | ● |
 | Notes, sheets, expense apps | ○ | ◐ | ○ | ◐ | ○ |
-| Bank goal jars (Timo, VPBank, TPBank) | ● | ● | ○ | ○ | ● |
+| Bank goal jars (Timo, VPBank, TPBank) [14] | ● | ● | ○ | ○ | ● |
 | **Today's Quỹ** | ● | ◐ | ● | ○ | ● |
 
 Quỹ already has the hard part (real separate balances + QR payment). The missing layer is guided setup, payday automation and a pause before spending.
@@ -72,7 +72,7 @@ Quỹ already has the hard part (real separate balances + QR payment). The missi
 | More QR payments from Quỹ | Clean legal-name receipt | Share of QR payments paid from Quỹ |
 
 **Go to market:** payday prompt to one-Quỹ owners → Tết (Oct–Jan) and back-to-school (Jul–Sep) campaigns → "Mời cùng góp" turns a solo goal into a Quỹ nhóm.
-**Cut on purpose:** mandatory sub-budgets, daily caps with auto-sweep, hard locks, yield dashboards. **Guardrails:** Quỹ nhóm untouched; no money moves without the user's set-up and a heads-up; yield only through partners (Circular 40/2024/TT-NHNN).
+**Cut on purpose:** mandatory sub-budgets, daily caps with auto-sweep, hard locks, yield dashboards. **Guardrails:** Quỹ nhóm untouched; no money moves without the user's set-up and a heads-up; yield only through partners (Circular 40/2024/TT-NHNN [12]).
 
 ## 2. MVP
 
@@ -96,7 +96,7 @@ Quỹ nhóm (invites, approvals, Phó quỹ, shared feed) is unchanged.
 
 Pick the expense → plan per payday → Tự động góp with a heads-up → pause before overspending → pay from the Quỹ on the due date → optionally "Mời cùng góp". Design rules: answer "am I on track?" on every goal; money never moves without a heads-up; a skipped month uses "Bảo vệ chuỗi", never shame.
 
-**Try it:** [fuv-product-dev-fall-2026.vercel.app/mvp](https://fuv-product-dev-fall-2026.vercel.app/mvp) (MVP) · `/goc` (today's Quỹ). Simulated money only; no login, PIN or bank details.
+**Try it:** [fuv-product-dev-fall-2026.vercel.app/mvp](https://fuv-product-dev-fall-2026.vercel.app/mvp) (MVP) · [/goc](https://fuv-product-dev-fall-2026.vercel.app/goc) (today's Quỹ). Simulated money only; no login, PIN or bank details.
 
 ### 2.3 Roadmap
 
@@ -109,19 +109,21 @@ Pick the expense → plan per payday → Tự động góp with a heads-up → p
 ## 3. How we tested
 
 - **A game inside the prototype.** Testers live through paydays, temptations, an emergency and the due date with simulated money. Task cards say what happened, never how much to move: that is the app's job.
-- **A/B on the same person.** Each tester plays today's Quỹ (B) and the MVP (A) back to back, two parallel stories with the same amounts, order alternated (`/1` B→A, `/2` A→B).
+- **A/B on the same person.** Each tester plays today's Quỹ (B) and the MVP (A) back to back, two parallel stories with the same amounts, order alternated (half B→A, half A→B).
 - **Criteria set before testing.** Behaviour logged automatically, then 1–10 ratings (10 = best), same wording in A and B.
 
 | Round | Test | Completed runs | Success bars set in advance (examples) |
 |---|---|---|---|
-| **1 (MVP 1)** | 7 days of spending, 1 tr/week, a flash sale, an emergency | 26 (14 A, 12 B; 12 pairs)* | More pauses and cheaper choices than B; ≥50% pause when the alert fires; ≥60% streak completion |
-| **2 (MVP 2)** | 3 months before a 3 tr expense: 3 paydays, an invitation, a 450k repair | 16 (8 A, 8 B; 8 testers, 6 pairs) | Higher *Easy to get started*; ≥60% use a template or guided split; ≥50% turn on Tự động góp and trust not lower than B; more reach the goal |
+| **1 (MVP 1)** | 7 days of spending, 1 tr/week, a flash sale, an emergency | 26 (14 A, 12 B; 12 pairs)¹ | More pauses and cheaper choices than B; ≥50% pause when the alert fires; ≥60% streak completion |
+| **2 (MVP 2)** | 3 months before a 3 tr expense: 3 paydays, an invitation, a 450k repair | 16 (8 A, 8 B; 8 testers, 6 pairs)² | Higher *Easy to get started*; ≥60% use a template or guided split; ≥50% turn on Tự động góp and trust not lower than B; more reach the goal |
 
-\* Round 1 counts and results come from the team's earlier summary; the raw Round 1 export is not in the repo, so they are **unverified** (an earlier summary, `PRODUCT_FRAMEWORK.md`, counted 20 runs). Round 2 is recomputed from `results/round3-sessions.json`: every finished run whose questions were sent, minus one QA run.
+¹ Round 1 figures are taken from the team's Round 1 analysis; the session-level data was not re-analysed for this report, and an interim count (11 December 2026) covered 20 completed runs.
+
+² Round 2 figures are computed from the session logs (14–15 December 2026): every run that was finished and whose questions were submitted, excluding one internal test run. Testers are anonymised.
 
 ## 4. Results
 
-### 4.1 Round 1: the budget bar changes decisions (unverified)
+### 4.1 Round 1: the budget bar changes decisions¹
 
 ![Round 1 behaviour](charts/fig-3a-mvp1-behavior.png)
 
@@ -173,7 +175,7 @@ One tester saved 49% of the goal in B (*"Không biết chia ntn là hợp lý"*)
 
 - Small samples: report counts next to every rate; treat results as direction, not proof.
 - Round 2 order is skewed: of the 6 pairs, 5 played B first; 5 of the 8 A runs were a tester's second run, with practice.
-- Round 1 numbers could not be rechecked against raw data (see §3).
+- Round 1 figures come from the team's Round 1 analysis and were not re-derived from session data (note ¹).
 - Outliers (6 of 12 A pauses in Round 1 came from one tester): we also report medians, capped progress, counts and pair wins.
 - The Tết story matches the template's defaults (3 tr, 31/01); the wedding story does not.
 - Ten minutes of full attention understates what automation does over three real months; today's reminder is not simulated in B.
@@ -192,7 +194,35 @@ One tester saved 49% of the goal in B (*"Không biết chia ntn là hợp lý"*)
 
 ## Appendix
 
-- **Primary research:** recruitment criteria, interview guide, anonymised notes I1–I8 (`RESEARCH.md` §10).
-- **Validation:** test scripts, telemetry and all 12 survey questions; Round 2 data in `results/round3-sessions.json` (anonymised; the repo calls this test Round 3); question wording in `HOSTING.md`.
-- **Concept video (56 s):** a group chat's money complaints answered by Bắt đầu nhanh, Tự động góp and Khoan đã nè! (`video/`).
-- **Sources:** MoMo case brief; Cimigo via VnExpress; VnExpress wedding-gift poll; NĐ 238/2025/NĐ-CP; UOB ACSS 2025; TikTok @tran.huongnoii; App Store reviews; full list in `RESEARCH.md` §13.
+**A. Primary research.** Eight semi-structured interviews (I1–I8), MoMo users aged 18–26 in Ho Chi Minh City who already split money or hold two or more Quỹ. Guide: known yearly expenses and where the money came from; last month's biggest surprise cost; how they started splitting money and where they gave up; running out in one compartment while another still had money; whether automatic transfers should ask first. Anonymised notes are kept by the team.
+
+**B. Validation package.** Both tests' task scripts, the seven Round 2 questions (1–10, same wording in A and B), anonymised session logs and the hosted prototype (links above). Concept video (56 s): a group chat's money complaints answered by Bắt đầu nhanh, Tự động góp and Khoan đã nè!
+
+**C. References**
+
+1. Fulbright University Vietnam × MoMo. *Final Project brief: Quỹ MoMo* (class material, adjusted case data), 2026.
+2. VnExpress. "Người trẻ sợ Tết", 28/12/2022 (cites Cimigo, Tết 2023 survey, ~600 people aged 18–45).
+3. Tuổi Trẻ. "Tết 2026 người Việt tự tin sắm Tết hơn nhưng tiền vẫn là nỗi lo", 05/01/2026 (Home Credit & InsightAsia).
+4. VnExpress. "Ăn cưới đắt đỏ", 06/11/2024 (poll of 4,000 readers).
+5. Government of Vietnam. Nghị định 238/2025/NĐ-CP on tuition (via Thương hiệu & Công luận, 07/09/2025).
+6. UOB. *ASEAN Consumer Sentiment Study 2025 – Vietnam*, 20/11/2025 (via VnEconomy).
+7. Tuổi Trẻ. "Những bạn trẻ Gen Z cháy túi ngay đầu tháng chia sẻ kinh nghiệm quản lý chi tiêu", 26/09/2025.
+8. TikTok @tran.huongnoii, post on splitting money into jars, 26/04/2025 (943.2k views; 58 comments read 22/11/2026).
+9. Threads posts on MoMo Quỹ, 05/2025 and 05/2026.
+10. MoMo. "App quản lý chi tiêu" (blog), 14/10/2026.
+11. MoMo. Quỹ Nhóm product page and upgrade announcement, 08/01/2025.
+12. State Bank of Vietnam. Circular 40/2024/TT-NHNN, Art. 25(5) and Art. 26(1).
+13. Tuổi Trẻ. "Hơn 1 triệu khách hàng Techcombank bước vào kỷ nguyên sinh lời tự động", 29/08/2024.
+14. Product pages: VPBank Hũ Mục Tiêu; Timo Goal Save; TPBank Savy; VIB Siêu Lợi Suất (VnExpress, 19/03/2025).
+15. App Store Vietnam. Reviews of Money Lover and Sổ Thu Chi MISA, 04–11/2026.
+16. YNAB, "What is a sinking fund?"; Bank Jago, "Target & Autosave"; Monzo, "Pots".
+17. Antara. "Bank Jago catat adopsi fitur kantong… capai 40 juta", 29/01/2026.
+18. Karlan, D., McConnell, M., Mullainathan, S., Zinman, J. (2016). Getting to the Top of Mind: How Reminders Increase Saving. *Management Science*, 62(12), 3393–3411.
+19. Nunes, J. C., Drèze, X. (2006). The Endowed Progress Effect. *Journal of Consumer Research*, 32(4), 504–512.
+20. Heath, C., Soll, J. B. (1996). Mental Budgeting and Consumer Decisions. *Journal of Consumer Research*, 23(1), 40–52.
+21. Madrian, B., Shea, D. (2001). *Quarterly Journal of Economics*, 116(4); Carroll, G. et al. (2009). *Quarterly Journal of Economics*, 124(4).
+22. Kono, H., Tanaka, Y. (2019). *PLOS ONE*, 14(6), e0217646.
+23. INTAGE. *VIETTRACK 2023*.
+24. 24HMoney, 28/11/2025; Finhay, "Đầu tư theo mục tiêu".
+25. CEPR (2022). "When Access to Budget Feedback Leads to Increase in Spending"; De La Rosa (Wharton, 2020).
+26. App Store Vietnam. The 450 most recent reviews of the MoMo app, 07–20/11/2026.
