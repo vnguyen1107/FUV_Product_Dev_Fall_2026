@@ -35,14 +35,14 @@ By September 2026, MoMo's group funds reached more than **500,000 active multi-p
 
 To size the opportunity, we distilled MoMo's case data and public Vietnamese market research into four decisive signals:
 
+![MoMo Solo Quỹ Opportunity: Multi-Fund Growth and Single-Fund Conversion Pool](charts/fig-1a-solo-opportunity.png)
+
 | Market Signal | Verified Evidence (MoMo Data & Secondary Research) | Why It Matters for MoMo |
 |---|---|---|
 | **1. Fast organic growth + 290,100 conversion pool** | Solo owners holding 2+ Quỹ rose from **19.6% (Jan 2025) to 26.2% (Sep 2026)**, and 3+ Quỹ nearly doubled (**5.6% → 10.7%**). Among 103,000 multi-fund owners, **42% pair a Spending fund with a Goal fund** and **63% hold at least one Goal fund**—while **290,100 solo owners** still hold only one fund. | Demand for personal compartments is already proven inside Quỹ, and a huge single-fund base is waiting for an easier way to split money. |
 | **2. Predictable annual expense shocks** | Tết spending per person doubles (+6.7M VND average; Cimigo/VnExpress), public tuition runs **1.5–3.1M VND/month** (Decree 238/2025), **41%** base wedding gifts on cash on hand (VnExpress), and only **47%** of Gen Z hold a 3-month emergency buffer (UOB 2025). | On a 10M VND monthly income, a young worker faces roughly **25–45M VND/year in known expenses** with no dedicated place to prepare. |
 | **3. Blank-screen setup barrier** | **15 of 58 comments** on a viral Vietnamese jar-splitting TikTok (943k views) asked how to start or what app to use; MoMo's blog notes **90%** want to budget while only **8%** do so consistently. | A blank "Create Quỹ" form stalls beginners; users need ready-made starter templates with suggested amounts. |
 | **4. Bank leakage, regulation & trust rules** | Case Persona B manages 6 personal Quỹ manually in Apple Notes, yet moves **tuition and major savings to an external bank** to stop overspending. Legally, **Circular 40/2024/TT-NHNN** bans direct interest on e-wallet balances (yield must route via partners like Túi Thần Tài) and caps wallet volume at 100M VND/month; App Store reviews also flag fear of unexpected deductions (*"trừ tiền không lí do"*). | MoMo loses high-value balances to banks because Quỹ lacks spending guardrails—and any automation we add must be user-initiated, transparent in advance, and compliant with partner-yield rules. |
-
-![MoMo Solo Quỹ Opportunity: Multi-Fund Growth and Single-Fund Conversion Pool](charts/fig-1a-solo-opportunity.png)
 
 **Key Takeaway:** Hundreds of thousands of MoMo users already want separate personal compartments for living expenses and upcoming goals, but blank setup screens and zero-friction withdrawals push their largest savings out to external banks.
 
@@ -223,6 +223,8 @@ To observe real spending and saving decisions instead of static mockups, we buil
 
 To hand MoMo's engineering team a clear build sequence, we translated our MVP features into prioritized user stories using **RICE** *(Reach × Impact × Confidence ÷ Effort)* and folded in our two-round validation findings (detailed in Section 3).
 
+![Phased Rollout Roadmap: Ship Core MVP + Payday Polish Before Phase 2 Growth](charts/fig-2b-rice-roadmap.png)
+
 | Phase | Core User Story | RICE Priority | Why It Sits Here (Research & Test Evidence) |
 |---|---|---|---|
 | **P0 · Launch Core** | *Create a goal in under 2 minutes using **Quick-Start Templates** with pre-filled payday math.* | **High** *(Wide reach, high impact, low effort)* | Directly unlocks the 290,100 single-fund pool; lifted *Easy to Get Started* by +3.05 points. |
@@ -233,8 +235,6 @@ To hand MoMo's engineering team a clear build sequence, we translated our MVP fe
 | **P1 · Pre-Launch Polish** *(Iteration 3)* | *Auto-prompt **Plan-Based Auto-Split** on payday and warn before manually over-funding a goal.* | **High** *(Wide reach, high impact, low effort)* | **#1 validation fix:** Only 14.3% found Auto-Split unprompted in MVP 2, causing two testers to over-fund goals and starve living money. |
 | **P1 · Pre-Launch Polish** *(Iteration 3)* | *Sharpen **Khoan đã nè!** consequence wording so more users pause on tight purchases.* | **Medium-High** *(Moderate reach, solid impact, low effort)* | Alert pause rate stayed at 25%–29% (below our 50% bar); simple copy and threshold fix. |
 | **Phase 2 · Growth** | *Add **Due-Date Payment Screen**, yearly renewal, 1-tap **Mời cùng góp**, optional soft lock, event sub-budgets, and **native iOS Widget**.* | **Lower Immediate RICE** *(Niche reach or higher OS effort)* | Native iOS Widget had 0% prototype discovery and higher OS effort; defer until core P0/P1 habits prove out in production. |
-
-![Phased Rollout Roadmap: Ship Core MVP + Payday Polish Before Phase 2 Growth](charts/fig-2b-rice-roadmap.png)
 
 **Key Takeaway:** Shipping the P0 launch core together with two lightweight P1 payday fixes lets MoMo validate real-world retention in a 10% controlled beta before investing in Phase 2 seasonal and native-OS features.
 
@@ -281,9 +281,11 @@ MVP 1 used a **7-day spending game** (1,000,000 VND weekly budget, three tiered 
 
 ### 3.3 MVP 1 Results: Validating In-the-Moment Spending Control
 
-MVP 1 delivered a well-counterbalanced baseline (paired links split evenly at **5 BA vs. 4 AB**). The table and charts below spotlight the key behavioral outcomes that answer whether live budget visibility changes spending decisions *(full metric sheets appear in the Appendix)*.
+MVP 1 delivered a well-counterbalanced baseline (paired links split evenly at **5 BA vs. 4 AB**). The charts and precision tables below spotlight the key behavioral outcomes that answer whether live budget visibility changes spending decisions *(full metric sheets appear in the Appendix)*.
 
 #### Key Behavioral & Usability Outcomes (MVP 1)
+
+![MVP 1 Behavioral Outcomes: Checkout Self-Correction and Savings Protection](charts/fig-3a-mvp1-behavior.png)
 
 | Key Metric | Variant B (Stock MoMo) | Variant A (MVP) | What Happened |
 |---|---:|---:|---|
@@ -295,19 +297,17 @@ MVP 1 delivered a well-counterbalanced baseline (paired links split evenly at **
 | **Ending Savings Balance** *(median)* | **362,917 VND** *(350k)* | 221,071 VND *(200k)* | **-39.1% lower in A** — caused by chaotic Day 1 starting splits |
 | **Dead-End Taps per Run** | 1.92 | **0.57** | **3.4× fewer navigation mistakes** in Variant A |
 
-![MVP 1 Behavioral Outcomes: Checkout Self-Correction and Savings Protection](charts/fig-3a-mvp1-behavior.png)
-
 #### Core Post-Game Survey Scores (MVP 1, 1–10 Scale)
 
 We highlight the three survey questions most directly tied to MVP 1's spending-control value *(Variant A also scored higher on Thinking Before Spending at 7.29 vs. 6.75 and tied on Task Support at 7.93 vs. 7.92; all five questions are in the Appendix)*.
+
+![MVP 1 Core Survey Lift and Variant A Feature Adoption](charts/fig-3b-mvp1-survey-funnel.png)
 
 | Survey Question Asked After Each Run | Variant B (Stock MoMo) | Variant A (MVP) | Lift (A vs. B) | Paired Wins (12 Pairs) |
 |---|---:|---:|---:|---:|
 | **Knowing What Is Left to Spend** — *When deciding whether to buy something, how clearly did you know how much money you had left?* | 8.08 | **9.07** | **+0.99** | 6 / 12 (5 ties, 1 loss) |
 | **Protecting Savings Under Pressure** — *How well did the app help you keep your savings intact, even when unexpected expenses came up?* | 5.50 | **6.93** | **+1.43** | **8 / 12** (3 ties, 1 loss) |
 | **Real-World Money Management Value** — *If this were a real MoMo feature, how much better would it help you manage your money?* | 5.75 | **7.29** | **+1.54** | **8 / 12** (1 tie, 3 losses) |
-
-![MVP 1 Core Survey Lift and Variant A Feature Adoption](charts/fig-3b-mvp1-survey-funnel.png)
 
 #### What This Data Tells Us
 - **The Live Budget Bar works:** Variant A outscored Stock MoMo on all five survey questions—even on Run 1 alone—and drove **2.6× more checkout pauses** and **2.1× more switches to cheaper options**. For example, testers who initially selected a pricier dining or shopping option frequently backed out once the checkout screen showed how much of their weekly budget that single purchase would consume, then returned to pick a cheaper option.
@@ -337,6 +337,8 @@ MVP 2 focused squarely on testing whether our new setup, allocation, and automat
 
 #### Key Allocation & Outcome Metrics (MVP 2)
 
+![MVP 2 Allocation Outcomes and Variant A Feature Usage](charts/fig-3c-mvp2-outcomes-funnel.png)
+
 | Key Metric | Variant B (Stock MoMo) | Variant A (MVP) | What Happened |
 |---|---:|---:|---|
 | **Reached the 3,000,000 VND Goal on Time** | 50.0% *(4 of 8 testers)* | **85.7%** *(6 of 7 testers)* | **+35.7 percentage points** more testers saved the full target by the due date |
@@ -344,11 +346,11 @@ MVP 2 focused squarely on testing whether our new setup, allocation, and automat
 | **Savings / Goal Raid Rate** | **50.0%** | 57.1% | **+7.1 pp higher raids in A** — caused by two testers over-funding their Goal Quỹ and starving their Spending Quỹ |
 | **Dead-End Taps per Run** | 4.63 | **3.43** | **1.3× fewer navigation mistakes** in Variant A |
 
-![MVP 2 Allocation Outcomes and Variant A Feature Usage](charts/fig-3c-mvp2-outcomes-funnel.png)
-
 #### Core Post-Game Survey Scores (MVP 2, 1–10 Scale)
 
 We highlight the four survey questions that directly measure MVP 2's core setup, readiness, trust, and business-value goals *(Variant A also outperformed Stock MoMo on the other three questions—Payday Allocation Ease +1.82, Weighing Unplanned Spend +1.98, and Knowing If On Track +1.54; full 7-question results appear in the Appendix)*.
+
+![MVP 2 Core Survey Lift Across 4 Key Dimensions](charts/fig-3d-mvp2-survey.png)
 
 | Survey Question Asked After Each Run | Variant B (Stock MoMo) | Variant A (MVP) | Lift (A vs. B) | Paired Wins (6 Pairs) |
 |---|---:|---:|---:|---:|
@@ -356,8 +358,6 @@ We highlight the four survey questions that directly measure MVP 2's core setup,
 | **Ready for the Big Expense** — *How well did the app help you save enough money for a known major expense like Tết or a wedding?* | 7.00 | **9.29** | **+2.29** | 4 / 6 (2 ties, 0 losses) |
 | **Trust That Money Only Moves With Consent** — *How confident were you that your money only moved when you knew about it and agreed?* | 7.63 | **9.43** | **+1.80** | **5 / 6** (1 tie, 0 losses) |
 | **Willingness to Keep Money in Quỹ** — *In real life, how willing would you be to keep money for a big expense inside Quỹ instead of a bank account or cash?* | 6.38 | **8.43** | **+2.05** | 4 / 6 (1 tie, 1 loss) |
-
-![MVP 2 Core Survey Lift Across 4 Key Dimensions](charts/fig-3d-mvp2-survey.png)
 
 #### What This Data Tells Us
 - **Setup friction is decisively solved:** **Easy to Get Started** jumped **+3.05 points** and won **6 of 6 matched pairs**, lifting on-time goal completion from **50.0% to 85.7%**. One matched tester (Truc) illustrates the shift clearly: in Stock MoMo, she saved only 49% of her target and wrote *"Không biết chia ntn là hợp lý, game cũng ko remind là tháng 1 cần để dành bao nhiêu"* ("Didn't know how to split reasonably, and the app didn't remind me how much to save in Month 1"). In Variant A, she used Quick-Start and Auto-Contribution and hit **100%** of her goal on time.
