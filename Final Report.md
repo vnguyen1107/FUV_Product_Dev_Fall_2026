@@ -1,279 +1,242 @@
 > **WORKING NOTES (REMOVE BEFORE FINAL EXPORT)**
-> - **Current Status:** Complete end-to-end report audited and polished (Executive Summary + Sections 1, 2, 3, and 4) with all **8 high-resolution visuals** generated and embedded (`charts/fig-1a` through `fig-3d`) using our final locked datasets (MVP 1 n = 26; MVP 2 n = 15).
+> - **Current Status:** Complete end-to-end report revised for plain language, cohesion, and scannability across Executive Summary and Sections 1–4, with all **9 high-resolution visuals** generated and embedded (`charts/fig-1a`, `fig-1b-jtbd-forces`, `fig-1b-vpc-screening`, `fig-2a`, `fig-2b`, `fig-3a`–`fig-3d`) using our final locked datasets (MVP 1: 26 completed runs; MVP 2: 15 completed runs).
 > - **Before Final Submission:** (1) Add live Google Drive URLs to Section 4 (Appendix); (2) Delete this Working Notes box.
 
 ---
 
 # Quỹ MoMo Personal Finance — Final Product Proposal, MVP & Validation Report
 
-This report presents our product proposal, live MVP, and two-round A/B validation results for extending Quỹ MoMo from shared group funds (*Quỹ chung*) to personal money management (*Quỹ cá nhân*). It is organized into an Executive Summary and three core sections—Product Proposal, Minimum Viable Product, and Validation Report—followed by the Appendix index.
-
-**Essential Terms:**
-- **Quỹ:** A dedicated money compartment inside the MoMo app with its own balance, label, goal, and transaction history.
-- **Variant A (MVP):** Our redesigned personal Quỹ prototype containing all newly proposed onboarding, saving automation, spending guardrails, and checkout features.
-- **Variant B (Stock MoMo):** A faithful replica of today's existing MoMo Quỹ experience, used as the control baseline in A/B testing.
-- **Within-Subjects A/B Test:** A test design where the same participant plays both Variant A and Variant B under parallel scenarios, allowing direct comparison of how each version changes their actual behavior and ratings.
-- **RICE:** A prioritization framework ranking features by Reach × Impact × Confidence ÷ Effort.
-
----
-
 ## Executive Summary
 
-MoMo's **Quỹ** has grown past **500,000 active multi-person funds per month**, yet solo users are already repurposing it for personal money management: **26.2%** of solo Quỹ owners now hold two or more funds (up from 19.6%), while roughly **290,100 single-fund owners** remain stalled at one fund. Meanwhile, primary interviews (n = 8) and market research show that urban Vietnamese youth (ages 18–26) still move high-value reserves—such as Tết, tuition, wedding, and rent money—out to external banks because Quỹ lacks setup guidance, spending guardrails, flexible saving automation, and official-looking merchant receipts.
+MoMo's **Quỹ** was built for shared group expenses (*Quỹ nhóm*), yet solo users are already repurposing it to manage their own money: **26.2%** of solo Quỹ owners now hold two or more funds (up from 19.6%), while roughly **290,100 single-fund owners** remain stuck at one fund. Our primary interviews (8 users) and secondary market research show that urban Vietnamese youth (ages 18–26) still move major reserves—such as Tết, tuition, wedding, and rent money—out to external banks because today's Quỹ makes it too easy to withdraw savings on impulse, offers no guidance on how much to set aside, shows no spending progress at checkout, and displays unofficial custom fund nicknames on shop receipts.
 
-- **The Product Proposal (Section 1):** Extend Quỹ with lightweight personal compartments (*Quỹ Việc Sắp Tới*) built directly on MoMo's existing Quỹ ledger and QR payment rails—preserving *Quỹ chung* 100% intact and complying with Circular 40/2024/TT-NHNN.
-- **The MVP (Section 2):** A live, mobile-first MoMo replica adding seven targeted capabilities: distinct Spending vs. Savings cards, Quick-Start templates (*Bắt đầu nhanh*), Plan-Based Auto-Split (*Chia tiền tự động*), Scheduled Auto-Contribution (*Tự động góp* with 1-day advance notice and 1-tap skip), checkout guardrails (Live Budget Bar, customizable *Khoan đã nè!* alerts, and Savings Raid delay warnings), a Clean Legal-Name Merchant Receipt, and a forgiving Cycle Streak with 1-tap *Bảo vệ chuỗi* and opt-out.
-- **Two-Round A/B Validation (Section 3):** Across **41 clean completed within-subjects runs** (MVP 1: n = 26; MVP 2: n = 15), Variant A outperformed Stock MoMo on **all 12 survey dimensions**. MVP 1 proved **2.6× more checkout pauses**, **2.1× more switches to cheaper options**, and a **+1.54** lift in real-world usefulness. MVP 2 proved **85.7% vs. 50.0%** on-time goal completion, **71.4%** Auto-Contribution adoption, **+3.05** *Easy to Get Started* (6/6 paired wins), **9.43/10 (+1.80)** *Trust*, and **+2.05** *Willingness to Keep Money in Quỹ*.
-- **Recommendation:** **Proceed to production** with one high-leverage pre-launch fix (Iteration 3): auto-prompt **Plan-Based Auto-Split** on payday and warn users before manually over-funding a goal at the expense of living money, while deferring the native iOS Widget to Phase 2.
+- **Product Proposal (Section 1):** Extend MoMo's existing Quỹ feature with lightweight personal money compartments built on the same wallet and QR payment system—keeping Group Quỹ (*Quỹ nhóm*) 100% untouched and staying fully compliant with Circular 40/2024/TT-NHNN.
+- **Minimum Viable Product (Section 2):** A live, mobile-first MoMo prototype adding seven targeted features: distinct Spending vs. Savings cards, Quick-Start templates (*Bắt đầu nhanh*), Plan-Based Auto-Split (*Chia tiền tự động*), Scheduled Auto-Contribution (*Tự động góp* with 1-day advance notice and 1-tap skip), checkout guardrails (Live Budget Bar, customizable *Khoan đã nè!* alerts, and goal-delay warnings), a Clean Legal-Name Merchant Receipt, and a forgiving Cycle Streak (*Chuỗi*) with 1-tap *Bảo vệ chuỗi* and opt-out.
+- **Two-Round A/B Validation (Section 3):** Testers played both today's Stock MoMo (Variant B) and our MVP (Variant A) back-to-back inside interactive money-management games, logging **41 completed runs** in total. Variant A outperformed Stock MoMo on **all 12 survey questions** (1–10 scale, where 10 is best):
+  - **MVP 1 (7-day spending test — 26 completed runs: 14 Variant A, 12 Variant B across 12 matched pairs + 2 single runs):**
+    - Drove **2.6× more checkout pauses** and **2.1× more switches to cheaper options** after testers saw their remaining budget drop.
+    - Rated **7.29 vs. 5.75 out of 10** (+1.54 points higher) on helping manage money better in real life.
+  - **MVP 2 (3-month big-expense test — 15 completed runs: 7 Variant A, 8 Variant B across 7 unique testers / 6 matched pairs):**
+    - **85.7% vs. 50.0%** saved the full 3,000,000 VND goal on time, and **71.4%** adopted Scheduled Auto-Contribution.
+    - Rated **8.43 vs. 5.38 out of 10** (+3.05 points) on *Easy to Get Started*, **9.43 vs. 7.63 out of 10** (+1.80 points) on *Trust That Money Only Moves With Consent*, and **8.43 vs. 6.38 out of 10** (+2.05 points) on *Willingness to Keep Big-Goal Money in Quỹ* instead of a bank.
+- **Recommendation:** **Proceed to production** with one pre-launch fix (Iteration 3): automatically prompt **Plan-Based Auto-Split** when salary arrives and warn users before manually over-funding a goal at the expense of living money, while deferring the native iOS Widget to Phase 2.
 
 ---
 
 ## 1. Product Proposal
 
-MoMo originally built Quỹ for shared group expenses, yet user behavior shows a fast-growing shift toward personal money management. Before proposing any new features, we examined MoMo's behavioral data, verified desk research, and conducted eight primary user interviews to make sure our solution addresses a high-frequency financial struggle without hurting *Quỹ chung*.
+MoMo originally built Quỹ for shared group expenses (*Quỹ nhóm*), yet user behavior shows a fast-growing shift toward personal money management (*Quỹ một người*). Before proposing any new features, we combined MoMo's internal case data, public secondary market research, and eight primary user interviews to make sure we solve a real, high-frequency problem without disrupting *Quỹ nhóm*.
 
 ### 1.1 Market Signals & Primary User Discovery
 
-MoMo's group funds reached more than **500,000 active multi-person funds per month** by September 2026, up nearly 78% since January 2025. Alongside that group momentum, solo users are already repurposing Quỹ as labeled digital envelopes for their own monthly cashflow, even without dedicated personal-finance tools.
+By September 2026, MoMo's group funds reached more than **500,000 active multi-person funds per month** (+78% since January 2025). Alongside that group growth, solo users are already repurposing Quỹ as labeled digital envelopes—even without dedicated personal-finance tools.
 
-#### Behavioral & Market Signals
+#### Core Market & Behavioral Signals
 
-| Observed Signal | Evidence from MoMo Data & Desk Research | Product Implication |
+To size the opportunity, we distilled MoMo's case data and public Vietnamese market research into four decisive signals:
+
+| Market Signal | Verified Evidence (MoMo Data & Secondary Research) | Why It Matters for MoMo |
 |---|---|---|
-| **Rapid solo multi-fund growth** | Solo owners holding 2 or more Quỹ rose from **19.6% (Jan 2025) to 26.2% (Sep 2026)**; those holding 3 or more nearly doubled from **5.6% to 10.7%**. | Demand for personal money compartments is already organic inside Quỹ. |
-| **Clear Spending + Goal pairing** | Among 103,000 multi-fund owners, roughly **42% pair a Spending fund with a Goal fund**, and **63% hold at least one Goal fund** (while only 9% hold two Spending funds). | Users primarily want to separate everyday living money from protected upcoming goals. |
-| **Large single-fund conversion pool** | Roughly **290,100 solo Quỹ owners** (out of about 393,100 total) still hold only one fund. | Lowering setup friction can convert a large existing base into multi-fund users. |
-| **Idle balances leaking to banks** | Case Persona B runs six personal Quỹ by hand (calculating a 280,000 VND daily budget in Apple Notes every morning), yet keeps **tuition and major savings at an external bank** as a barrier against overspending. | Because Quỹ has zero withdrawal friction, MoMo loses high-value balances to banks. |
-| **Predictable annual expense shocks** | Tết spending per person can **double** (+6.7 million VND on average; Cimigo via VnExpress), **41%** decide wedding gifts by cash on hand (VnExpress, 4,000 readers), public university tuition caps run **1.5–3.1 million VND/month** (Decree 238/2025/NĐ-CP), and only **47%** of Gen Z hold a 3-month emergency fund (UOB ACSS 2025, self-reported). | On an assumed 10 million VND monthly income, a young worker faces roughly **25–45 million VND in known yearly expenses** (2.5–4 months of pay) with no dedicated compartment. |
-| **Onboarding barrier ("not knowing where to start")** | At least **15 of 58 comments** read on a viral jar-splitting TikTok post (943,000 views, @tran.huongnoii) asked what app to use or how to start; MoMo's own blog notes that **90%** want to manage spending while only **8%** do so systematically (self-reported). | Blank creation screens stall adoption; users need concrete starting templates tied to real Vietnamese expenses. |
-| **Legal & automation trust constraints** | Circular **40/2024/TT-NHNN** prohibits e-wallets from paying interest directly on wallet balances (Article 25, Clause 5; yield must route through a partner such as Túi Thần Tài) and caps personal wallet transactions at **100 million VND/month** (Article 26, Clause 1). Recent App Store reviews also flag fear of unexpected deductions (*"trừ tiền không lí do"*) and frozen funds (*"treo tiền"*). | Personal Quỹ must stay within partner-yield rules and make every automated transfer user-initiated, transparent in advance, and easy to skip or turn off. |
+| **1. Fast organic growth + 290,100 conversion pool** | Solo owners holding 2+ Quỹ rose from **19.6% (Jan 2025) to 26.2% (Sep 2026)**, and 3+ Quỹ nearly doubled (**5.6% → 10.7%**). Among 103,000 multi-fund owners, **42% pair a Spending fund with a Goal fund** and **63% hold at least one Goal fund**—while **290,100 solo owners** still hold only one fund. | Demand for personal compartments is already proven inside Quỹ, and a huge single-fund base is waiting for an easier way to split money. |
+| **2. Predictable annual expense shocks** | Tết spending per person doubles (+6.7M VND average; Cimigo/VnExpress), public tuition runs **1.5–3.1M VND/month** (Decree 238/2025), **41%** base wedding gifts on cash on hand (VnExpress), and only **47%** of Gen Z hold a 3-month emergency buffer (UOB 2025). | On a 10M VND monthly income, a young worker faces roughly **25–45M VND/year in known expenses** with no dedicated place to prepare. |
+| **3. Blank-screen setup barrier** | **15 of 58 comments** on a viral Vietnamese jar-splitting TikTok (943k views) asked how to start or what app to use; MoMo's blog notes **90%** want to budget while only **8%** do so consistently. | A blank "Create Quỹ" form stalls beginners; users need ready-made starter templates with suggested amounts. |
+| **4. Bank leakage, regulation & trust rules** | Case Persona B manages 6 personal Quỹ manually in Apple Notes, yet moves **tuition and major savings to an external bank** to stop overspending. Legally, **Circular 40/2024/TT-NHNN** bans direct interest on e-wallet balances (yield must route via partners like Túi Thần Tài) and caps wallet volume at 100M VND/month; App Store reviews also flag fear of unexpected deductions (*"trừ tiền không lí do"*). | MoMo loses high-value balances to banks because Quỹ lacks spending guardrails—and any automation we add must be user-initiated, transparent in advance, and compliant with partner-yield rules. |
 
 ![MoMo Solo Quỹ Opportunity: Multi-Fund Growth and Single-Fund Conversion Pool](charts/fig-1a-solo-opportunity.png)
 
+**Key Takeaway:** Hundreds of thousands of MoMo users already want separate personal compartments for living expenses and upcoming goals, but blank setup screens and zero-friction withdrawals push their largest savings out to external banks.
+
 #### Synthesis of Primary User Interviews (n = 8)
 
-Quantitative signals show *what* is happening, but understanding *why* users abandon Quỹ or move money back to banks required speaking with them directly. We conducted **eight in-depth interviews** (coded I1–I8) with urban Vietnamese MoMo users aged 18–26, spanning disciplined multi-fund savers, casual spenders, event-fund managers, and a former Quỹ abandoner. Four recurring pain clusters emerged:
+Market numbers show *what* is happening, but understanding *why* users abandon Quỹ or move money back to banks required speaking with them directly. We conducted **eight in-depth interviews** (coded I1–I8) with urban Vietnamese MoMo users aged 18–26, spanning disciplined multi-fund savers, casual spenders, event-fund managers, and a former Quỹ abandoner. Four recurring pain clusters emerged:
 
-| Pain Point Cluster | Core User Struggle | Primary Interview Evidence | Design Consequence |
+| Pain Point Cluster | What Users Struggled With | Interview Evidence (I1–I8) | What We Designed to Fix It |
 |---|---|---|---|
-| **1. Zero withdrawal friction & impulse raids** | Instant, consequence-free transfers make it too easy to drain savings during stressful or impulsive moments. | **7 of 8 interviewees** raided savings or overspent a fund. I1 drained his personal fund down to 67,000 VND on stress outings; I2 used savings as an un-gated late-month fallback and wanted a safety floor; I3 withdrew 100% of his first deposit; I4 moved everything back to his bank. | Add **soft, reversible friction**: a low-balance pop-up on Spending funds, a delay warning on Savings withdrawals, and a one-tap redirect to a buffer fund. |
-| **2. Mental-math blindness during spending** | Seeing only a raw VND balance hides how much a single purchase consumes out of a cycle's budget. | **4 of 4 event-fund users (I5–I8)** overspent inside a pooled fund (Travel, Tết, Graduation); 3 of 4 relied on spreadsheets or phone notes and caught overspending only after the fact. Counter-signal: I3 rejected mandatory sub-budgeting as tedious (*"lằn nhằn"*). | Display a **live horizontal budget bar** during payment entry so users see exact budget impact before confirming—without forcing sub-category setup. |
-| **3. Setup friction, irregular income & passive visibility** | Users value Quỹ's instant setup over complex yield products, yet quit rigid saving schedules when monthly income fluctuates. | I1 and I3 avoided Túi Thần Tài because onboarding and terms felt complex; I2 chose Quỹ for instant setup. **I4 abandoned Quỹ** when fixed deposit reminders clashed with irregular income, asked for an iOS Home Screen widget, and warned against cheesy gamification. | Offer **Quick-Start templates**, **forgiving streaks with Freeze and opt-out**, one-tap schedule skips, and a glanceable widget option. |
-| **4. Merchant checkout legitimacy** | Users avoid paying shops directly from Quỹ because transfer receipts look unofficial. | **I1 always withdraws 100,000–200,000 VND to his bank** before paying merchants because the receipt shows his custom fund nickname (*"quỹ của GM"*) instead of his legal name, causing cashiers to question it. | Provide a **Clean Legal-Name Merchant Receipt** that displays the verified legal name while hiding custom nicknames, balances, and promos. |
-
-*(In addition, I7 requested quick category tags on shared withdrawals to stop manual spreadsheet reconciliation, whereas I1 rejected group visibility on personal funds—reinforcing that category tags should be one-tap and all Group Quỹ features must remain strictly opt-in.)*
+| **1. Instant withdrawals & impulse raids** | Moving money out of savings takes one tap with no warning, making it too easy to drain goals during stressful moments. | **7 of 8 interviewees** raided savings or overspent. I1 drained his fund to 67,000 VND on stress outings; I2 kept dipping into savings whenever spending money ran out at month-end and wanted a safety floor; I3 withdrew 100% of his first deposit; I4 moved everything back to his bank. | **Calm, overridable warnings (never hard locks):** a low-balance pop-up on Spending funds, a warning showing how many saving cycles a withdrawal delays a goal, and a 1-tap switch to a buffer fund. |
+| **2. Blindness to spending impact** | Seeing only a raw VND balance hides how much one purchase eats out of a budget. | **4 of 4 event-fund users (I5–I8)** overspent inside a pooled fund (Travel, Tết, Graduation); 3 of 4 tracked manually in spreadsheets or phone notes and noticed too late. Meanwhile, I3 rejected mandatory sub-budgets as tedious (*"lằn nhằn"*). | **Live horizontal budget bar** on the payment screen showing exact budget impact before paying—without forcing sub-categories. |
+| **3. Setup uncertainty & irregular income** | Users like Quỹ's fast setup over complex yield products, yet do not know how much to save and quit rigid schedules when income varies. | I1 and I3 avoided Túi Thần Tài as too complex; I2 chose Quỹ for instant setup. **I4 quit Quỹ** when fixed deposit reminders clashed with irregular income, asked for an iOS widget, and disliked cheesy gamification. | **Quick-Start templates** with pre-filled math, **1-tap schedule skips**, and a **forgiving streak** with Freeze and an opt-out toggle. |
+| **4. Unofficial shop receipts** | Users avoid paying merchants directly from Quỹ because the confirmation screen looks unofficial. | **I1 always withdraws 100k–200k VND to his bank** before paying shops because MoMo shows his custom fund nickname (*"quỹ của GM"*) instead of his legal name, making cashiers suspicious. | **Clean Legal-Name Receipt** showing the user's verified legal name while hiding custom nicknames, balances, and promos. |
 
 #### Problem Ranking
 
-Combining our desk research, MoMo's behavioral data, and all eight interviews, we ranked the top three problems by frequency, pain severity, evidence strength, and whether Quỹ can uniquely solve them:
+Combining our secondary research, MoMo's case data, and all eight interviews, we ranked the top three problems to solve first:
 
 | Rank | Problem | Frequency & Severity | Why It Sits Here |
 |---|---|---|---|
-| **#1** | **Big known expenses and a buffer have no dedicated compartment** | High (yearly & seasonal) · High pain | Backed by MoMo's 63% Goal-fund pairing, Persona B's bank leakage, and multiple market surveys (Tết, tuition, weddings). No existing local alternative lets users save by deadline and pay directly when due. |
-| **#2** | **Not knowing where to start splitting money** | High · Medium pain | Explains why 290,100 solo owners remain stuck at one Quỹ and why 15 of 58 TikTok viewers asked how to begin. Solvable directly inside onboarding. |
-| **#3** | **Unexpected costs leaking money from living and savings funds** | High · Medium pain | Experienced by 7 of 8 interviewees and corroborated by UOB's 47% emergency-fund gap. Addressed through a dedicated buffer compartment and checkout guardrails. |
+| **#1** | **Big known expenses and a buffer have no dedicated compartment** | High (yearly & seasonal) · High pain | Backed by MoMo's 63% Goal-fund pairing, Persona B's bank leakage, and Tết/tuition/wedding data. No local tool lets users save by deadline and pay directly when due. |
+| **#2** | **Not knowing where to start splitting money** | High · Medium pain | Explains why 290,100 solo owners remain stuck at one Quỹ and why beginners stall on blank creation screens. |
+| **#3** | **Unexpected costs leaking money from living and savings funds** | High · Medium pain | Experienced by 7 of 8 interviewees and backed by UOB's 47% emergency-fund gap. Solved via a dedicated buffer and checkout warnings. |
 
-*(We deliberately deprioritized daily spending caps with midnight sweeps—where academic evidence shows daily budget feedback can backfire—and rejected interest-chasing and multi-platform consolidation, as 84% of Vietnamese e-wallet users intentionally use multiple platforms.)*
+*(We chose not to build daily spending caps with automatic midnight sweeps—research shows daily budget alerts can backfire and automatic sweeps trigger fear of silent deductions—nor did we chase interest-rate dashboards that duplicate Túi Thần Tài.)*
+
+**Key Takeaway:** Primary interviews confirm that users do not need a complex accounting app—they need guided setup for big upcoming expenses, clear spending visibility at checkout, flexible saving automation, and trustworthy merchant receipts.
 
 ---
 
 ### 1.2 Target User Profile, Jobs-to-be-Done & 4 Forces of Progress
 
-With the highest-value problems ranked, we defined our primary target user across three layers and mapped the exact job they are trying to accomplish so every design decision stays grounded in real behavior.
+With our top three problems ranked, we defined our primary target user and mapped both the jobs they hire Personal Quỹ to do and the habits or fears that hold them back from switching.
 
 #### 3-Layer Target User Profile
 
-- **Demographics:** Urban Vietnamese university students and early-career workers (**ages 18–26**) earning or managing **3–15 million VND per month** (including students on weekly allowances around 600,000 VND) who already use MoMo for everyday QR payments.
-- **Behavior:** Already splits money across one to three or more compartments (typically pairing a daily spending pool with an upcoming goal), faces at least one major known expense in the next 12 months (Tết, tuition, a wedding, or rent), avoids heavy expense-tracking apps, and falls back to external bank accounts, spreadsheets, or phone notes.
-- **Psychographics:** Wants calm, guilt-free control over daily spending and confidence that upcoming obligations are covered—without feeling trapped by hard locks, nagged by rigid reminders, or embarrassed at merchant checkout.
-
-#### Jobs-to-be-Done (JTBD)
-
-- **Functional Job:** Separate everyday living money from upcoming big expenses and a safety buffer on payday, see exact budget impact before paying, save consistently on a flexible schedule, and pay merchants directly when bills come due.
-- **Emotional Job:** Feel calm, on track, and free from constant mental math while spending—and proud of steady saving progress without being shamed during tight months.
-- **Social Job:** Present a clean, trustworthy payment receipt to cashiers and retain the flexibility to invite friends or family into a fund when a solo goal becomes shared.
+- **Demographics:** Urban Vietnamese university students and early-career workers (**ages 18–26**) managing **3–15 million VND/month** (including students on ~600,000 VND weekly allowances) who already use MoMo for daily QR payments.
+- **Behavior:** Already uses 1–3+ compartments (often pairing a spending fund with a goal), faces at least one major known expense in the next 12 months (Tết, tuition, wedding, rent), avoids heavy expense apps, and falls back to bank accounts, spreadsheets, or phone notes.
+- **Psychographics:** Wants calm, guilt-free control over daily spending and confidence that big bills are covered—without hard locks, nagging reminders, or awkward shop receipts.
 
 **Core Job Statement:**
-> *"When I receive my monthly income or pay for everyday expenses, I want to immediately set aside money for big upcoming obligations and a safety buffer in a way that fits my income, see clearly how each purchase affects what is left, and pay directly when the expense arrives—so I stay in control without raiding my savings or moving money back to a bank."*
+> *"When I receive my income or pay for everyday expenses, I want to immediately set aside money for big upcoming bills and a safety buffer, see clearly how each purchase affects what is left, and pay directly when the bill arrives—so I stay in control without raiding my savings or moving money back to a bank."*
 
 **How Might We Statement:**
 > *"How might we help young MoMo users start splitting money effortlessly, stay on track for big known expenses, pause before impulse spending, and pay merchants directly from Quỹ—without losing Quỹ's instant simplicity or disrupting Group Quỹ?"*
 
-#### The 4 Forces of Progress
+![Jobs-to-be-Done and The 4 Forces of Progress](charts/fig-1b-jtbd-forces.png)
 
-Users only adopt a new money habit when the forces pushing them away from current workarounds and pulling them toward a better experience outweigh inertia and fear.
-
-| Force | Direction | Validated User Reality | How Our Proposal Responds |
-|---|---|---|---|
-| **Push** *(Current pain)* | Drives switch | Impulse savings raids (I1–I4), discovering overspending too late in notes or spreadsheets (I5–I8), withdrawing to a bank before paying shops (I1), and abandoning rigid reminders (I4). | Live Budget Bar, customizable low-balance pop-up, savings delay warning, Clean Legal-Name Receipt, and forgiving Streak Freeze. |
-| **Pull** *(New value)* | Drives switch | One-glance certainty on whether a big goal is on track, effortless payday splitting, automated saving with advance notice, and direct QR payment from the right compartment. | Delivered inside the familiar MoMo Quỹ interface with zero extra apps or complex financial onboarding. |
-| **Habit** *(Inertia)* | Blocks switch | Leaving everything in one bank account, keeping manual lists in Apple Notes (Persona B), or staying at a single passive Quỹ (290,100 owners). | Quick-Start templates (*Bắt đầu nhanh*), pre-filled per-payday math, and Plan-Based Auto-Split. |
-| **Anxiety** *(Fear)* | Blocks switch | Fear of silent auto-debits (*"trừ tiền không lí do"*), hard locks during emergencies (I2), complex terms (I1, I3), tedious sub-budgeting (I3), or cheesy gamification (I4). | Strictly opt-in automation with 1-day advance heads-up and 1-tap skip, soft friction only (always overridable), and a calm, opt-out streak design. |
+**Key Takeaway:** To win adoption, Personal Quỹ must amplify its core pull (one-glance goal certainty and effortless payday splits) while actively neutralizing user habit (2-minute Quick-Start templates) and anxiety (1-day advance notices, overridable warnings, and opt-out streaks).
 
 ---
 
 ### 1.3 Alternatives & Competitor Analysis
 
-True competition includes every tool or manual workaround young users hire today to separate money—not just rival fintech apps. Evaluating five core user jobs reveals why no existing option closes the gap on its own.
+Before designing our solution, we evaluated every tool and manual workaround young Vietnamese users currently hire to separate money—showing why no existing option completes the full job on its own.
 
 *(Legend: ● Full support · ◐ Partial support · ○ Not supported)*
 
-| Alternative Hired Today | Real Separate Money | Compartment for Known Expenses | Pay Directly When Due | Suggests How to Split | No Manual Entry | Where It Breaks Down (Evidence) |
+| Alternative Hired Today | Real Separate Money | Compartment for Known Expenses | Pay Directly When Due | Suggests How to Split | No Manual Entry | Where It Breaks Down |
 |---|---|---|---|---|---|---|
-| **Single Bank Account / Cash Envelopes** | ● *(cash)* / ○ *(1 bank)* | ◐ | ● *(bank)* / ○ *(cash)* | ○ | ● | One bank balance invites accidental raids on tuition or Tết money; cash envelopes or asking relatives to hold money lack any system or direct QR payment. |
-| **Túi Thần Tài / Auto-Yield** *(Techcombank, VIB)* | ○ | ○ | ● | ○ | ● | Optimizes interest rather than purpose-based compartments; I1 and I3 avoided Túi Thần Tài because onboarding and financial terms felt complex. |
-| **Spreadsheets, Phone Notes & Expense Apps** *(Money Lover, MISA)* | ○ | ◐ | ○ | ◐ | ○ | Relies on tedious manual entry (*"xoá thủ công từng giao dịch quá mệt"* in App Store reviews) and paywalls; I5 and I8 only caught overspending after the money was gone. |
-| **Bank Goal-Savings Jars** *(Timo Goal Save, VPBank Hũ Mục Tiêu, TPBank Savy)* | ● | ● | ○ | ○ | ● | Money sits in term deposits or separate jars that must be withdrawn before paying a merchant, adding friction at checkout and offering no income-fit split guidance. |
-| **Today's MoMo Quỹ** *(Control Baseline)* | ● | ◐ | ● | ○ | ● | Already has real compartments and direct QR payment, but lacks starter templates, per-payday math, spending guardrails, forgiving habits, and legal-name merchant receipts. |
+| **Single Bank Account / Cash** | ● *(cash)* / ○ *(1 bank)* | ◐ | ● *(bank)* / ○ *(cash)* | ○ | ● | One bank balance invites accidental raids on tuition or Tết cash; cash envelopes cannot pay via QR. |
+| **Túi Thần Tài / Auto-Yield** *(Techcombank, VIB)* | ○ | ○ | ● | ○ | ● | Built for earning interest, not purpose-based compartments; I1 and I3 avoided it as too complex. |
+| **Notes, Sheets & Expense Apps** *(Money Lover, MISA)* | ○ | ◐ | ○ | ◐ | ○ | Requires tedious manual entry; I5 and I8 only noticed overspending after the money was gone. |
+| **Bank Goal Jars** *(Timo, VPBank, TPBank)* | ● | ● | ○ | ○ | ● | Money must be withdrawn before paying a shop, adding checkout friction and offering no split guidance. |
+| **Today's MoMo Quỹ** *(Control Baseline)* | ● | ◐ | ● | ○ | ● | Already has real compartments and direct QR payment, but lacks starter templates, spending guardrails, flexible automation, and legal-name receipts. |
 
-This gap is validated internationally: **YNAB** popularized dividing known expenses by the months remaining until due date, **Monzo** built deadline-driven Pots, and Indonesia's **Bank Jago** reached **40 million user-created pockets (*"kantong"*)** by the end of 2025. Inside Vietnam, MoMo Quỹ already owns the hardest infrastructure pieces—real segregated balances and direct QR payment—leaving packaging, guided setup, and behavioral guardrails as the decisive missing layer.
+Internationally, deadline-driven compartments are already proven at scale—from **YNAB** and **Monzo Pots** to Indonesia's **Bank Jago** (40 million user-created pockets by late 2025). In Vietnam, MoMo Quỹ already owns the hardest infrastructure (segregated balances + direct QR payment), leaving guided setup and checkout guardrails as the missing layer.
+
+**Key Takeaway:** MoMo Quỹ is uniquely positioned in Vietnam because it already combines real segregated compartments with direct QR merchant payment—closing the exact gap left open by bank jars and manual tracking apps.
 
 ---
 
-### 1.4 Value Proposition, Positioning & Explicit Scope Trade-offs
+### 1.4 Value Proposition, Positioning & Scope Trade-offs
 
-Because no local alternative handles all five jobs simultaneously, our positioning focuses on turning Quỹ into the simplest place in Vietnam to prepare for upcoming personal expenses and control everyday spending—without turning it into a heavy budgeting tool.
+Because no local alternative handles all five jobs together, we position Personal Quỹ as the simplest way in Vietnam to prepare for upcoming personal expenses and control everyday spending inside MoMo.
 
 #### Value Proposition Statement
 
-> *"For urban Vietnamese students and early-career workers (ages 18–26) who are dissatisfied with mixing living money and upcoming big expenses in one bank account, tracking budgets manually in notes, or losing savings to zero-friction withdrawals, **Personal Quỹ MoMo (Quỹ Việc Sắp Tới)** is a built-in money compartment experience that provides situation-based starter templates, transparent payday automation, live checkout guardrails, and clean legal-name receipts so they can prepare for known expenses and pay directly without leaving MoMo."*
+> *"For urban Vietnamese students and early-career workers (ages 18–26) who struggle with mixing living money and upcoming big expenses in one bank account or losing savings to zero-friction withdrawals, **Personal Quỹ MoMo** adds situation-based starter templates, transparent payday automation, live checkout guardrails, and clean legal-name receipts—so they can prepare for known expenses and pay directly without leaving MoMo."*
+
+To verify that our solution fits both user needs and MoMo's business constraints, the diagram below summarizes our **Value Proposition Canvas** alongside the **3 Circles of Idea Screening** (Desirability, Feasibility, Viability):
 
 ![Value Proposition Canvas and 3 Circles Screening Summary](charts/fig-1b-vpc-screening.png)
 
-#### Value Proposition Canvas Summary
+#### What We Deliberately Cut (Scope Trade-offs)
 
-| Customer Profile (Jobs, Pains & Gains) | Value Map (Pain Relievers & Gain Creators) |
-|---|---|
-| **Customer Jobs:** Set aside money for Tết, tuition, weddings, and emergencies on payday; control daily discretionary spend; pay merchants directly when due. | **Core Product:** Personal Quỹ built on MoMo's existing Quỹ foundation—distinct Spending and Savings compartments, Quick-Start templates, and unified Money-Out. |
-| **Top Pains:** Not knowing how much to split; zero-friction impulse raids; mental-math blindness at checkout; rigid reminder guilt; unofficial custom nicknames on shop receipts; fear of silent auto-debits. | **Pain Relievers:** Pre-calculated per-payday splits; Live Budget Bar + customizable *Khoan đã nè!* pop-up; Savings Raid delay warning + buffer redirect; 1-day advance heads-up with 1-tap skip; Clean Legal-Name Receipt; forgiving Streak Freeze + opt-out. |
-| **Desired Gains:** Instant certainty on whether a goal is on track; calm, guilt-free everyday spending; effortless payday routine; optional transition into a shared group fund later. | **Gain Creators:** On-track goal ring (*"Dự kiến đủ vào..."*); Plan-Based Auto-Split on payday; 1-tap shortfall catch-up after tight months; seamless *Quỹ chung* compatibility. |
+Saying no to distracting features keeps Quỹ fast and uncluttered. Based on interview counter-signals, we explicitly cut four ideas from our MVP:
 
-#### 3 Circles of Idea Screening
+1. **Mandatory sub-category budgeting:** Rejected by I3 as tedious (*"lằn nhằn"*); deferred as an optional Phase 2 tool for large event funds.
+2. **Daily spending caps and automatic midnight sweeps:** Academic research shows daily budget feedback can backfire, and automatic sweeps trigger fear of silent deductions.
+3. **Hard locks without emergency override:** I2 explicitly required emergency access, so we use calm, overridable warnings instead of blocking urgent withdrawals.
+4. **Complex investment or yield dashboards:** Duplicates Túi Thần Tài and recreates the complexity that drove I1 and I3 away.
 
-| Screening Circle | Assessment for Personal Quỹ MoMo |
-|---|---|
-| **Desirability** *(Do users genuinely want it?)* | **Strong fit.** 26.2% of solo Quỹ owners already hold 2+ funds organically, 63% of multi-fund owners keep at least one Goal fund, and 7 of 8 interviewees reported real financial pain from unguarded balances. |
-| **Feasibility** *(Can MoMo build it cleanly and compliantly?)* | **High feasibility.** Reuses MoMo's existing Quỹ ledger, QR payment rails, goal deadlines, and partner-yield architecture—staying fully compliant with Circular 40/2024/TT-NHNN without building a separate app or bank product. |
-| **Viability** *(Does it create sustainable business value?)* | **High viability.** Retains high-value idle balances (tuition, Tết, rent reserves) inside MoMo for months before payout, converts single-fund users, and lifts direct QR payment volume while keeping development cost low. |
+**Preserving *Quỹ nhóm* (Group Quỹ):** Every personal feature sits as a lightweight layer on MoMo's existing Quỹ architecture. All group capabilities—multi-member contributions, withdrawal approvals, deputy managers (*Phó quỹ*), invite links, and shared feeds—stay **100% intact**, and any personal goal fund can invite others later.
 
-#### What We Deliberately Cut (Explicit Scope Trade-offs)
-
-Strong product focus requires saying no to features that create friction or duplicate existing MoMo products. Based on research counter-signals, we explicitly cut four ideas from our MVP:
-
-1. **Mandatory sub-category budgeting:** Rejected by I3 as tedious (*"lằn nhằn"*); kept out of the core flow and deferred as an optional Phase 2 tool for large event funds.
-2. **Daily spending caps and automatic 23:59 leftover sweeps:** Deprioritized because academic evidence shows daily budget feedback can backfire, and automatic midnight sweeps conflict with App Store anxiety over automated money movement.
-3. **Hard locks without emergency override:** Violates user safety expectations—I2 explicitly required emergency access—so we use soft friction with visible consequences rather than blocking urgent withdrawals.
-4. **Complex investment or yield dashboards:** Duplicates Túi Thần Tài and triggers the exact onboarding complexity that pushed I1 and I3 away.
-
-**Preserving *Quỹ chung*:** All personal features live as lightweight layers inside the existing Quỹ architecture rather than a separate product. Every existing group capability—multi-member contributions, withdrawal approvals, deputy managers (*Phó quỹ*), invite links, and shared activity feeds—remains **100% intact**, and any personal goal fund can seamlessly invite others later.
+**Key Takeaway:** Our value proposition passes all three screening tests—strong organic demand, low-effort reuse of MoMo's existing Quỹ system, and clear financial upside—while keeping *Quỹ nhóm* completely untouched.
 
 ---
 
 ### 1.5 Business Value for MoMo & Go-to-Market Strategy
 
-Extending Quỹ to personal money management directly advances MoMo's core financial-ecosystem objective of keeping money inside the app (*"giữ và dùng tiền trong ứng dụng"*).
+Extending Quỹ to personal money management directly supports MoMo's core business goal of keeping balances inside the app (*"giữ và dùng tiền trong ứng dụng"*).
 
-| Business Value Lever | Mechanism | Measurable Production Signal |
+| MoMo Business Lever | How Personal Quỹ Drives It | Production KPI |
 |---|---|---|
-| **Retain high-value idle balances** | Capturing planned 3-to-12-month reserves (Tết, tuition, rent, wedding gifts) prevents users like Persona B from moving large sums out to external banks. | Higher average idle balance and longer holding duration per solo Quỹ owner. |
-| **Convert the 290,100 single-fund pool** | Quick-Start templates and per-payday guidance help single-fund users open a second compartment (Spending + Goal) on Day 1. | Growth in solo multi-fund share above the **26.2% baseline** (North Star metric). |
-| **Lift direct QR payment volume** | Removing merchant-receipt embarrassment via the Clean Legal-Name Receipt stops users like I1 from withdrawing to a bank before paying shops. | Higher share of everyday QR transactions paid directly from Quỹ. |
+| **Retain high-value idle balances** | Dedicated Tết, tuition, and rent compartments stop users like Persona B from moving reserves out to external banks. | Average idle balance & holding duration per solo Quỹ owner. |
+| **Convert 290,100 single-fund users** | Quick-Start templates help single-fund owners open a second compartment (Spending + Goal) on Day 1. | Solo multi-fund share above the **26.2% baseline** (North Star). |
+| **Lift direct QR payments** | Clean Legal-Name Receipts remove shop-checkout embarrassment so users pay directly from Quỹ instead of withdrawing to a bank (I1). | Share of everyday QR payments funded directly from Quỹ. |
 
-#### Phased Go-to-Market (GTM) Strategy
+#### 3-Phase Go-to-Market (GTM) Plan
 
-- **Phase 1 — In-App Conversion (Lowest Acquisition Cost):** Target MoMo's existing **290,100 single-fund solo owners** and payday salary recipients with contextual in-app prompts (*"Chuẩn bị cho khoản lớn sắp tới?"*) that open Quick-Start templates in two taps.
-- **Phase 2 — Seasonal Flagship Campaigns:** Anchor external marketing around Vietnam's two largest predictable expense spikes—**Tết preparation** (October–January, when spending doubles) and **Back-to-School / Tuition season** (July–September)—positioning Personal Quỹ as a stress-free way to avoid running short (*"cháy túi"*).
-- **Phase 3 — Organic Solo-to-Group Loop:** Let users who start a solo goal fund (such as a trip, wedding gift, or family Tết fund) tap *"Mời cùng góp"* to invite friends or relatives, feeding new users straight back into MoMo's high-growth *Quỹ chung* engine.
+- **Phase 1 — In-App Conversion:** Trigger low-cost contextual prompts (*"Chuẩn bị cho khoản lớn sắp tới?"*) to MoMo's **290,100 single-fund owners** on payday, opening Quick-Start templates in two taps.
+- **Phase 2 — Seasonal Campaigns:** Launch flagship campaigns around Vietnam's two biggest predictable expense spikes—**Tết** (Oct–Jan) and **Back-to-School / Tuition** (Jul–Sep).
+- **Phase 3 — Solo-to-Group Loop:** Let solo goal owners tap *"Mời cùng góp"* on trips, weddings, or family Tết funds—converting personal savers back into MoMo's *Quỹ nhóm* growth engine.
 
-**Key Takeaway:** Personal Quỹ addresses a verified, high-frequency gap—preparing for big known expenses and controlling everyday spending without bank workarounds—while reusing MoMo's existing Quỹ infrastructure to retain idle balances, convert 290,100 single-fund users, and keep *Quỹ chung* completely intact.
+**Key Takeaway:** Personal Quỹ unlocks three concrete business wins for MoMo—retaining multi-month savings balances, converting 290,100 existing single-fund owners, and lifting direct QR payments—at low acquisition cost.
 
 ---
 
 ## 2. Minimum Viable Product (MVP)
 
-With our target user, core job, and scope boundaries locked, we translated the proposal into a buildable first release. Rather than rebuilding Quỹ from scratch, our MVP stands on MoMo's existing 2024–2026 foundation and concentrates engineering effort strictly on the highest-risk user assumptions.
+With our target user, core job, and scope boundaries locked, we translated the proposal into a buildable first release. Rather than rebuilding Quỹ from scratch, our MVP layers seven focused capabilities onto MoMo's existing 2024–2026 foundation so we can test our highest-risk assumptions fairly against today's live app.
 
 ### 2.1 MVP Scope: Existing MoMo Foundation vs. New Additions
 
-Separating what Quỹ already offers (*Có sẵn*) from what our MVP adds (*Mới*) keeps development lean and allows fair A/B testing against today's live app. Every new capability is opt-in or lightweight, leaving *Quỹ chung* completely untouched.
+Separating what Quỹ already offers (*Có sẵn*) from what our MVP adds (*Mới*) keeps engineering lean and preserves *Quỹ nhóm* with zero breaking changes.
 
-| Product Area | Existing MoMo Foundation (*Có sẵn*, 2024–2026) | New in Our MVP (*Mới*) | User Evidence Addressed |
+| Product Area | Existing MoMo Foundation (*Có sẵn*) | New in Our MVP (*Mới*) | User Problem Addressed |
 |---|---|---|---|
-| **1. Compartments & Visual Separation** | Create fund, contribute, withdraw, lock/close; goal + deadline; fund list and balance display. | **Distinct Spending vs. Savings cards:** Thin horizontal budget bar on Spending cards; circular goal ring with on-track pace line (*"Dự kiến đủ vào..."*) on Savings cards. | 42% Spending + Goal pairing; eliminates visual confusion between living money and savings (I1, I2, I5–I8). |
-| **2. Onboarding & Setup** | Manual 3-step Create Quỹ flow from a blank form. | **Quick-Start Templates (*Bắt đầu nhanh*):** Pre-filled templates for Tết, tuition, wedding, rent reserve, and emergency buffer with suggested per-payday math and a finish-line confirmation screen. | Solves *"không biết bắt đầu từ đâu"* (15/58 TikTok comments; 290,100 single-fund pool). |
-| **3. Payday Allocation** | Manual one-by-one transfers from Ví MoMo into each Quỹ. | **Plan-Based Auto-Split (*Chia tiền tự động — Theo kế hoạch*):** Reads each active Savings plan, calculates this period's exact top-up, reserves cash needed for upcoming Auto-Contributions, and routes the remainder to Spending (with 70/30, 80/20, and 60/40 presets one tap away). | Eliminates chaotic manual splits and mental math on payday (Persona B; MVP 1 Day 1 split gap). |
-| **4. Recurring Saving Automation** | Recurring reminders by day, week, or month (*only remind; never move money*). | **Scheduled Auto-Contribution (*Tự động góp*):** Opt-in recurring pulls from Ví MoMo, Linked Bank, or Túi Thần Tài with stop-at-goal, **1-day advance heads-up**, **1-tap skip (*Bỏ qua lần này*)**, and **1-tap shortfall catch-up** when behind schedule. | Turns intention into action (90% vs. 8% gap) while directly solving App Store auto-debit anxiety and I4's irregular-income pain. |
-| **5. Spending Visibility & Guardrails** | Basic Góp/Rút to wallet; Quỹ as QR/bill payment source; instant zero-friction withdrawal. | **Unified Money-Out (*Rút / Chuyển*)** with one-tap category chips, **Live Horizontal Budget Bar**, customizable ***Khoan đã nè!* Low-Balance Pop-Up** (*Cảnh báo số dư* in Tiện ích), and **Savings Raid Delay Warning** (*"chậm khoảng N lần góp"*) with one-tap redirect to the buffer fund. | Solves mental-math blindness (I5–I8), impulse savings raids (7 of 8 interviewees), and category attribution (I7). |
-| **6. Merchant Checkout** | Transfer confirmation displaying the user's custom fund nickname. | **Clean Legal-Name Merchant Receipt:** Displays the verified legal name in a clean, clutter-free confirmation while hiding custom fund nicknames, balances, and promos. | Removes checkout embarrassment so users pay shops directly instead of withdrawing to a bank first (I1). |
-| **7. Retention & Passive Visibility** | Activity feed, income/spending stats, and Action Center. | **Forgiving Cycle Streak (*Chuỗi*):** Aligned to scheduled transfers with **1-tap *Bảo vệ chuỗi* (Streak Freeze)** surfaced on the card, a ***Tắt chuỗi* opt-out toggle** in Tiện ích, calm mascot nudges, and an **iOS Home Screen Widget preview** (4×2 and 2×2). | Sustains saving rhythm across irregular income without guilt or spam (I4). |
-| **Group Funds (*Quỹ chung*)** | Multi-member contributions, invite links, withdrawal approvals, *Phó quỹ*, shared notes/photos. | **100% Preserved (Zero Breaking Changes):** Personal features share the same underlying Quỹ model and never interfere with group workflows. | Protects MoMo's 500,000+ active group-fund engine. |
+| **1. Visual Separation** | Basic fund creation, deposit/withdraw, and a raw balance list with no visual difference between spending and saving funds. | **Distinct Spending vs. Savings cards:** Thin horizontal budget bar on Spending cards; circular goal ring with on-track date (*"Dự kiến đủ vào..."*) on Savings cards. | Users mix up living cash and savings goals (42% Spending + Goal pairing; I1, I2, I5–I8). |
+| **2. Onboarding & Setup** | Blank 3-step manual form requiring users to invent names, targets, and saving amounts from scratch. | **Quick-Start Templates (*Bắt đầu nhanh*):** Ready-made templates for Tết, tuition, wedding, rent, and emergency buffer with pre-filled per-payday math and a clear confirmation screen. | Users stall on blank screens and do not know how much to save (15/58 TikTok comments; 290,100 single-fund pool). |
+| **3. Payday Allocation** | Manual one-by-one transfers from Ví MoMo into each fund every payday. | **Plan-Based Auto-Split (*Chia tiền tự động — Theo kế hoạch*):** Calculates each goal's exact top-up for the period, leaves cash for upcoming Auto-Contributions, and sends the rest to Spending (with 70/30, 80/20, 60/40 presets). | Manual payday math causes chaotic splits and accidental overspending (Persona B; MVP 1 starting-split gap). |
+| **4. Saving Automation** | Recurring push reminders only (*reminds the user; never moves money*). | **Scheduled Auto-Contribution (*Tự động góp*):** Opt-in recurring transfers from Ví MoMo, Linked Bank, or Túi Thần Tài with a **1-day advance notice**, **1-tap skip**, and **1-tap catch-up** when behind. | Turns intention into action (90% vs. 8% gap) while removing fear of silent deductions and rigid reminders (I4; App Store reviews). |
+| **5. Checkout Guardrails** | Instant zero-friction withdrawal and basic QR payment with no visual budget cue. | **Unified Money-Out** with 1-tap category tags, **Live Horizontal Budget Bar**, customizable ***Khoan đã nè!* Low-Balance Pop-Up**, and **Goal-Delay Warning** (*"chậm khoảng N lần góp"*) with 1-tap buffer switch. | Stops impulse savings raids (7 of 8 interviewees: I1–I4) and late overspending discovery (4 of 4 event-fund users: I5–I8). |
+| **6. Merchant Checkout** | Transfer receipt displaying the user's custom fund nickname and promotional banners. | **Clean Legal-Name Merchant Receipt:** Shows the user's verified legal name in a clean layout while hiding custom nicknames, balances, and promos. | Stops users from withdrawing to a bank before paying shops to avoid cashier suspicion (I1). |
+| **7. Habits & Visibility** | Basic activity feed, stats, and Action Center. | **Forgiving Cycle Streak (*Chuỗi*):** Aligned to scheduled transfers with **1-tap *Bảo vệ chuỗi* (Streak Freeze)** on the card, a ***Tắt chuỗi* opt-out toggle**, calm mascot nudges, and an **iOS Widget preview**. | Keeps motivation steady across irregular income without guilt or spam (I4). |
+| **Group Funds (*Quỹ nhóm*)** | Multi-member contributions, invite links, withdrawal approvals, *Phó quỹ*, shared notes. | **100% Preserved (Zero Breaking Changes):** Shares the same underlying Quỹ model without altering any group flow. | Protects MoMo's 500,000+ active group funds. |
 
-*(Every automated transfer and manual withdrawal writes an explicit reason to the fund's transaction history, reinforcing transparency and trust.)*
+**Key Takeaway:** Our MVP adds only the seven high-impact personal layers missing from today's Quỹ—keeping engineering scope tight, every transfer transparent in history, and *Quỹ nhóm* completely intact.
 
 ---
 
-### 2.2 Core User Journey & Behavioral Design Principles
+### 2.2 Core User Journey & Design Principles
 
-To make sure these features feel like one calm habit rather than a crowded dashboard, we organized the MVP around five sequential moments across a user's money cycle:
-
-1. **Setup (under 2 minutes, Day 1):** From the Quỹ home screen, the user taps **Bắt đầu nhanh** and selects a real-life template (such as Tết or Tuition). The app pre-fills the target amount, deadline, and calculated per-payday contribution, lets them toggle **Tự động góp** on or off, and closes on a clear confirmation screen (*Plan Ready*) offering a small optional first contribution.
-2. **Payday Allocation (Monthly or Weekly):** When income arrives, **Tự động góp** sends a **1-day advance heads-up** showing the exact amount, source, and whether the goal is on track—offering one-tap *Bỏ qua lần này* during a tight month or one-tap shortfall catch-up if behind. For remaining wallet cash, **Chia tiền tự động** defaults to *Theo kế hoạch*, funding active goals first and sending the rest to the Spending Quỹ.
-3. **Daily Spending & Guardrails:** As the user pays via QR or transfers out of their Spending Quỹ, a **Live Horizontal Budget Bar** updates in real time as they type the amount. If a purchase drops the fund below their threshold (default under 20% left or taking 25% or more at once), the centered ***Khoan đã nè!*** pop-up highlights *"Để mình xem lại"* while always allowing override. If the user tries to raid a Savings Quỹ, the app shows how many saving cycles the withdrawal delays the goal and offers a one-tap switch to their buffer fund.
-4. **Merchant Checkout:** Completing a direct QR payment displays the **Clean Legal-Name Merchant Receipt**, letting the user show their phone to any cashier with confidence and zero bank detour.
-5. **Due-Date Payment & Optional Group Invite:** When the big expense arrives, the user pays directly from the dedicated Goal Quỹ with no warning friction—and can optionally invite friends or family (*"Mời cùng góp"*) to turn a solo goal into a shared *Quỹ chung* at any time.
+Rather than a crowded dashboard, the MVP works as one simple five-step money cycle. The four real prototype screens below show how Variant A guides a user from setup through checkout:
 
 ![Variant A Core Journey: Real Prototype Screens Across Setup, Automation, and Checkout](charts/fig-2a-core-journey-ui.png)
 
-#### Behavioral Psychology Rules Guiding the UX
+- **1. Set Up in Under 2 Minutes:** Pick a ready-made template in **Bắt đầu nhanh** (such as Tết or Tuition); the app pre-fills the target, deadline, and per-payday amount, then confirms the plan with an optional small first deposit.
+- **2. Automate Payday With Full Control:** **Tự động góp** sends a **1-day advance notice** showing the exact amount and source, letting users approve, skip in one tap (*Bỏ qua lần này*) during a tight month, or catch up if behind—while **Chia tiền tự động** routes remaining cash by plan.
+- **3. See Budget Impact Before Paying:** Typing a payment amount updates the **Live Budget Bar** in real time; dropping below the user's threshold triggers the calm ***Khoan đã nè!*** pop-up (always overridable), and tapping Savings shows how many cycles a raid delays the goal.
+- **4. Pay Shops Directly:** Direct QR payments generate a **Clean Legal-Name Receipt** with zero custom nicknames or clutter, eliminating bank detours.
+- **5. Spend on Due Date—or Invite Others:** When the big expense arrives, pay directly from the Goal Quỹ with zero friction, or invite friends/family (*"Mời cùng góp"*) to turn a solo goal into a shared *Quỹ nhóm*.
 
-Every screen in Variant A follows six explicit behavioral rules so the product nudges better decisions without feeling controlling:
+#### Three Behavioral Principles Behind Every Screen
+- **Clarity over mental math:** Every card shows one clear health cue (a spending bar or a goal ring) and states plainly whether the user is on pace (*"Dự kiến đủ vào..."*).
+- **Control builds trust:** Money never moves silently; every automated transfer includes a 1-day heads-up, a 1-tap skip, and a clear log entry.
+- **Self-compassion over guilt:** Tight months use a 1-tap Streak Freeze instead of punishing resets, and users who dislike streaks can turn them off completely (*Tắt chuỗi*).
 
-- **Finish-line commitment:** End every setup on a clear *"done"* summary that restates the plan and invites one small immediate step (endowed progress), never on a flat settings screen.
-- **On-track certainty:** Always answer *"am I on pace?"* in plain language (*"Dự kiến đủ vào..."* or *"Còn thiếu X vào hạn..."*), rather than forcing users to divide balances by months in their head.
-- **Trust at the money moment:** With *Nhắc trước 1 ngày* active, money never moves silently; every notice states what, when, and from where, with a one-tap skip and full reason logged in history.
-- **Self-compassion over guilt:** A skipped cycle uses a Streak Freeze automatically if available, or restarts gently without shaming language—and users who dislike streaks can turn them off completely (*Tắt chuỗi*).
-- **Sensible defaults that make the safer choice easier:** Pre-fill forms with the calculated plan amount, highlight *"Để mình xem lại"* on low-balance warnings, and provide a one-tap redirect to the buffer fund during savings raids.
-- **Calm mobile presentation:** Show at most one primary health cue per home card (a thin bar on Spending, a goal ring on Savings) and reserve full-screen celebrations only for meaningful milestones.
+**Key Takeaway:** Every new feature fits naturally into five everyday money moments—guiding better decisions through clear visual cues and user-controlled defaults rather than hard locks or manual tracking.
 
 ---
 
 ### 2.3 Live Prototype Access & Real vs. Simulated Boundary
 
-To test real spending and saving behavior rather than static mockups, we built a hosted, mobile-first **MoMo web replica** containing both **Variant A (MVP)** and **Variant B (Stock MoMo)** in one codebase. Dedicated showcase links allow reviewers to explore either version freely without recording data, while counterbalanced test links run our automated A/B simulation games and sync telemetry to a cloud database after explicit user consent.
+To observe real spending and saving decisions instead of static mockups, we built a hosted, mobile-first **MoMo web replica** containing both **Variant A (MVP)** and **Variant B (Stock MoMo)** in one codebase.
 
 | Prototype Boundary | What Is Included |
 |---|---|
-| **Hosted Access Modes** | **Interactive Showcase (No Recording):** Locked Variant A (/mvp) and Locked Variant B (/goc), plus a dual A/B demo view (/). **Validation Test Links (Consent-Gated Telemetry):** Single-variant links (/a, /b) and counterbalanced within-subjects links (/1 Stock MoMo → MVP; /2 MVP → Stock MoMo). |
-| **What Is Real & Interactive** | Full MoMo-style navigation; creating personal funds (manual and Quick-Start templates); setting goals and deadlines; moving simulated VND across funds, wallet, linked bank, and Túi Thần Tài; live budget bar math; customizable *Cảnh báo số dư* rules and *Khoan đã nè!* pop-up; Savings Raid delay calculations and buffer redirects; Clean Legal-Name Receipt; Scheduled Auto-Contribution with 1-day heads-up, skip, and shortfall catch-up; Plan-Based Auto-Split; Cycle Streak, *Bảo vệ chuỗi*, and *Tắt chuỗi*; iOS Widget preview; and live cloud event logging. |
-| **What Is Simulated for Testing** | Seeded demo funds and starting balances (no real login, PIN, bank rails, or real VND); 1.5-second simulated QR merchant checkout; accelerated virtual calendars (7 days in MVP 1 and 3 monthly paydays in MVP 2); and automatic living-cost deductions between tasks. |
-| **Honest Prototype Limitations** | Because no real bank rails or push notifications exist on a web replica, scheduled auto-contributions trigger in-session on simulated paydays rather than via OS notifications. Likewise, four post-MVP capabilities—a dedicated due-date summary screen, optional *"lock until due date"*, *"tạo lại cho năm sau"* (yearly renewal), and one-tap *"Mời cùng góp"* conversion—are scoped for later phases rather than built into the test replica. |
+| **Hosted Access Modes** | **Interactive Showcase (No Recording):** Locked Variant A (`/mvp`), Locked Variant B (`/goc`), and dual A/B demo (`/`).<br>**Validation Test Links (Consent-Gated):** Single-variant links (`/a`, `/b`) and counterbalanced back-to-back links (`/1` Stock MoMo → MVP; `/2` MVP → Stock MoMo). |
+| **What Is Real & Interactive** | Full MoMo-style navigation; manual and Quick-Start fund creation; live budget bar math; customizable *Cảnh báo số dư* rules and *Khoan đã nè!* pop-up; Goal-Delay warnings and buffer redirects; Clean Legal-Name Receipt; Scheduled Auto-Contribution (1-day notice, skip, catch-up); Plan-Based Auto-Split; Cycle Streak, *Bảo vệ chuỗi*, and *Tắt chuỗi*; iOS Widget preview; and live cloud event logging. |
+| **What Is Simulated** | Seeded demo balances (no real login, PIN, bank rails, or real VND); 1.5-second simulated QR checkout; accelerated calendars (7 days in MVP 1; 3 paydays in MVP 2); and automatic living-cost deductions between tasks. |
+| **Prototype Limitations** | Because a web replica has no real bank rails or OS push notifications, Auto-Contributions trigger in-session on simulated paydays. Four Phase 2 features—a due-date summary screen, optional *"lock until due date"*, yearly renewal (*"tạo lại cho năm sau"*), and 1-tap *"Mời cùng góp"*—are scoped for later release. |
 
 ---
 
-### 2.4 Development Plan: User Stories, Prioritized Backlog (RICE) & Phased Roadmap
+### 2.4 Development Plan: RICE Backlog & Phased Rollout
 
-To guide MoMo's engineering team from validation to production, we translated our MVP features into concrete user stories and prioritized them using **RICE** *(Reach × Impact × Confidence ÷ Effort)*, incorporating direct learnings from both validation rounds (detailed in Section 3).
+To hand MoMo's engineering team a clear build sequence, we translated our MVP features into prioritized user stories using **RICE** *(Reach × Impact × Confidence ÷ Effort)* and folded in our two-round validation findings (detailed in Section 3).
 
-| Priority & Phase | User Story (Core Capability) | RICE Priority & Reasoning | Rollout Rationale (Grounded in Research & Testing) |
+| Phase | Core User Story | RICE Priority | Why It Sits Here (Research & Test Evidence) |
 |---|---|---|---|
-| **P0 · Launch Core** | *As a first-time personal splitter, I want situation-based **Quick-Start Templates** with per-payday math so I know how to start in under two minutes.* | **High** *(Wide reach, high impact, high confidence, low effort)* | Directly targets the 290,100 single-fund pool; lifted *Easy to Get Started* by +3.05 points in validation. |
-| **P0 · Launch Core** | *As a daily spender, I want a **Live Budget Bar** and customizable **Khoan đã nè! Low-Balance Pop-Up** at checkout so I pause before overspending.* | **High** *(Wide reach, high impact, high confidence, low effort)* | Proven in MVP 1 to drive 2.6× more checkout pauses and 2.1× more switches to cheaper options with zero speed penalty. |
-| **P0 · Launch Core** | *As a goal saver, I want **Scheduled Auto-Contribution** with a 1-day heads-up, 1-tap skip, and shortfall catch-up so I stay on track without fearing silent debits.* | **High** *(Wide reach, high impact, high confidence, medium effort)* | Reached 71.4% adoption and 9.43/10 trust in MVP 2; directly solves the #1 big-expense problem. |
-| **P0 · Launch Core** | *As a merchant payer, I want a **Clean Legal-Name Receipt** so cashiers trust my direct Quỹ payment without me withdrawing to a bank.* | **High** *(Moderate reach, high impact, high confidence, low effort)* | Very low engineering effort; removes direct-QR payment leakage (I1) with 100% exposure in testing. |
-| **P0 · Launch Core** | *As an impulse-prone saver, I want a **Savings Raid Delay Warning** with a one-tap buffer redirect and a **forgiving Cycle Streak** (with Freeze and opt-out).* | **Medium-High** *(Moderate reach, solid impact, high confidence, low effort)* | Protects goal funds without hard locks; surfacing 1-tap Freeze on the card lifted usage from 0% to 14.3%. |
-| **P1 · Pre-Launch Polish** *(Iteration 3)* | *As a payday user, I want **Plan-Based Auto-Split** prompted automatically when income arrives—plus a gentle warning if a manual deposit exceeds my remaining goal—so I never starve living money.* | **High** *(Wide reach, high impact, high confidence, low effort)* | **Highest-leverage validation fix:** Only 14.3% found Auto-Split when unprompted in MVP 2, causing two testers to over-fund their Goal Quỹ and raid it later. |
-| **P1 · Pre-Launch Polish** *(Iteration 3)* | *As a cautious spender, I want stronger consequence wording on the **Khoan đã nè!** alert so I actually reconsider tight purchases.* | **Medium-High** *(Moderate reach, solid impact, moderate confidence, low effort)* | Alert pause rate stayed at 25%–29% (below our 50% bar); copy and threshold tuning requires minimal effort. |
-| **Phase 2 · Growth** | *As a returning saver, I want a **Due-Date Payment Screen**, **yearly renewal ("tạo lại cho năm sau")**, one-tap **"Mời cùng góp"** group conversion, optional **lock until due date**, optional **event sub-budgets**, and a native **iOS Home Screen Widget**.* | **Lower Immediate RICE** *(Niche reach or higher OS effort)* | Native iOS Widget had 0% discovery in prototype testing and carries higher OS engineering effort; event sub-budgets and soft locks serve advanced users once core P0/P1 habits are proven in production. |
+| **P0 · Launch Core** | *Create a goal in under 2 minutes using **Quick-Start Templates** with pre-filled payday math.* | **High** *(Wide reach, high impact, low effort)* | Directly unlocks the 290,100 single-fund pool; lifted *Easy to Get Started* by +3.05 points. |
+| **P0 · Launch Core** | *See a **Live Budget Bar** and customizable **Khoan đã nè!** pop-up before confirming a payment.* | **High** *(Wide reach, high impact, low effort)* | Drove 2.6× more checkout pauses and 2.1× more cheaper-option switches in MVP 1. |
+| **P0 · Launch Core** | *Turn on **Scheduled Auto-Contribution** with 1-day advance notice, 1-tap skip, and catch-up.* | **High** *(Wide reach, high impact, medium effort)* | Hit 71.4% adoption and 9.43/10 trust in MVP 2; directly solves the #1 big-expense problem. |
+| **P0 · Launch Core** | *Show a **Clean Legal-Name Receipt** when paying merchants directly from Quỹ.* | **High** *(Moderate reach, high impact, low effort)* | Minimal engineering effort; removes direct-QR payment leakage (I1) with 100% test exposure. |
+| **P0 · Launch Core** | *See a **Goal-Delay Warning** (with buffer switch) on savings raids and track a **forgiving Cycle Streak**.* | **Medium-High** *(Moderate reach, solid impact, low effort)* | Protects savings without hard locks; surfacing 1-tap Freeze lifted usage from 0% to 14.3%. |
+| **P1 · Pre-Launch Polish** *(Iteration 3)* | *Auto-prompt **Plan-Based Auto-Split** on payday and warn before manually over-funding a goal.* | **High** *(Wide reach, high impact, low effort)* | **#1 validation fix:** Only 14.3% found Auto-Split unprompted in MVP 2, causing two testers to over-fund goals and starve living money. |
+| **P1 · Pre-Launch Polish** *(Iteration 3)* | *Sharpen **Khoan đã nè!** consequence wording so more users pause on tight purchases.* | **Medium-High** *(Moderate reach, solid impact, low effort)* | Alert pause rate stayed at 25%–29% (below our 50% bar); simple copy and threshold fix. |
+| **Phase 2 · Growth** | *Add **Due-Date Payment Screen**, yearly renewal, 1-tap **Mời cùng góp**, optional soft lock, event sub-budgets, and **native iOS Widget**.* | **Lower Immediate RICE** *(Niche reach or higher OS effort)* | Native iOS Widget had 0% prototype discovery and higher OS effort; defer until core P0/P1 habits prove out in production. |
 
 ![Phased Rollout Roadmap: Ship Core MVP + Payday Polish Before Phase 2 Growth](charts/fig-2b-rice-roadmap.png)
 
-#### Phased Production Rollout Plan
-
-- **Stage 1 — Internal QA & P1 Polish (2–3 Weeks):** Implement the two Iteration 3 fixes (auto-prompting Plan-Based Auto-Split on payday and adding the manual over-funding warning) alongside telemetry hooks for 30-day multi-fund retention, idle balances, direct QR share, and unintended-deduction complaints.
-- **Stage 2 — Controlled Beta (10% of Solo Quỹ Users, 4 Weeks):** Roll out P0 + P1 to a randomized cohort of single-fund and multi-fund solo owners, monitoring North Star lift (>26.2% solo multi-fund share) and verifying **zero cannibalization of *Quỹ chung***.
-- **Stage 3 — Seasonal Full Launch (Pre-Tết / Back-to-School):** Scale to all eligible MoMo users paired with seasonal Quick-Start templates and Phase 2 retention features (due-date renewal and native widgets) once core payday habits hold at scale.
-
-**Key Takeaway:** Our MVP layers seven targeted, evidence-backed capabilities onto MoMo's existing Quỹ foundation—delivering a live, testable mobile replica and a disciplined RICE roadmap that prioritizes payday split polish before Phase 2 growth features.
+**Key Takeaway:** Shipping the P0 launch core together with two lightweight P1 payday fixes lets MoMo validate real-world retention in a 10% controlled beta before investing in Phase 2 seasonal and native-OS features.
 
 ---
 
@@ -288,7 +251,7 @@ Rather than asking hypothetical opinions, we built an interactive test directly 
 - **Interactive money-management game:** Testers played through accelerated real-life money scenarios (receiving income, splitting funds, facing tempting outings, handling unexpected emergencies, and paying a target expense) inside a working mobile prototype.
 - **Back-to-back A/B comparison:** Each participant played **both** Variant B (Stock MoMo) and Variant A (our MVP) in sequence using parallel stories with identical VND amounts, so differences in decisions reflected the product design rather than different prices.
 - **Automated cloud tracking + short survey:** Our backend automatically recorded every tap, transfer, checkout pause, and ending balance—paired with a standardized 1–10 post-game survey (where 10 is always the strongest positive rating) and an open feedback question.
-- **Two iterative rounds (MVP 1 → MVP 2):** We ran **MVP 1** first (26 clean completed runs: 14 Variant A, 12 Variant B; 12 matched pairs; 84% completion past Day 1) to validate our initial spending-control concepts. When MVP 1 confirmed strong wins but exposed specific setup and discovery gaps, we upgraded the prototype and ran **MVP 2** (15 clean completed runs: 7 Variant A, 8 Variant B; 6 matched pairs; 88% completion past Task 1) to validate our new allocation and automation features.
+- **Two iterative rounds (MVP 1 → MVP 2):** We ran **MVP 1** first (26 clean completed runs: 14 Variant A, 12 Variant B across 12 matched pairs + 2 single runs; 84% completion past Day 1) to validate our initial spending-control concepts. When MVP 1 confirmed strong wins but exposed specific setup and discovery gaps, we upgraded the prototype and ran **MVP 2** (15 clean completed runs: 7 Variant A, 8 Variant B across 7 unique testers / 6 matched pairs; 88% completion past Task 1) to validate our new allocation and automation features.
 
 #### Two Types of Evidence We Tracked
 
@@ -435,7 +398,7 @@ Combining both rounds gives MoMo's product leadership a clear **Proceed with Tar
 #### Measured Prototype Results vs. Expected Production Impact
 - **Directly Measured in Prototype:** Unanimous survey wins across **all 12 survey dimensions** across both rounds (led by +3.05 Easy to Get Started, +2.29 Ready for Big Expense, +2.05 Willingness to Keep Money in Quỹ, +1.80 Trust, and +1.54 Real-World Money Management Value), **2.6× more checkout pauses** and **2.1× more cheaper-option switches** (MVP 1), **85.7% vs. 50.0%** on-time goal completion and **71.4%** Auto-Contribution adoption (MVP 2), and **1.3×–3.4× fewer dead-end taps**.
 - **One Pre-Launch Fix (Iteration 3):** Auto-prompt **Plan-Based Auto-Split** when salary arrives and add a gentle warning if a manual deposit exceeds the remaining goal target, while deferring the iOS Widget to Phase 2.
-- **Expected Real-World Impact & Production KPIs (Post-Launch):** Grow solo multi-fund active users above the **26.2%** baseline (North Star); convert single-fund owners (290,100 pool) via Quick-Start; track 30-day Auto-Contribution retention, average idle balance kept inside MoMo, and direct QR payment share from Quỹ—with **zero cannibalization of Group Quỹ** and near-zero unintended-deduction complaints as strict guardrails.
+- **Expected Real-World Impact & Production KPIs (Post-Launch):** Grow solo multi-fund active users above the **26.2%** baseline (North Star); convert single-fund owners (290,100 pool) via Quick-Start; track 30-day Auto-Contribution retention, average idle balance kept inside MoMo, and direct QR payment share from Quỹ—with **zero cannibalization of Group Quỹ (*Quỹ nhóm*)** and near-zero unintended-deduction complaints as strict guardrails.
 
 **Key Takeaway:** MVP 1 proved **in-the-moment spending control**, MVP 2 proved **trusted multi-month goal preparation**, and surfacing Plan-Based Auto-Split on payday is the single highest-leverage polish needed before rolling out to MoMo users.
 
