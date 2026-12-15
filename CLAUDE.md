@@ -227,6 +227,9 @@ Every event carries `t`, `pid` (tester ID), `session` and `variant`. The log sur
 The test website is on **Vercel** (`vercel.json` → `scripts/vercel-build.mjs` → `npm run build:web` → `web-dist/`:
 `/` A/B, `/mvp` locked A, `/goc` locked B). Sessions go to **Convex** (`convex/`: `sessions` table upserted by
 `sessionId`, `POST /sessions`, exports `export.csv` / `events.csv` / `export.json` behind `?key=EXPORT_KEY`).
+The Convex deployment is `dashing-rook-457` (exports at `https://dashing-rook-457.convex.site/…`); the live site is
+`fuv-product-dev-fall-2026.vercel.app`. **Round 3 tester data is in `results/round3-sessions.json`** (anonymised: `pid` = T01…;
+see `results/README.md`). Use it for the validation report; never commit testers' names or the export key.
 The Vercel build sets `VITE_CONVEX_URL`; `resolveTelemetryEndpoint` turns it into `https://<x>.convex.site/sessions`.
 - Only sessions where the tester saw the recording notice are sent (`shouldRecord`: simulation or a tester ID).
   Don't widen this without adding a notice.
