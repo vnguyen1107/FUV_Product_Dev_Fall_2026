@@ -1,6 +1,7 @@
 # Quỹ Việc Sắp Tới: Final Report
 
 *Fulbright × MoMo · Product Development · 12/2026 · Vinh Nguyễn, Thanh Trúc, Phương Thảo, Alex, Quốc Thái*
+
 *Prototype of the Product Development × MoMo class, not a MoMo product.*
 
 **Tiền nào việc nấy.** Quỹ was built for shared money. Young users already use it for their own: one compartment per known big expense, filled a little every payday, paid straight from when it is due. Quỹ nhóm stays as it is.
@@ -9,8 +10,8 @@
 
 - **Problem.** Young people already split their money, but big expenses they know are coming (Tết, tuition, weddings, rent) have no compartment of their own. When they arrive, the money comes out of living or savings money. Not knowing where to start keeps many at one Quỹ.
 - **Proposal.** Seven new capabilities on top of today's Quỹ, led by three moments: **Bắt đầu nhanh** (pick the expense, the app works out the rest), **Tự động góp** (set once, always a heads-up 1 day before, skip in one tap) and **Khoan đã nè!** (asks again before you overspend or raid a goal).
-- **Validation.** Two A/B rounds in the prototype, today's Quỹ (B) vs the MVP (A), 41 completed runs. A scored higher on all 12 survey questions. In the 3-month big-expense test, **6 of 7** A runs saved the full 3 tr on time vs **4 of 8** in B; *Easy to get started* rose **5.38 → 8.43**; trust that money only moves with consent reached **9.43/10**.
-- **Decision.** Proceed, with one fix first: offer the plan-based split on payday automatically, so no one over-funds a goal and runs out of living money.
+- **Validation.** Two A/B rounds in the prototype, today's Quỹ (B) vs the MVP (A), 42 completed runs. A scored higher on every survey question in both rounds. In the 3-month big-expense test (8 A, 8 B runs), the goal Quỹ was full on the due date in **7 of 8** A runs vs **4 of 8** in B; *Easy to get started* rose **5.38 → 8.00**; trust that money only moves with consent was **8.75 vs 7.62**. The stricter result is weaker: the expense was paid as planned, all from its own Quỹ, in **4 of 8** A runs vs **3 of 8**, and **7 of 8** testers in each version still borrowed for living costs.
+- **Decision.** Proceed, with one fix first: offer the plan-based split on payday automatically and warn before over-funding a goal, so no one fills the goal by running out of living money.
 
 ## 1. Product proposal
 
@@ -113,12 +114,14 @@ Pick the expense → plan per payday → Tự động góp with a heads-up → p
 
 | Round | Test | Completed runs | Success bars set in advance (examples) |
 |---|---|---|---|
-| **1 (MVP 1)** | 7 days of spending, 1 tr/week, a flash sale, an emergency | 26 (14 A, 12 B; 12 pairs) | More pauses and cheaper choices than B; ≥50% pause when the alert fires; ≥60% streak completion |
-| **2 (MVP 2)** | 3 months before a 3 tr expense: 3 paydays, an invitation, a 450k repair | 15 (7 A, 8 B; 7 testers, 6 pairs) | Higher *Easy to get started*; ≥60% use a template or guided split; ≥50% turn on Tự động góp and trust not lower than B; more reach the goal |
+| **1 (MVP 1)** | 7 days of spending, 1 tr/week, a flash sale, an emergency | 26 (14 A, 12 B; 12 pairs)* | More pauses and cheaper choices than B; ≥50% pause when the alert fires; ≥60% streak completion |
+| **2 (MVP 2)** | 3 months before a 3 tr expense: 3 paydays, an invitation, a 450k repair | 16 (8 A, 8 B; 8 testers, 6 pairs) | Higher *Easy to get started*; ≥60% use a template or guided split; ≥50% turn on Tự động góp and trust not lower than B; more reach the goal |
+
+\* Round 1 counts and results come from the team's earlier summary; the raw Round 1 export is not in the repo, so they are **unverified** (an earlier summary, `PRODUCT_FRAMEWORK.md`, counted 20 runs). Round 2 is recomputed from `results/round3-sessions.json`: every finished run whose questions were sent, minus one QA run.
 
 ## 4. Results
 
-### 4.1 Round 1: the budget bar changes decisions
+### 4.1 Round 1: the budget bar changes decisions (unverified)
 
 ![Round 1 behaviour](charts/fig-3a-mvp1-behavior.png)
 
@@ -145,27 +148,33 @@ Unguided start → **Bắt đầu nhanh** + **Chia tiền tự động**. Manual
 
 | | B | A |
 |---|--:|--:|
-| Saved the full 3 tr on time | 50.0% (4/8) | **85.7% (6/7)** |
+| Goal Quỹ held the full 3 tr on the due date | 4/8 | **7/8** |
 | Average goal progress (capped at 100%) | 71.2% | **99.6%** |
-| Turned on Tự động góp | – | **71.4%** |
-| Raided savings or the goal | **50.0%** | 57.1% |
+| Paid the expense as planned, all from its own Quỹ | 3/8 | **4/8** |
+| …and never borrowed, savings not lower | 1/8 | 1/8 |
+| Borrowed for living costs at least once | 7/8 | 7/8 |
+| Raided savings or the goal | **4/8** | 5/8 |
+| Turned on Tự động góp · used Bắt đầu nhanh | – | **6/8 · 5/8** |
 
 ![Round 2 survey](charts/fig-3d-mvp2-survey.png)
 
 | Rating (1–10) | B | A | Pairs won |
 |---|--:|--:|--:|
-| Easy to get started | 5.38 | **8.43** | 6/6 |
-| Ready for the big expense | 7.00 | **9.29** | 4/6, 0 lost |
-| Trust that money only moves with my consent | 7.63 | **9.43** | 5/6, 0 lost |
-| Would keep big-expense money in Quỹ, not the bank | 6.38 | **8.43** | 4/6 |
+| Easy to get started | 5.38 | **8.00** | 6/6 |
+| Ready for the big expense | 7.00 | **8.75** | 4/6, 0 lost |
+| Trust that money only moves with my consent | 7.62 | **8.75** | 5/6, 0 lost |
+| Would keep big-expense money in Quỹ, not the bank | 6.38 | **8.12** | 4/6, 1 lost |
 
-One tester saved 49% of the goal in B (*"Không biết chia ntn là hợp lý"*) and 100% in A with Bắt đầu nhanh and Tự động góp. **Gap found:** 85.7% of A testers never opened Chia tiền tự động; two moved 7 tr into a 3 tr goal, ran out of living money and had to raid it. Hence the P1 fix.
+The other three questions also favour A: payday split was easy 8.00 vs 6.75, knew if I was on track 7.88 vs 6.75, could weigh unplanned costs 8.25 vs 6.88. Pairs: the 6 testers who finished both versions.
+
+One tester saved 49% of the goal in B (*"Không biết chia ntn là hợp lý"*) and 100% in A with Bắt đầu nhanh and Tự động góp. **Gap found:** A fills the goal Quỹ, but not without cost. 7 of 8 A testers never opened Chia tiền tự động; three put 7 tr into the 3 tr goal, each borrowed 7.2 tr for living costs and took money back out of the goal or savings Quỹ to pay other costs. So a full goal Quỹ is not yet a clean outcome: only 1 run per version paid the expense from its Quỹ without borrowing or cutting savings. Hence the P1 fix.
 
 ### 4.4 Limits
 
 - Small samples: report counts next to every rate; treat results as direction, not proof.
-- Round 2 order is skewed (5 B→A, 1 A→B), so A was often played second, with practice.
-- One outlier per round (6 of 12 A pauses in Round 1; the 7 tr over-funding in Round 2): we also report medians, capped progress and pair wins.
+- Round 2 order is skewed: of the 6 pairs, 5 played B first; 5 of the 8 A runs were a tester's second run, with practice.
+- Round 1 numbers could not be rechecked against raw data (see §3).
+- Outliers (6 of 12 A pauses in Round 1 came from one tester): we also report medians, capped progress, counts and pair wins.
 - The Tết story matches the template's defaults (3 tr, 31/01); the wedding story does not.
 - Ten minutes of full attention understates what automation does over three real months; today's reminder is not simulated in B.
 
@@ -174,12 +183,12 @@ One tester saved 49% of the goal in B (*"Không biết chia ntn là hợp lý"*)
 | Feature | Verdict |
 |---|---|
 | Budget bar + Khoan đã nè! | Bar validated; alert wording to improve (pause rate 25–29%, bar was 50%) |
-| Bắt đầu nhanh + plan split | Templates validated (+3.05, 6/6 pairs); split must be offered on payday |
-| Tự động góp | Strongly validated (71.4% use, trust 9.43) |
-| Savings protection | Partly: felt safer in both rounds; raids need the over-funding guard |
+| Bắt đầu nhanh + plan split | Templates validated (+2.62, 6/6 pairs); split must be offered on payday (1/8 opened it) |
+| Tự động góp | Validated (6/8 turned it on; trust 8.75 vs 7.62) |
+| Savings protection | Not yet: felt safer, goal Quỹ fuller, but borrowing (7/8 both) and raids (5/8 vs 4/8) not better; needs the over-funding guard |
 | Receipt, Chuỗi, widget | Keep receipt and Chuỗi; widget to Phase 2 |
 
-**Next:** ship P0 + the two P1 fixes to a 10% beta; track the solo multi-Quỹ share (26.2% baseline), Tự động góp retention after 30 days, balance kept in MoMo and QR payments from Quỹ, with zero harm to Quỹ nhóm and no rise in "unexpected deduction" complaints.
+**Next:** ship P0 + the two P1 fixes, then retest until the clean outcome (paid from its own Quỹ, no borrowing) beats B; then a 10% beta; track the solo multi-Quỹ share (26.2% baseline), Tự động góp retention after 30 days, balance kept in MoMo and QR payments from Quỹ, with zero harm to Quỹ nhóm and no rise in "unexpected deduction" complaints.
 
 ## Appendix
 
