@@ -1,17 +1,3 @@
-<div class="cover-page">
-
-# Product Development Final Project: MoMo Quỹ Potential Features Development
-
-**Final Report · Fulbright University Vietnam × MoMo**
-
-**Team:** Vinh Nguyễn · Thanh Trúc · Phương Thảo · Alex Vu · Quốc Thái  
-**Date:** December 2026  
-*Prototype of the Product Development × MoMo class, not a MoMo product.*
-
-</div>
-
----
-
 ## Executive Summary
 
 **Tiền nào việc nấy.** MoMo's **Quỹ** was built for shared group expenses (*Quỹ nhóm*), yet solo users are already repurposing it as personal money envelopes: **26.2%** of solo Quỹ owners now hold two or more funds (up from 19.6%), while **~290,100 single-fund owners** remain stuck at one fund. Our 8 primary user interviews and secondary market research show that urban Vietnamese youth (ages 18–26) still move big upcoming reserves—Tết, tuition, weddings, and rent—to external banks because today's Quỹ offers no setup guidance, shows no budget impact at checkout, makes impulse withdrawals effortless, and displays custom fund nicknames on shop receipts.
@@ -27,11 +13,11 @@
 
 ## 1. Product Proposal
 
-MoMo built Quỹ for shared group expenses (*Quỹ nhóm*), yet real usage reveals fast-growing solo adoption (*Quỹ một người*). To identify a high-frequency personal problem we can solve without disrupting *Quỹ nhóm*, we triangulated MoMo's adjusted case data [1], public secondary research [2–26], and eight primary user interviews.
+MoMo built Quỹ for shared group expenses (*Quỹ nhóm*), yet real usage reveals fast-growing solo adoption (*Quỹ một người*). To identify a high-frequency personal problem we can solve without disrupting *Quỹ nhóm*, we combined MoMo's adjusted case data [1], public secondary research [2–26], and eight primary user interviews.
 
 ### 1.1 Market Signals, Primary Interviews & Problem Ranking
 
-By September 2026, MoMo's group funds reached **500,000+ active multi-person funds/month** (+78% since January 2025). Alongside that growth, four signals size the personal Quỹ opportunity:
+By September 2026, MoMo's group funds reached **500,000+ active multi-person funds/month** (+78% since January 2025). Alongside that group momentum, four market signals size the untapped opportunity in personal Quỹ:
 
 ![MoMo Solo Quỹ Opportunity: Multi-Fund Growth and Single-Fund Conversion Pool](charts/fig-1a-solo-opportunity.png)
 
@@ -46,7 +32,7 @@ By September 2026, MoMo's group funds reached **500,000+ active multi-person fun
 
 #### Synthesis of Primary User Interviews (n = 8)
 
-We conducted **eight semi-structured interviews (I1–I8)** with urban Ho Chi Minh City MoMo users aged 18–26 who already split money or held multiple Quỹ. Four recurring pain clusters emerged:
+Those market numbers showed *what* solo users are doing, so we next conducted **eight semi-structured interviews (I1–I8)** with urban Ho Chi Minh City MoMo users aged 18–26 to understand *why* their current money-splitting habits break down. Four recurring pain clusters emerged:
 
 | Pain Cluster | What Users Struggled With | Interview Evidence (I1–I8) | Design Response |
 |---|---|---|---|
@@ -57,7 +43,7 @@ We conducted **eight semi-structured interviews (I1–I8)** with urban Ho Chi Mi
 
 #### From 8 Initial Hypotheses to Top 3 Problems
 
-We started with eight problem hypotheses (**P1–P8**) and filtered them against our interviews and secondary data: we rejected **P6** (interest-chasing—already served by Túi Thần Tài and restricted by Circular 40/2024) and **P7** (multi-platform consolidation—84% of e-wallet users intentionally use multiple apps [23]), treated **P8** (motivation) as a supporting mechanism rather than a standalone problem, and refined **P1–P5** into three ranked problems Quỹ can uniquely solve:
+With those four pain points clear, we tested our eight initial problem hypotheses (**P1–P8**) against the interview evidence and secondary data to focus only on what Quỹ can uniquely solve. We rejected **P6** (interest-chasing—already served by Túi Thần Tài and restricted by Circular 40/2024) and **P7** (multi-platform consolidation—84% of e-wallet users intentionally use multiple apps [23]), treated **P8** (motivation) as a supporting mechanism rather than a standalone problem, and narrowed **P1–P5** into three ranked priorities:
 
 | Rank | Priority Problem | Frequency & Pain | Why It Sits Here |
 |---|---|---|---|
@@ -73,6 +59,8 @@ We started with eight problem hypotheses (**P1–P8**) and filtered them against
 
 ### 1.2 Target User, Jobs-to-be-Done & 4 Forces of Progress
 
+Knowing which three problems matter most, we next defined who feels them most acutely—and mapped what pushes them to switch away from their current habits versus what holds them back.
+
 **Primary Target User:** Urban Vietnamese students and early-career workers (**ages 18–26**, earning **3–15M VND/month**) who scan MoMo QR daily, already separate money across 1–3+ compartments, face at least one known major expense in the next 12 months (Tết, tuition, wedding, rent), and avoid manual expense trackers.
 
 **Core Job Statement:**
@@ -86,7 +74,7 @@ We started with eight problem hypotheses (**P1–P8**) and filtered them against
 
 ### 1.3 Alternatives & Competitor Analysis
 
-No local tool currently completes all five core jobs together *(Legend: ● Full support · ◐ Partial · ○ None)*:
+To see how our target users currently try to get that job done—and where existing options break down—we compared the five main money-management alternatives in Vietnam against the five core tasks users need. As the matrix below shows, no local tool currently completes all five jobs together *(Legend: ● Full support · ◐ Partial · ○ None)*:
 
 | Alternative Today | Separate Money | Compartment per Known Expense | Pay Directly When Due | Suggests a Split | No Manual Entry | Where It Breaks Down |
 |---|---|---|---|---|---|---|
@@ -96,13 +84,15 @@ No local tool currently completes all five core jobs together *(Legend: ● Full
 | **Bank Goal Jars** *(Timo, VPBank, TPBank)* [14] | ● | ● | ○ | ○ | ● | Must withdraw to main account before paying shops; no split math. |
 | **Today's MoMo Quỹ** *(Baseline)* | ● | ◐ | ● | ○ | ● | Has real compartments + direct QR, but lacks guided setup, guardrails, flexible automation, and legal-name receipts. |
 
-Globally, deadline-driven compartments work at scale—from **YNAB** and **Monzo Pots** to Indonesia's **Bank Jago** (40M user pockets by late 2025) [16, 17]. In Vietnam, MoMo Quỹ already owns the hardest rails (separate balances + direct QR), leaving guided setup and checkout guardrails as the missing layer.
+Globally, deadline-driven compartments work at scale—from **YNAB** and **Monzo Pots** to Indonesia's **Bank Jago** (40M user pockets by late 2025) [16, 17]. In Vietnam, MoMo Quỹ already owns the hardest infrastructure (separate balances + direct QR), leaving guided setup and checkout guardrails as the missing layer.
 
 **Key Takeaway:** MoMo Quỹ is uniquely positioned in Vietnam because it already combines segregated compartments with direct QR merchant payment—closing the exact gap left by bank jars and manual trackers.
 
 ---
 
 ### 1.4 Value Proposition, Screening & Scope Trade-offs
+
+Closing that gap between separate compartments and direct QR payment defines our value proposition. Below is how our solution maps directly to user pains—along with four deliberate trade-offs we made to keep Quỹ lightweight:
 
 > **Value Proposition:** *"For urban Vietnamese youth (ages 18–26) who mix living cash with upcoming big expenses or drain savings through zero-friction withdrawals, **Personal Quỹ MoMo** adds situation-based starter templates, transparent payday automation, live checkout guardrails, and clean legal-name receipts—so they can prepare for known expenses and pay directly without leaving MoMo."*
 
@@ -122,7 +112,7 @@ Globally, deadline-driven compartments work at scale—from **YNAB** and **Monzo
 
 ### 1.5 Business Value for MoMo & Go-to-Market Strategy
 
-Extending Quỹ to personal use directly advances MoMo's core goal of keeping money inside the app (*"giữ và dùng tiền trong ứng dụng"*):
+Solving those user pains is only viable if it also grows MoMo's business. Extending Quỹ to personal use directly advances MoMo's core goal of keeping money inside the app (*"giữ và dùng tiền trong ứng dụng"*), backed by a three-phase rollout inside MoMo's existing user base:
 
 | MoMo Business Goal | How Personal Quỹ Drives It | Production KPI |
 |---|---|---|
@@ -141,9 +131,11 @@ Extending Quỹ to personal use directly advances MoMo's core goal of keeping mo
 
 ## 2. Minimum Viable Product (MVP)
 
-Rather than rebuilding Quỹ, our MVP adds seven focused personal capabilities on top of MoMo's existing 2024–2026 foundation so we can test our highest-risk assumptions fairly against today's live app.
+To turn that proposal into something users could actually test, we did not rebuild Quỹ from scratch. Instead, our MVP layers seven focused personal capabilities onto MoMo's existing 2024–2026 foundation so we can test our highest-risk assumptions fairly against today's live app.
 
 ### 2.1 MVP Scope: Existing Foundation (*Có sẵn*) vs. New Additions (*Mới*)
+
+The table below separates what MoMo already offers from what our MVP adds—and ties every new capability directly to the user evidence from Section 1:
 
 | # | Capability | Existing MoMo (*Có sẵn*) | New in MVP (*Mới*) | Problem & Evidence |
 |---|---|---|---|---|
@@ -162,7 +154,7 @@ Rather than rebuilding Quỹ, our MVP adds seven focused personal capabilities o
 
 ### 2.2 Core User Journey & Design Principles
 
-The four real Variant A prototype screens below illustrate our five-step money cycle:
+Rather than viewing those seven capabilities in isolation, the four real Variant A prototype screens below show how they connect across a typical month—from initial setup to payday automation and checkout:
 
 ![Variant A Core Journey: Real Prototype Screens Across Setup, Automation, and Checkout](charts/fig-2a-core-journey-ui.png)
 
@@ -178,6 +170,8 @@ The four real Variant A prototype screens below illustrate our five-step money c
 
 ### 2.3 Live Prototype Access & Real vs. Simulated Boundary
 
+To put that journey in front of real testers, we built a live mobile-first web replica of MoMo Quỹ. The table below outlines where to access it and clearly separates what is genuinely interactive from what is simulated:
+
 | Boundary | Details |
 |---|---|
 | **Live Prototype Links** | **Showcase (no logging):** `https://fuv-product-dev-fall-2026.vercel.app/mvp` (Variant A — MVP) · `/goc` (Variant B — Stock MoMo) · `/` (dual switcher).<br>**A/B Test Links (consent-gated):** `/a`, `/b`, `/1` (B → A), `/2` (A → B). No login, PIN, or bank details required. |
@@ -188,7 +182,7 @@ The four real Variant A prototype screens below illustrate our five-step money c
 
 ### 2.4 Development Plan: RICE Backlog & Phased Rollout
 
-We prioritized engineering user stories via **RICE** *(Reach × Impact × Confidence ÷ Effort)* and folded in our validation findings (Section 3):
+To move from a working prototype to a safe MoMo production release, we prioritized every engineering user story using **RICE** *(Reach × Impact × Confidence ÷ Effort)* and folded in our validation learnings from Section 3:
 
 ![Phased Rollout Roadmap: Ship Core MVP + Payday Polish Before Phase 2 Growth](charts/fig-2b-rice-roadmap.png)
 
@@ -209,7 +203,7 @@ We prioritized engineering user stories via **RICE** *(Reach × Impact × Confid
 
 ## 3. Validation Report
 
-Interviews reveal what users *say*; validation tests what they *do* under financial pressure. We ran two sequential A/B simulations inside our live prototype against today's Stock MoMo.
+Interviews tell us what users *say* they want; validation tests what they actually *do* under financial pressure. To test our MVP fairly against today's Stock MoMo, we ran two sequential A/B simulations inside our live prototype.
 
 ### 3.1 How We Tested
 
@@ -226,7 +220,7 @@ Interviews reveal what users *say*; validation tests what they *do* under financ
 
 ### 3.2 What MVP 1 Tested & Pre-Test Success Bars
 
-MVP 1 simulated **7 days of spending** (1,000,000 VND weekly budget, three tiered daily choices, a 20-second Flash Sale, a Day 6 emergency, and a Day 7 saving target). Before testing, we locked four pass/fail bars:
+Before running our first round, we locked clear pass/fail criteria for each feature so we could evaluate the data objectively. MVP 1 simulated **7 days of spending** (1,000,000 VND weekly budget, three tiered daily choices, a 20-second Flash Sale, a Day 6 emergency, and a Day 7 saving target):
 
 | MVP 1 Feature Tested | What It Does & Pre-Test Success Bar |
 |---|---|
@@ -239,7 +233,7 @@ MVP 1 simulated **7 days of spending** (1,000,000 VND weekly budget, three tiere
 
 ### 3.3 MVP 1 Results: Validating In-the-Moment Spending Control
 
-MVP 1 achieved balanced counterbalancing (**5 BA vs. 4 AB** paired links). The visuals and precision tables below highlight our key behavioral and survey outcomes *(full sheets in Appendix)*.
+With those four bars locked, we ran MVP 1 with balanced test-order counterbalancing (**5 BA vs. 4 AB** paired links). The visuals and precision tables below highlight our core behavioral and survey outcomes *(full sheets in Appendix)*.
 
 #### Key Behavioral & Usability Outcomes (MVP 1)
 
@@ -278,7 +272,7 @@ MVP 1 achieved balanced counterbalancing (**5 BA vs. 4 AB** paired links). The v
 
 ### 3.4 From MVP 1 to MVP 2: Upgrades & Pre-Test Success Bars
 
-With spending visibility proven in MVP 1, we upgraded the prototype and shifted MVP 2 to a **3-month big-expense game** (preparing for a 3,000,000 VND Tết or wedding expense across 3 monthly paydays while living costs drain automatically, interrupted by one outing and a 450,000 VND repair):
+With in-the-moment spending control proven in MVP 1, we upgraded the prototype to fix those three gaps and shifted MVP 2 to a **3-month big-expense game** (preparing for a 3,000,000 VND Tết or wedding expense across 3 monthly paydays while living costs drain automatically, interrupted by one outing and a 450,000 VND repair):
 
 | Gap Found in MVP 1 | Upgrade Shipped in MVP 2 & Pre-Test Success Bar |
 |---|---|
@@ -291,7 +285,7 @@ With spending visibility proven in MVP 1, we upgraded the prototype and shifted 
 
 ### 3.5 MVP 2 Results: Validating Multi-Month Allocation & Automation
 
-MVP 2 (`n = 16`: 8 A, 8 B; 8 testers, 6 matched pairs) tested whether our new setup and automation tools help users arrive ready for a 3,000,000 VND expense without hurting living money.
+With those four upgrades live, MVP 2 (`n = 16`: 8 A, 8 B; 8 testers, 6 matched pairs) tested whether our setup and automation tools help users arrive ready for a 3,000,000 VND expense without hurting living money.
 
 #### Key Allocation & Outcome Metrics (MVP 2)
 
@@ -330,6 +324,8 @@ MVP 2 (`n = 16`: 8 A, 8 B; 8 testers, 6 matched pairs) tested whether our new se
 
 ### 3.6 Bias Audit & Honest Limitations
 
+Before turning those two rounds into a launch decision, we audited our dataset for sample size, test-order bias, and simulation constraints so we do not overstate our conclusions:
+
 | Limitation / Risk | What We Observed | How We Account for It |
 |---|---|---|
 | **Small Samples & MVP 2 Order Skew** | MVP 1 was balanced (5 BA / 4 AB), but MVP 2 finished skewed **5 BA vs. 1 AB** (5 of 8 A runs were played second, with practice). | Report raw counts (`7/8`, `1/8`) alongside rates; treat prototype scores as directional evidence, not statistical proof. |
@@ -340,6 +336,8 @@ MVP 2 (`n = 16`: 8 A, 8 B; 8 testers, 6 matched pairs) tested whether our new se
 ---
 
 ### 3.7 Feature Verdict, Retest Gate & Production KPIs
+
+Weighing both rounds alongside those limitations gives us a clear feature-by-feature verdict—and defines the exact retest gate MoMo should clear before rolling out a 10% beta:
 
 | MVP Feature | Verdict | Evidence Summary (MVP 1 + MVP 2) |
 |---|---|---|
