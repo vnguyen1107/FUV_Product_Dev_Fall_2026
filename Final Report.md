@@ -5,8 +5,8 @@
 - **Product Proposal (Section 1):** Layer seven lightweight personal money-management capabilities onto MoMo's existing Quỹ wallet and QR payment infrastructure—keeping *Quỹ nhóm* 100% untouched and staying compliant with Circular 40/2024/TT-NHNN.
 - **Minimum Viable Product (Section 2):** A live, mobile-first MoMo prototype led by three core moments: **Bắt đầu nhanh** (pick an upcoming expense, the app calculates the per-payday plan), **Tự động góp** (opt-in recurring saving with a 1-day advance notice and 1-tap skip), and **Khoan đã nè!** (live checkout budget bar, low-balance pop-up, and goal-delay warnings)—paired with a Clean Legal-Name Receipt and forgiving **Chuỗi** streaks.
 - **Two-Round A/B Validation (Section 3):** Testers played today's Stock MoMo (Variant B) and our MVP (Variant A) back-to-back inside interactive money-management games, logging **42 completed runs** across two rounds. Variant A outscored Stock MoMo on **all 12 survey questions** (1–10 scale, where 10 is best):
-  - **MVP 1 (7-day spending test — 26 runs: 14 A, 12 B; 12 pairs):** Drove **2.6× more checkout pauses** and **2.1× more switches to cheaper options**, scoring **7.29 vs. 5.75** (+1.54) on real-world money management usefulness.
-  - **MVP 2 (3-month big-expense test — 16 runs: 8 A, 8 B; 8 testers, 6 pairs):** **7/8 A runs vs. 4/8 B runs** filled the 3,000,000 VND Goal Quỹ on time, with **75.0%** (6/8) adopting Auto-Contribution. Rated **8.00 vs. 5.38** (+2.62) on *Easy to Get Started*, **8.75 vs. 7.62** (+1.13) on *Trust That Money Only Moves With Consent*, and **8.12 vs. 6.38** (+1.74) on *Willingness to Keep Money in Quỹ* instead of a bank. However, the strictest behavioral outcome remained tied (**1/8 vs. 1/8** paid the full expense without borrowing for living costs) because 7 of 8 A testers never opened payday Auto-Split.
+  - **MVP 1 (n = 14 testers):** Drove **2.6× more checkout pauses** and **2.1× more switches to cheaper options**, scoring **7.29 vs. 5.75** (+1.54) on real-world money management usefulness.
+  - **MVP 2 (n = 8 testers\*):** **7/8 A runs vs. 4/8 B runs** filled the 3,000,000 VND Goal Quỹ on time, with **75.0%** adopting Auto-Contribution. Rated **8.00 vs. 5.38** (+2.62) on *Easy to Get Started*, **8.75 vs. 7.62** (+1.13) on *Trust That Money Only Moves With Consent*, and **8.12 vs. 6.38** (+1.74) on *Willingness to Keep Money in Quỹ* instead of a bank. However, the strictest behavioral outcome remained tied (**1/8 vs. 1/8** paid without borrowing for living costs) because 7 of 8 A testers never opened payday Auto-Split.
 - **Recommendation:** **Proceed, with one mandatory fix and retest gate first.** Ship P0 plus two P1 fixes—auto-prompt **Plan-Based Auto-Split** on payday and warn before over-funding a goal—retest until the clean no-borrowing outcome beats Stock MoMo, then launch a 10% controlled beta (deferring the native iOS Widget to Phase 2).
 
 ---
@@ -212,7 +212,7 @@ Interviews tell us what users *say* they want; validation tests what they actual
 - **Automated telemetry + 1–10 survey:** Every tap, transfer, checkout pause, and ending balance logged automatically to Convex, followed by identical 1–10 survey questions (10 = best) and an open comment.
 - **Two iterative rounds (42 completed runs total):**
   - **MVP 1 (7-day spending test):** **26 completed runs** (14 A, 12 B across 12 matched pairs + 2 singles; 84% completion past Day 1) tested initial spending-control concepts and surfaced key setup/discovery gaps.
-  - **MVP 2 (3-month big-expense test):** **16 completed runs** (8 A, 8 B across 8 testers / 6 matched pairs, Dec 14–15 logs excluding 1 internal QA run; 88% completion past Task 1) validated our upgraded allocation and automation engine.
+  - **MVP 2 (3-month big-expense test):** **16 completed runs** (8 A, 8 B across 8 testers\* / 6 matched pairs, Dec 14–15 logs excluding 1 internal QA run; 88% completion past Task 1) validated our upgraded allocation and automation engine.
 
 **Two Evidence Types:** Throughout Section 3, we separate **observed in-game behavior** (*Checkout Pauses & Cheaper Switches* in MVP 1; *Goal Completion, Paid From Goal Quỹ & Clean No-Borrowing Outcome* in MVP 2; *Raids, Feature Adoption & Dead-End Taps* in both) from **self-reported 1–10 survey ratings** (never averaged across rounds because survey questions differed).
 
@@ -285,7 +285,9 @@ With in-the-moment spending control proven in MVP 1, we upgraded the prototype t
 
 ### 3.5 MVP 2 Results: Validating Multi-Month Allocation & Automation
 
-With those four upgrades live, MVP 2 (`n = 16`: 8 A, 8 B; 8 testers, 6 matched pairs) tested whether our setup and automation tools help users arrive ready for a 3,000,000 VND expense without hurting living money.
+With those four upgrades live, MVP 2 (`n = 16`: 8 A, 8 B; 8 testers\*, 6 matched pairs) tested whether our setup and automation tools help users arrive ready for a 3,000,000 VND expense without hurting living money.
+
+*\*Note: One tester completed the MVP 2 test after our in-class project presentation, so the data reported in the presentation slides accounted for 7 testers. Including the 8th tester here does not significantly affect the overall analysis or conclusions.*
 
 #### Key Allocation & Outcome Metrics (MVP 2)
 
