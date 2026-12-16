@@ -358,7 +358,7 @@ Weighing both rounds alongside those limitations gives us a clear feature-by-fea
 
 ## 4. Appendix & Supporting Evidence
 
-*(Full Google Drive evidence folder URL to be inserted before final submission.)*
+**Full Evidence & Appendix Folder (Google Drive):** [https://drive.google.com/drive/folders/1bLZoRROem-1XsA2CU6Oaa9qVykfQ2v4e?usp=sharing](https://drive.google.com/drive/folders/1bLZoRROem-1XsA2CU6Oaa9qVykfQ2v4e?usp=sharing) *(Anyone with the link can view — organized into A. User Research, B. Testing & Data, and C. Supporting Analyses & Charts).*
 
 - **A. Primary Research:** Eight semi-structured interviews (I1–I8), Ho Chi Minh City MoMo users aged 18–26 who already split money or hold 2+ Quỹ. Guide covered known yearly expenses, recent surprise costs, setup drop-offs, inter-fund raids, and consent expectations for automatic transfers. Anonymized notes are archived in the team folder.
 - **B. Validation Package:** MVP 1 & MVP 2 task scripts, all 12 survey questions (1–10, identical wording in A and B), full telemetry spreadsheets (including secondary metrics), anonymized session logs, hosted prototype links (`/mvp`, `/goc`), and our **56-second concept video** showing a group chat's money complaints solved by *Bắt đầu nhanh*, *Tự động góp*, and *Khoan đã nè!*.
